@@ -148,10 +148,10 @@ test('difficulty level stays in range and reacts to performance', () => {
   // who has only ever done times tables cannot be rated past the basics.
   for (const m of [weak, strong]) {
     for (const [skill, fact] of [['add_small', '3+4'], ['sub_small', '9-4'], ['add_big', '23+18'], ['sub_big', '41-17'], ['mult_easy', '3*4'], ['div_easy', '12/3']]) {
-      for (let i = 0; i < 6; i++) recordAttempt(m, { skill, fact, correct: true, ms: 2500 });
+      for (let i = 0; i < GATE_TRIES; i++) recordAttempt(m, { skill, fact, correct: true, ms: 2500 });
     }
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < GATE_TRIES; i++) {
     recordAttempt(weak, { skill: 'mult_hard', fact: '7*8', correct: false, ms: 14000 });
     recordAttempt(strong, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 1500 });
   }
@@ -310,15 +310,17 @@ test('a boss every third floor, and one on the last floor of a run', () => {
 test('the boss fight clock leaves room to answer at the child\'s own pace', () => {
   const quick = blankMastery(), slow = blankMastery();
   for (let i = 0; i < 20; i++) {
-    recordAttempt(quick, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 2000 });
-    recordAttempt(slow, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 12000 });
+    // A duel is all written questions, so its clock follows how fast the
+    // child answers those.
+    recordAttempt(quick, { skill: 'fractions', correct: true, ms: 6000 });
+    recordAttempt(slow, { skill: 'fractions', correct: true, ms: 20000 });
   }
   for (const depth of [3, 9, 18]) {
     const q = bossFightMs(quick, depth), s = bossFightMs(slow, depth);
     assert.ok(s > q, 'the slower child gets the longer duel, not a shorter one');
     // Enough time to answer every question at their own measured pace.
     const turns = Math.ceil(turnsFor(depth, { boss: true }));
-    assert.ok(s > turns * 12000, `floor ${depth}: ${s}ms is not enough for ${turns} answers at 12s each`);
+    assert.ok(s > turns * 20000, `floor ${depth}: ${s}ms is not enough for ${turns} answers at 20s each`);
     assert.ok(q < 1000 * 60 * 6, 'no duel should be able to run past six minutes');
   }
 });
@@ -524,15 +526,17 @@ test('a boss every third floor, and one on the last floor of a run', () => {
 test('the boss fight clock leaves room to answer at the child\'s own pace', () => {
   const quick = blankMastery(), slow = blankMastery();
   for (let i = 0; i < 20; i++) {
-    recordAttempt(quick, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 2000 });
-    recordAttempt(slow, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 12000 });
+    // A duel is all written questions, so its clock follows how fast the
+    // child answers those.
+    recordAttempt(quick, { skill: 'fractions', correct: true, ms: 6000 });
+    recordAttempt(slow, { skill: 'fractions', correct: true, ms: 20000 });
   }
   for (const depth of [3, 9, 18]) {
     const q = bossFightMs(quick, depth), s = bossFightMs(slow, depth);
     assert.ok(s > q, 'the slower child gets the longer duel, not a shorter one');
     // Enough time to answer every question at their own measured pace.
     const turns = Math.ceil(turnsFor(depth, { boss: true }));
-    assert.ok(s > turns * 12000, `floor ${depth}: ${s}ms is not enough for ${turns} answers at 12s each`);
+    assert.ok(s > turns * 20000, `floor ${depth}: ${s}ms is not enough for ${turns} answers at 20s each`);
     assert.ok(q < 1000 * 60 * 6, 'no duel should be able to run past six minutes');
   }
 });
@@ -1638,4 +1642,56 @@ test('enemies respect shields, tangles and curses', () => {
   assert.equal(p.hp, 35, 'and wears off');
 });
 
+/* ---- too hard for a 3rd grader (Dec 2026): "What is 20% of 145?" in ten
+   seconds. Three causes, one test each. ---- */
+test('percentages and negative numbers wait for 6th grade work', () => {
+  const m = blankMastery();
+  const runes = ['+', '-', '*', '/'];
+  for (let seed = 1; seed <= 600; seed++) {
+    const d = pickDrill(makeRng(seed), m, runes, 5);
+    assert.ok(!d || (d.skill !== 'percent' && d.skill !== 'integers'), `5th grade work served ${d && d.skill}: ${d && d.prompt}`);
+  }
+  const seen = new Set();
+  for (let seed = 1; seed <= 600; seed++) { const d = pickDrill(makeRng(seed), m, runes, 6); if (d) seen.add(d.skill); }
+  assert.ok(seen.has('percent'), '6th grade work does include percentages');
+});
+
+test('five right answers a topic no longer moves a 3rd grader up a grade', () => {
+  const m = blankMastery();
+  for (let i = 0; i < 5; i++) {
+    recordAttempt(m, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 4000 });
+    recordAttempt(m, { skill: 'div_easy', fact: '12/3', correct: true, ms: 4000 });
+  }
+  assert.equal(difficultyLevel(m, 3), 3);
+  for (let i = 0; i < GATE_TRIES - 5; i++) {
+    recordAttempt(m, { skill: 'mult_hard', fact: '6*7', correct: true, ms: 4000 });
+    recordAttempt(m, { skill: 'div_easy', fact: '15/5', correct: true, ms: 4000 });
+  }
+  assert.equal(difficultyLevel(m, 3), 4, 'showing it properly still earns the next grade');
+});
+
+test('a hot streak after a shaky start is not enough on its own', () => {
+  const m = blankMastery();
+  // 10 tries, half wrong, then 6 right in a row: recent form looks great,
+  // the record as a whole does not.
+  for (let i = 0; i < 10; i++) recordAttempt(m, { skill: 'div_hard', fact: '56/8', correct: i % 2 === 0, ms: 6000 });
+  for (let i = 0; i < 6; i++) recordAttempt(m, { skill: 'div_hard', fact: '56/8', correct: true, ms: 6000 });
+  assert.equal(gateStatus(m, 4).passed, false);
+});
+
+test('written questions get their own, longer clock', () => {
+  const m = blankMastery();
+  assert.equal(drillAllowanceMs(m, { skill: 'percent', fact: null, kind: 'text' }), 30000);
+  const quick = blankMastery();
+  for (let i = 0; i < 8; i++) recordAttempt(quick, { skill: 'percent', correct: true, ms: 2000 });
+  assert.ok(drillAllowanceMs(quick, { skill: 'percent', fact: null, kind: 'text' }) >= 15000, 'never under 15 seconds');
+  const slow = blankMastery();
+  for (let i = 0; i < 8; i++) recordAttempt(slow, { skill: 'percent', correct: true, ms: 90000 });
+  assert.equal(drillAllowanceMs(slow, { skill: 'percent', fact: null, kind: 'text' }), 60000, 'never over a minute');
+  // Times tables keep their quick clock.
+  assert.equal(drillAllowanceMs(blankMastery(), { skill: 'mult_hard', fact: '7*8' }), DRILL_DEFAULT_MS);
+});
+
+
 console.log(`${passed} engine tests passed`);
+

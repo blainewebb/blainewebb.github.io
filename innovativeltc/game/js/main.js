@@ -267,7 +267,7 @@ function nextLevelHtml() {
   if (!n) return '<p class="next-level">\u{1F31F} Top level reached.</p>';
   const want = n.gate.need === n.gate.skills.length ? '' : ` (any ${n.gate.need} of ${n.gate.skills.length})`;
   const items = n.gate.skills.map(x => `<span class="${x.ok ? 'done' : ''}">${x.ok ? '\u2705' : '\u2B1C'} ${esc(x.label)} ${Math.min(x.tries, GATE_TRIES)}/${GATE_TRIES}</span>`).join('');
-  return `<div class="next-level"><b>To reach level ${n.next}${want}:</b> ${items}<small>Try each at least ${GATE_TRIES} times and get 4 out of 5 right. New ones show up more in the timed problems.</small></div>`;
+  return `<div class="next-level"><b>To reach level ${n.next}${want}:</b> ${items}<small>Try each at least ${GATE_TRIES} times and get about 6 out of 7 right. New ones show up more in the timed problems.</small></div>`;
 }
 
 /* Announce a new level once, on the next win or loss after it arrives. */

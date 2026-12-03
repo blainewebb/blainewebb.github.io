@@ -153,8 +153,13 @@ export const GRADE_HOLD_ACCURACY = [
    recent one: the recent one alone let a single slip re-close a level they
    had already passed, and the lifetime one alone made a kid who started
    shaky and then got good wait far too long. Falling back takes both. */
-export const GATE_TRIES = 5;
-export const GATE_ACCURACY = 0.8;
+export const GATE_TRIES = 15;
+export const GATE_ACCURACY = 0.85;
+/* Moving up was too easy at 5 tries and 80%: a 3rd grader who knew his times
+   tables was handed 5th grade work within a few runs. Now each topic takes 15
+   tries, right 85% of the time, and the lifetime rate has to be at least 75%
+   too, so a short hot streak after a shaky start no longer counts on its own. */
+export const GATE_LIFETIME_FLOOR = 0.75;
 /** Share of drills aimed at the current level's gate while it is still shut. */
 export const DRILL_GATE_SHARE = 0.35;
 
@@ -184,8 +189,10 @@ export function gateStatus(mastery, level) {
   const skills = gateSkills(level).map(s => {
     const r = mastery.skills[s.id];
     const tries = r?.attempts || 0;
-    const rate = tries ? Math.max(r.correct / tries, r.ema) : 0;
-    return { id: s.id, label: s.label, tries, ok: tries >= GATE_TRIES && rate >= GATE_ACCURACY };
+    const lifetime = tries ? r.correct / tries : 0;
+    const rate = tries ? Math.max(lifetime, r.ema) : 0;
+    return { id: s.id, label: s.label, tries,
+             ok: tries >= GATE_TRIES && rate >= GATE_ACCURACY && lifetime >= GATE_LIFETIME_FLOOR };
   });
   // Two topics means both; three means any two.
   const need = skills.length <= 2 ? skills.length : Math.ceil(skills.length / 2);
@@ -461,17 +468,25 @@ export function pickDrill(rng, mastery, runes, level) {
 export const DRILL_MIN_MS = 4000;
 export const DRILL_MAX_MS = 20000;
 export const DRILL_DEFAULT_MS = 12000;
+/* Written questions ("What is 20% of 145?") have to be read and worked out,
+   so they get their own, longer clock. They used to share the times-table
+   one and got 12 seconds the first few times. */
+export const TEXT_MIN_MS = 15000;
+export const TEXT_MAX_MS = 60000;
+export const TEXT_DEFAULT_MS = 30000;
 
-export function drillAllowanceMs(mastery, { skill, fact }) {
+export function drillAllowanceMs(mastery, { skill, fact, kind }) {
+  const text = kind === 'text';
   const f = fact && mastery.facts[fact];
   const s = skill && mastery.skills[skill];
   let avg = null;
   if (f && f.attempts >= 2) avg = f.totalMs / f.attempts;
   else if (s && s.attempts >= 4) avg = s.totalMs / s.attempts;
-  if (avg === null) return DRILL_DEFAULT_MS;
+  if (avg === null) return text ? TEXT_DEFAULT_MS : DRILL_DEFAULT_MS;
   // Their own pace plus a moment to read the problem.
-  const allowance = avg * 1.6 + 1500;
-  return Math.round(Math.max(DRILL_MIN_MS, Math.min(DRILL_MAX_MS, allowance)));
+  const allowance = avg * 1.6 + (text ? 3000 : 1500);
+  const [lo, hi] = text ? [TEXT_MIN_MS, TEXT_MAX_MS] : [DRILL_MIN_MS, DRILL_MAX_MS];
+  return Math.round(Math.max(lo, Math.min(hi, allowance)));
 }
 
 /* The whole-duel clock. Long enough to answer every question at this child's
@@ -488,7 +503,14 @@ export function averageAnswerMs(mastery) {
 
 export function bossFightMs(mastery, depth) {
   const turns = Math.ceil(turnsFor(depth, { boss: true }));
-  const per = Math.max(DRILL_MIN_MS, Math.min(DRILL_MAX_MS, averageAnswerMs(mastery) * 1.6 + 1500));
+  // A duel is nothing but written questions, so it runs on their clock, from
+  // how fast this child answers written questions, not times tables.
+  let ms = 0, n = 0;
+  for (const s of SKILLS) {
+    const rec = mastery.skills[s.id];
+    if (ASKED[s.id] && rec?.attempts) { ms += rec.totalMs; n += rec.attempts; }
+  }
+  const per = n >= 4 ? Math.max(TEXT_MIN_MS, Math.min(TEXT_MAX_MS, (ms / n) * 1.6 + 3000)) : TEXT_DEFAULT_MS;
   return Math.round(turns * per * 1.35);
 }
 

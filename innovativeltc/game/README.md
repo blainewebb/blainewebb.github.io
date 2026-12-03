@@ -82,7 +82,10 @@ Two deliberate limits:
   keeps the thinking half of the game the half with the high ceiling.
 - **The clock comes from the child, not from a constant.** The allowance is
   their own average time for that kind of problem, plus a moment to read it,
-  clamped to 4-20 seconds. A quicker kid gets real pressure, a slower one gets
+  clamped to 4-20 seconds. Written questions ("What is 20% of 145?") get their
+  own clock: 30 seconds until there is a pace to go on, then 15-60 seconds.
+  They used to share the times-table clock and got 12 seconds, which a 3rd
+  grader could not meet. A quicker kid gets real pressure, a slower one gets
   a fair window, and the window tightens by itself as they improve. A fixed
   countdown would be trivial for one and demoralising for the other.
 
@@ -136,7 +139,8 @@ A boss every third floor, plus one on the final floor. A duel is nothing but
 asked questions: no tile building at all, the whole fight is the drill turn.
 
 Two clocks run. Each question has the personal clock drill turns already use,
-and the duel as a whole has one. Running the duel clock out does not end
+and the duel as a whole has one, sized from how fast the child answers written
+questions (a duel is nothing but those). Running the duel clock out does not end
 anything: the boss **enrages** and hits twice as hard, so a slow fight gets
 dangerous rather than lost.
 
@@ -244,9 +248,12 @@ subtraction and times tables, which count as 3rd grade skills. The engine
 test now replays his report card to keep it from coming back.
 
 **Levels go up one at a time.** To leave a level a kid has to show that
-level's own topics, each tried at least 5 times and right 80% of the time
+level's own topics, each tried at least 15 times and right 85% of the time
 (the kinder of their lifetime rate and their recent one, so one slip never
-re-closes a level). The topics match the grade descriptions on the hero
+re-closes a level), with the lifetime rate at least 75% as well. It was 5
+tries at 80% until a 3rd grader who knew his times tables was moved up to 5th
+grade work within a few runs; a short hot streak after a shaky start also no
+longer counts on its own. The topics match the grade descriptions on the hero
 screen: adding and subtracting to 20; times tables 2-5; times tables 6-12
 and dividing by 2-5;
 dividing by 6-12; fractions and decimals; two of percentages, negatives and
@@ -255,7 +262,7 @@ to be one its level can actually serve (a test checks): bigger adding and
 subtracting were 2nd grade's at first, but level 2 tiles only go to 10, so
 nobody without a declared grade could ever leave level 2. While a level's
 topics have not been tried enough, about a third of the timed problems aim
-at them, and the camp screen lists them with a 0/5 counter. Reaching a new
+at them, and the camp screen lists them with a 0/15 counter. Reaching a new
 level is announced on the next win or loss.
 
 Before this, the level came from the hardest skill tried four times, so four

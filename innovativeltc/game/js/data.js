@@ -7,7 +7,7 @@
 /* Shown on the picker so "is this the new version?" is a thing you read
    rather than infer from which buttons exist. Bump it with any change worth
    telling a device about, alongside CACHE in sw.js. */
-export const VERSION = '2026-10-29.1';
+export const VERSION = '2026-12-03.1';
 
 export const SKILLS = [
   { id: 'add_small',  label: 'Adding to 20',        op: '+', tier: 1 },
@@ -30,9 +30,12 @@ export const SKILLS = [
      that DO fit the tiles, integers and exponents, carry an operator. */
   { id: 'fractions',  label: 'Fractions',                op: null, tier: 5, slow: true },
   { id: 'decimals',   label: 'Decimals',                 op: null, tier: 5 },
-  { id: 'percent',    label: 'Percentages',              op: null, tier: 5, slow: true },
+  // Percentages and negative numbers are 6th grade (Common Core 6.RP.A.3c and
+  // 6.NS.C.5), as the grade picker says. Filed as 5th, a kid the game had
+  // moved up to 5th grade work was asked "What is 20% of 145?".
+  { id: 'percent',    label: 'Percentages',              op: null, tier: 6, slow: true },
   { id: 'ratio',      label: 'Ratios & proportions',     op: null, tier: 6, slow: true },
-  { id: 'integers',   label: 'Negative numbers',         op: null, tier: 5 },
+  { id: 'integers',   label: 'Negative numbers',         op: null, tier: 6 },
   { id: 'order_ops',  label: 'Order of operations',      op: null, tier: 6, slow: true },
   { id: 'exponents',  label: 'Powers & roots',           op: '^',  tier: 6 },
   { id: 'solve_x',    label: 'Solving for x',            op: null, tier: 7, slow: true },
