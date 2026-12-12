@@ -916,6 +916,34 @@ try {
   await pad.waitForSelector('#world');
   const worldFits = await pad.evaluate(() => { const a = document.getElementById('app'); return a.scrollHeight <= a.clientHeight; });
   ok('the world fits an iPad held sideways', worldFits && (await pageScroll()) <= 0);
+
+  /* Kids were scrolling mid-answer and tapping the wrong key. Every fight
+     step has to fit the screen: a big iPhone in Safari, and an 11 inch
+     tablet sideways in Chrome (the shortest screens the family uses). */
+  const fits = () => pad.evaluate(() => {
+    const a = document.getElementById('app'), s = document.querySelector('.keypad .strike');
+    return a.scrollHeight <= a.clientHeight && (!s || s.getBoundingClientRect().bottom <= a.clientHeight);
+  });
+  for (let i = 0; i < 40 && !(await pad.$('.hand')); i++) {
+    await pad.waitForSelector('#app:not([data-busy])', { timeout: 5000 }).catch(() => {});
+    if (await pad.$('#world')) await worldTurn(pad, { want: 'grass' });
+  }
+  if (await pad.$('.hand')) {
+    for (const [w, h, name] of [[430, 739, 'big iPhone'], [1280, 664, 'tablet sideways']]) {
+      await pad.setViewportSize({ width: w, height: h });
+      ok(`picking numbers fits a ${name} with no scrolling`, await fits());
+    }
+    ok('there is no number pad while picking', !(await pad.$('.keypad')));
+    await buildLegalExpression(pad);
+    ok('once the sum is picked the tiles go and the number pad comes up',
+      !!(await pad.$('.expr-area.answering')) && !(await pad.$('.hand')) && !!(await pad.$('.keypad')));
+    for (const [w, h, name] of [[430, 739, 'big iPhone'], [1280, 664, 'tablet sideways']]) {
+      await pad.setViewportSize({ width: w, height: h });
+      ok(`answering fits a ${name}, STRIKE on screen`, await fits());
+    }
+    await pad.click('#clearSel');
+    ok('Change goes back to picking', !!(await pad.$('.hand')) && !(await pad.$('.keypad')));
+  } else ok('reached a fight on the small screens', false);
   await pad.close();
 
   ok('no page errors', errors.length === 0, errors.join(' | '));
