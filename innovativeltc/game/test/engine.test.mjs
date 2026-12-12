@@ -702,7 +702,11 @@ test('the power rune can be earned, not only declared', () => {
   for (let i = 0; i < 25; i++) recordAttempt(m, { skill: 'mult_easy', fact: '3*4', correct: true, ms: 1200 });
   assert.ok(!unlockedOps(m).includes('^'), 'not before the harder tables');
   for (let i = 0; i < 16; i++) recordAttempt(m, { skill: 'mult_hard', fact: '7*8', correct: true, ms: 1600 });
-  assert.ok(unlockedOps(m).includes('^'), 'solid times tables should earn it');
+  // Times tables alone are not enough any more: powers are 6th grade work,
+  // and a 3rd grader who knew 7 x 8 was being handed 5^3 (Dec 2026).
+  assert.ok(!unlockedOps(m, 3).includes('^'), 'a 3rd grader with solid tables does not get powers');
+  assert.ok(!unlockedOps(m).includes('^'), 'nor does a kid with no grade set, still at early levels');
+  assert.ok(unlockedOps(m, 6).includes('^'), 'solid times tables at 6th grade work should earn it');
   // And struggling with them should not.
   const weak = blankMastery();
   for (let i = 0; i < 25; i++) recordAttempt(weak, { skill: 'add_small', fact: '3+4', correct: true, ms: 1200 });
@@ -865,7 +869,8 @@ test('playing for big hits, the level only ever climbs one step at a time', () =
         if (d) recordAttempt(m, { skill: d.skill, fact: d.fact, correct: rng() > 0.03, ms: d.kind === 'text' ? 15000 : 6000 });
       }
       const now = difficultyLevel(m, 4);
-      assert.ok(now - prev <= 1, `seed ${seed}: jumped from ${prev} to ${now}`);
+      // Either way: one miss once dropped a kid from 5th grade work to 2nd.
+      assert.ok(Math.abs(now - prev) <= 1, `seed ${seed}: jumped from ${prev} to ${now}`);
       prev = now;
     }
   }

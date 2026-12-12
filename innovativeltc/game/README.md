@@ -20,6 +20,17 @@ You hold a hand of number tiles and the operator runes you have earned. On your
 turn you pick **tile, rune, tile**, then **type the answer yourself**. The result
 is your damage.
 
+The turn is two screens' worth of steps on one screen. While picking, the
+tiles and runes show and a hint says the next tap ("Tap a number", "Now tap a
+sign"). Once the sum is complete the tiles go away and a big number pad takes
+their place, right under the sum, with a Change button to start over. Every
+fight screen (picking, answering, the timed question, the boss duel, Battle a
+friend) is held to the screen's height so nothing ever needs scrolling: kids
+were scrolling mid-answer and tapping the wrong key. Tablets held sideways
+put the fight on the left and the numbers on the right. Checked at a big
+iPhone (home screen and Safari), iPad both ways and an 11-inch Android tablet
+both ways, with room left for the notch and the browser bars.
+
 Three things make this different from a quiz with a sword on top:
 
 1. **Nothing is multiple choice.** The kid produces a number or nothing happens.
@@ -537,9 +548,9 @@ Choices worth knowing about:
   skips to the next turn.
 - **No clock runs during it.** The drill clock starts after it ends, and the
   duel clock is paused for its length, so it never costs a kid time.
-- **The field is pinned to the top of the screen.** On a short phone the
-  keypad is below the fold and pressing it scrolls the page; pinning keeps the
-  hit in view instead of playing it off screen.
+- **The field stays in view.** The fight screen fits the screen, so the hit
+  always plays where the kid can see it; on a short screen the field gives up
+  a little height rather than pushing the number pad off the bottom.
 - **Reduced motion is honoured.** If the device asks for less motion, the
   screen just changes and the sound still plays.
 

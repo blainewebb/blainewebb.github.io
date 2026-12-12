@@ -118,17 +118,20 @@ export const GRADE_DECAY_ATTEMPTS = 30;
    visibly got easier thirty problems in. */
 export const GRADE_GRACE_ATTEMPTS = 60;
 
-/** Recent accuracy across everything answered, each skill weighted by how
-    much of it there has been. 1 when there is nothing to go on. */
+/** Share of everything answered that was right. 1 when there is nothing to
+    go on. It used each skill's recent average, which one miss on a big skill
+    could drop several points: the grade floor fell, the kid went from 5th
+    grade work to 2nd and back on the very next answer. The lifetime share
+    holds steady and still falls for a kid who keeps getting things wrong. */
 export function overallAccuracy(mastery) {
-  let n = 0, sum = 0;
+  let n = 0, right = 0;
   for (const sk of SKILLS) {
     const r = mastery.skills[sk.id];
     if (!r?.attempts) continue;
     n += r.attempts;
-    sum += r.ema * r.attempts;
+    right += r.correct;
   }
-  return n ? sum / n : 1;
+  return n ? right / n : 1;
 }
 
 /* How far a doing-well kid's accuracy lets the grade floor fall. The count
@@ -237,7 +240,10 @@ export function unlockedOps(mastery, grade = 0) {
   /* Powers need an earned route too. Declaring 7th grade was the only way in,
      so a child who climbed there on their own never saw the rune. */
   const hardMultOk = skillScore(mastery.skills.mult_hard, 'mult_hard') > 0.6 && (mastery.skills.mult_hard?.attempts || 0) >= 12;
-  if (hardMultOk) ops.push('^');
+  /* Powers are 6th grade (Common Core 6.EE.A.1). Knowing the times tables
+     used to be enough, so a 3rd grader good at 7 x 8 got a power rune in
+     every fight, and in the shop and chests, and was building 5^3. */
+  if (hardMultOk && difficultyLevel(mastery, grade) >= 6) ops.push('^');
   // A third grader is being taught multiplication whether or not they are
   // good at it yet, so the grade adds operators it never takes away.
   for (const op of GRADE_BY_ID[grade]?.ops || []) if (!ops.includes(op)) ops.push(op);

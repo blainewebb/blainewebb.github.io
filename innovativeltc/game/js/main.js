@@ -1331,22 +1331,35 @@ function renderBattle() {
   };
 
   render(`
-    <div class="screen battle">
+    <div class="screen battle"><div class="b-top">
       ${topBar({ inBattle: true })}
       ${fieldHtml()}
 
       ${logRow()}
+      </div><div class="b-input">
 
+      ${expr ? `
+      <div class="expr-area answering">
+        <div class="expr">
+          <span class="slot filled">${battle.tiles[aIdx].value}</span>
+          <span class="slot op filled">${RUNES[op].glyph}</span>
+          <span class="slot filled">${battle.tiles[bIdx].value}</span>
+          <span class="eq">=</span>
+          <span class="answer ${battle.typed ? 'filled' : ''}">${battle.typed || '?'}</span>
+        </div>
+        <div class="expr-hint"><span>Type the answer, then tap STRIKE.</span>
+          <button class="btn ghost tiny" id="clearSel">\u21A9 Change</button></div>
+      </div>
+
+      ${keypadHtml({ submitId: 'strike', submitLabel: 'STRIKE', ready: !!battle.typed, extras: false })}
+      ` : `
       <div class="expr-area">
         <div class="expr">
           <span class="slot ${aIdx !== null ? 'filled' : ''}">${aIdx !== null ? battle.tiles[aIdx].value : '?'}</span>
           <span class="slot op ${op ? 'filled' : ''}">${op ? RUNES[op].glyph : '?'}</span>
-          <span class="slot ${bIdx !== null ? 'filled' : ''}">${bIdx !== null ? battle.tiles[bIdx].value : '?'}</span>
-          <span class="eq">=</span>
-          <span class="answer ${battle.typed ? 'filled' : ''}">${battle.typed || '_'}</span>
+          <span class="slot">?</span>
         </div>
-        ${expr ? `<div class="expr-hint muted tiny">Type the answer, then STRIKE.</div>`
-               : `<div class="expr-hint muted tiny">Pick a tile, a rune, then another tile.</div>`}
+        <div class="expr-hint">${aIdx === null ? 'Tap a number.' : !op ? 'Now tap a sign.' : 'Now tap another number.'}</div>
       </div>
 
       <div class="hand">${battle.tiles.map(tileBtn).join('')}</div>
@@ -1356,16 +1369,15 @@ function renderBattle() {
         <button class="btn ghost tiny" id="clearSel">Clear</button>
         <button class="btn ghost tiny" id="reshuffle" ${battle.reshuffleLeft ? '' : 'disabled'}>Reshuffle (${battle.reshuffleLeft})</button>
       </div>
+      `}
 
-      ${keypadHtml({ submitId: 'strike', submitLabel: 'STRIKE', ready: !!(expr && battle.typed), extras: false })}
-
-    </div>`);
+    </div></div>`);
 
   $$('.tile').forEach(b => b.onclick = () => onTile(+b.dataset.i));
   $$('.rune').forEach(b => b.onclick = () => onRune(b.dataset.op));
   $$('.key').forEach(b => b.onclick = () => onKey(b.dataset.k));
   $('#clearSel').onclick = () => { battle.sel = { aIdx: null, op: null, bIdx: null }; battle.typed = ''; battle.exprReadyAt = null; sfx.tap(); renderBattle(); };
-  $('#reshuffle').onclick = () => {
+  const rs = $('#reshuffle'); if (rs) rs.onclick = () => {
     if (!battle.reshuffleLeft) return;
     battle.reshuffleLeft -= 1; dealHand();
     battle.sel = { aIdx: null, op: null, bIdx: null }; battle.typed = ''; battle.exprReadyAt = null;
@@ -1661,7 +1673,7 @@ function renderDrill() {
   const d = battle.drill, p = run.player;
   const intent = describeIntent(battle.enemy);
   render(`
-    <div class="screen battle drill">
+    <div class="screen battle drill"><div class="b-top">
       ${topBar({ inBattle: true })}
       ${fieldHtml()}
 
@@ -1671,6 +1683,7 @@ function renderDrill() {
       ${fightTimerHtml()}
 
       <div class="incoming">\u26A1 INCOMING: ${intent.text}. Answer to parry it.</div>
+      </div><div class="b-input">
 
       <div class="drill-group">
         <div class="timer" id="timerbar"><span style="width:100%"></span></div>
@@ -1690,7 +1703,7 @@ function renderDrill() {
 
       ${keypadHtml({ submitId: 'answer', submitLabel: 'PARRY', ready: !!battle.typed, extras: d.kind === 'text' })}
 
-    </div>`);
+    </div></div>`);
 
   $$('.key').forEach(b => b.onclick = () => {
     battle.typed = typeInto(battle.typed, b.dataset.k);
@@ -2004,7 +2017,7 @@ function renderVs() {
   const known = movesOf(me.prof, me.fighter);
   const ready = known.some(m => m.cost <= me.energy);
   render(`
-    <div class="screen battle drill vs-screen">
+    <div class="screen battle drill vs-screen"><div class="b-top">
       <div class="topbar"><span>⚔️ ${esc(me.prof.name)}'s turn</span>
         ${me.team.length > 1 ? `<span class="team-chips">${me.team.map(c => `<button class="tchip ${c.id === me.fighter.id ? 'on' : ''} ${matchup(c.type, opp.fighter.type).edge}" data-vsf="${c.id}">
           <span class="tc">${formOf(me.prof, c).char}</span><span class="tt">${TYPES[c.type].icon}</span></button>`).join('')}</span>` : ''}</div>
@@ -2025,6 +2038,7 @@ function renderVs() {
       </div>
       <div class="log-row"><div class="log"><div>${matchupLine(me, opp)}</div><div>Answer right to attack. Faster hits harder!</div></div>
         <button class="moves-btn ${ready ? 'ready' : ''}" id="movesBtn"><span>✨</span><b>${me.energy}</b><small>⚡ energy</small></button></div>
+      </div><div class="b-input">
       <div class="drill-group">
         <div class="timer" id="timerbar"><span style="width:100%"></span></div>
         ${d.kind === 'text' ? `
@@ -2036,7 +2050,7 @@ function renderVs() {
           </div>`}
       </div>
       ${keypadHtml({ submitId: 'vsGo', submitLabel: 'ATTACK', ready: !!vs.typed, extras: d.kind === 'text' })}
-    </div>`);
+    </div></div>`);
   $$('.key').forEach(b => b.onclick = () => { vs.typed = typeInto(vs.typed, b.dataset.k); sfx.tap(); renderVs(); });
   $('#vsGo').onclick = () => vsAnswer(vs.typed);
   $$('[data-vsf]').forEach(b => b.onclick = () => {
