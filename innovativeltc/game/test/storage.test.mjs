@@ -235,4 +235,17 @@ test('evolution progress survives a round trip, and junk is dropped', () => {
   assert.deepEqual(old.stages, {});
 });
 
+test('the two-week level limit survives saving and a backup', () => {
+  const p = newProfile('Climber', undefined, 3);
+  p.mastery.climb = { level: 4, at: 1765500000000 };
+  const back = normalizeProfile(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(back.mastery.climb, { level: 4, at: 1765500000000 });
+  // An older save with no record loads without one, and the game starts it.
+  const old = normalizeProfile(JSON.parse(JSON.stringify(newProfile('Old', undefined, 3))));
+  assert.equal(old.mastery.climb, undefined);
+  // Junk in it is dropped rather than trusted.
+  const bad = newProfile('Bad', undefined, 3); bad.mastery.climb = { level: 'x', at: null };
+  assert.equal(normalizeProfile(JSON.parse(JSON.stringify(bad))).mastery.climb, undefined);
+});
+
 console.log(`${passed} storage tests passed`);

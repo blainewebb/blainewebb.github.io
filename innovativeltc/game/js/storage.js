@@ -139,6 +139,10 @@ export function normalizeProfile(raw) {
       totalMs: Number(rec.totalMs) || 0,
     };
   }
+  // The two-week speed limit on new levels (engine.js advanceClimb).
+  if (src.climb && Number.isFinite(src.climb.level) && Number.isFinite(src.climb.at)) {
+    mastery.climb = { level: src.climb.level, at: src.climb.at };
+  }
   p.mastery = mastery;
   return p;
 }

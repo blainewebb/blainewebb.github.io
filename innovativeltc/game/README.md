@@ -264,7 +264,16 @@ level's own topics, each tried at least 15 times and right 85% of the time
 re-closes a level), with the lifetime rate at least 75% as well. It was 5
 tries at 80% until a 3rd grader who knew his times tables was moved up to 5th
 grade work within a few runs; a short hot streak after a shaky start also no
-longer counts on its own. The topics match the grade descriptions on the hero
+longer counts on its own.
+
+**And at most one new level every two weeks.** Showing the work is not
+enough on its own: a kid who plays all weekend could pass two grades of
+checks in two days. A level that is earned but not yet open shows on the camp
+screen as "Ready for level N", with the day it opens. Falling back after a
+bad patch is immediate, coming back up to a level already held needs no wait,
+and a grade set on the report card applies at once and starts the two weeks
+over. The limit lives on the learning record (`mastery.climb`), so it
+survives a backup and restore. The topics match the grade descriptions on the hero
 screen: adding and subtracting to 20; times tables 2-5; times tables 6-12
 and dividing by 2-5;
 dividing by 6-12; fractions and decimals; two of percentages, negatives and

@@ -11,6 +11,7 @@ import {
   GRADE_DECAY_ATTEMPTS, GRADE_GRACE_ATTEMPTS, MAX_LEVEL, negativeTilesFor,
   parseAnswer, checkAnswer, answerValue, formatAnswer, typeInto,
   expectedDrillDamage, gateStatus, nextLevelNeeds, GATE_TRIES, gateSkills, LEVEL_GATES,
+  advanceClimb, resetClimb, CLIMB_WAIT_MS,
 } from '../js/engine.js';
 import { RIDDLES, SKILLS, RELICS, WARDS, RESISTS, GRADES, GRADE_BY_ID,
          ASKED, ASKED_SKILLS, simplifyFraction, RUNES,
@@ -1697,6 +1698,55 @@ test('written questions get their own, longer clock', () => {
   assert.equal(drillAllowanceMs(blankMastery(), { skill: 'mult_hard', fact: '7*8' }), DRILL_DEFAULT_MS);
 });
 
+
+/* ---- the two-week speed limit (Dec 2026): it should keep growing with them,
+   but not too fast. ---- */
+test('a new level opens at most once every two weeks, however much they play', () => {
+  const m = blankMastery();
+  let now = Date.UTC(2026, 11, 12);
+  advanceClimb(m, 3, now);
+  assert.equal(difficultyLevel(m, 3), 3);
+  // A whole weekend of perfect play passes the 3rd and 4th grade checks.
+  for (let i = 0; i < GATE_TRIES; i++) {
+    for (const [skill, fact] of [['mult_hard', '7*8'], ['div_easy', '12/3'], ['div_hard', '56/8']]) {
+      recordAttempt(m, { skill, fact, correct: true, ms: 3000 });
+    }
+  }
+  now += 2 * 24 * 3600e3; advanceClimb(m, 3, now);
+  assert.equal(difficultyLevel(m, 3), 3, 'two days later: still 3rd grade work');
+  assert.ok(nextLevelNeeds(m, 3).opensAt > now, 'the camp can say when level 4 opens');
+  now = m.climb.at + CLIMB_WAIT_MS; advanceClimb(m, 3, now);
+  assert.equal(difficultyLevel(m, 3), 4, 'two weeks on: one level, not two');
+  now += 3 * 24 * 3600e3; advanceClimb(m, 3, now);
+  assert.equal(difficultyLevel(m, 3), 4, 'the next one waits another two weeks');
+  now = m.climb.at + CLIMB_WAIT_MS; advanceClimb(m, 3, now);
+  assert.equal(difficultyLevel(m, 3), 5);
+});
+
+test('struggling still lowers the level at once, and getting it back needs no wait', () => {
+  const m = blankMastery();
+  for (let i = 0; i < GATE_TRIES; i++) recordAttempt(m, { skill: 'div_hard', fact: '56/8', correct: true, ms: 3000 });
+  const now = Date.UTC(2026, 11, 12);
+  advanceClimb(m, 4, now);
+  assert.equal(difficultyLevel(m, 4), 5, 'an existing kid starts where they already are');
+  // A bad patch on the topic that opened level 5.
+  for (let i = 0; i < 40; i++) recordAttempt(m, { skill: 'div_hard', fact: '56/8', correct: false, ms: 9000 });
+  advanceClimb(m, 4, now + 1000);
+  assert.equal(difficultyLevel(m, 4), 4, 'falls back right away');
+  for (let i = 0; i < 400; i++) recordAttempt(m, { skill: 'div_hard', fact: '56/8', correct: true, ms: 3000 });
+  advanceClimb(m, 4, now + 2000);
+  assert.equal(difficultyLevel(m, 4), 5, 'back to a level already held, no two-week wait');
+});
+
+test('a grade a grown-up sets applies at once', () => {
+  const m = blankMastery();
+  const now = Date.UTC(2026, 11, 12);
+  advanceClimb(m, 3, now);
+  resetClimb(m, 5, now + 1000);
+  assert.equal(difficultyLevel(m, 5), 5, 'raising the grade is not held back by the limit');
+  resetClimb(m, 3, now + 2000);
+  assert.equal(difficultyLevel(m, 3), 3, 'lowering it makes things easier straight away');
+});
 
 console.log(`${passed} engine tests passed`);
 
