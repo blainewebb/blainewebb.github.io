@@ -8,7 +8,7 @@ import {
   unlockedOps, handSize, reshuffles, FINAL_DEPTH,
   pickDrill, drillAllowanceMs, bossFightMs, isBossFloor, expectedDrillDamage,
   bestHitEstimate, makeRng as engineRng, typeInto, checkAnswer, formatAnswer, parseAnswer,
-  nextLevelNeeds, GATE_TRIES, parseFactKey,
+  nextLevelNeeds, GATE_TRIES, parseFactKey, advanceClimb, resetClimb,
   SKILLS, WARDS, RESISTS, RELIC_BY_ID,
 } from './engine.js';
 import { RUNES, RELICS, GRADES, GRADE_BY_ID, VERSION,
@@ -54,7 +54,11 @@ function render(html) {
   // Every new screen starts at the top (see the html, body rule in styles.css).
   app.scrollTop = 0; window.scrollTo(0, 0);
 }
-function persist() { store.save(data); }
+function persist() {
+  // New levels open here, at most one every two weeks (engine.js).
+  for (const p of data.profiles) if (p.mastery) advanceClimb(p.mastery, p.grade);
+  store.save(data);
+}
 
 /* Count playing time honestly: a ticking clock only while a run is live. */
 function startClock() {
@@ -265,6 +269,10 @@ function screenTrophies(onDone) {
 function nextLevelHtml() {
   const n = nextLevelNeeds(profile.mastery, profile.grade);
   if (!n) return '<p class="next-level">\u{1F31F} Top level reached.</p>';
+  if (n.opensAt) {
+    const day = new Date(n.opensAt).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    return `<div class="next-level"><b>\u2705 Ready for level ${n.next}!</b><small>New levels open at most once every two weeks. Level ${n.next} opens ${esc(day)}. Keep playing to stay sharp.</small></div>`;
+  }
   const want = n.gate.need === n.gate.skills.length ? '' : ` (any ${n.gate.need} of ${n.gate.skills.length})`;
   const items = n.gate.skills.map(x => `<span class="${x.ok ? 'done' : ''}">${x.ok ? '\u2705' : '\u2B1C'} ${esc(x.label)} ${Math.min(x.tries, GATE_TRIES)}/${GATE_TRIES}</span>`).join('');
   return `<div class="next-level"><b>To reach level ${n.next}${want}:</b> ${items}<small>Try each at least ${GATE_TRIES} times and get about 6 out of 7 right. New ones show up more in the timed problems.</small></div>`;
@@ -272,6 +280,7 @@ function nextLevelHtml() {
 
 /* Announce a new level once, on the next win or loss after it arrives. */
 function levelUpLine() {
+  advanceClimb(profile.mastery, profile.grade);
   const now = difficultyLevel(profile.mastery, profile.grade);
   const seen = profile.records.levelSeen;
   profile.records.levelSeen = Math.max(seen || 0, now);
@@ -2711,6 +2720,7 @@ function screenReport() {
     if (!hero) return;
     const next = Number(b.dataset.grade);
     hero.grade = hero.grade === next ? 0 : next;  // tapping the current one clears it
+    resetClimb(hero.mastery, hero.grade);           // a grown-up's choice applies at once
     persist(); sfx.tap(); screenReport();
   });
   $$('[data-drills]').forEach(b => b.onclick = () => {

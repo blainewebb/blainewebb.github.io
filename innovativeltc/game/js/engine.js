@@ -216,10 +216,48 @@ function gradeFloor(mastery, grade) {
    been passed. There used to be a second cap from the overall record as well,
    but it swung whenever a new skill was started (few tries count for little),
    and every swing dropped the kid levels and then jumped them back. */
-export function difficultyLevel(mastery, grade = 0) {
+function readyLevel(mastery, grade = 0) {
   let level = gradeFloor(mastery, grade);
   while (level < MAX_LEVEL && gateStatus(mastery, level).passed) level += 1;
   return level;
+}
+
+/* A calendar speed limit on top. Showing the work is not enough on its own:
+   a kid who plays all weekend could pass two grades of checks in two days.
+   So a new level opens at most once every two weeks, however much they play.
+   mastery.climb = { level, at } holds the highest level reached and when. A
+   level the kid is ready for but not yet allowed waits; falling back (real
+   struggle) is immediate, and coming back up to a level already held needs
+   no wait. A record with no climb (older saves, the tests) has no limit until
+   advanceClimb first runs, which starts it where the kid already is. */
+export const CLIMB_WAIT_MS = 14 * 24 * 60 * 60 * 1000;
+
+export function difficultyLevel(mastery, grade = 0) {
+  const ready = readyLevel(mastery, grade);
+  const c = mastery.climb;
+  if (!c) return ready;
+  return Math.min(ready, Math.max(c.level, gradeFloor(mastery, grade)));
+}
+
+/** Open the next level if it is earned and two weeks have passed since the
+    last one. Call after answers are recorded. True when a level opened. */
+export function advanceClimb(mastery, grade = 0, now = Date.now()) {
+  const ready = readyLevel(mastery, grade);
+  if (!mastery.climb) { mastery.climb = { level: ready, at: now }; return false; }
+  const c = mastery.climb;
+  const held = Math.max(c.level, gradeFloor(mastery, grade));
+  if (ready > held && now - c.at >= CLIMB_WAIT_MS) {
+    c.level = held + 1; c.at = now;
+    return true;
+  }
+  return false;
+}
+
+/** A grown-up changed the grade: it applies at once, and the two weeks start
+    from now. With the grade cleared, the kid stays where they are. */
+export function resetClimb(mastery, grade = 0, now = Date.now()) {
+  const level = grade ? gradeFloor(mastery, grade) : difficultyLevel(mastery, 0);
+  mastery.climb = { level, at: now };
 }
 
 /** What stands between a kid and the next level, for the camp screen. Null at the top. */
@@ -227,7 +265,9 @@ export function nextLevelNeeds(mastery, grade = 0) {
   const level = difficultyLevel(mastery, grade);
   if (level >= MAX_LEVEL) return null;
   const gate = gateStatus(mastery, level);
-  return { level, next: level + 1, gate };
+  // Earned, but the two weeks are not up yet: say when it opens.
+  const opensAt = gate.passed && mastery.climb ? mastery.climb.at + CLIMB_WAIT_MS : null;
+  return { level, next: level + 1, gate, opensAt };
 }
 
 /** Which operator runes the profile is allowed to find, given where they are. */
