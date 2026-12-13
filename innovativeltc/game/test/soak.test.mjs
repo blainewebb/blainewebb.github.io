@@ -294,10 +294,18 @@ try {
       await typeNum(answer, '#strike');
     } else if (await page.$('#go')) {                  // riddle / chest
       seen.add('question');
-      const prompt = await page.$eval('.prompt', e => e.textContent);
-      // The bot cannot read word problems, so it guesses. Wrong is fine here:
+      const prompt = (await page.$eval('.prompt', e => e.textContent)).trim();
+      // A treasure chest asks a sum or a written question at the kid's level
+      // and offers a new one after a miss, so the bot answers properly there
+      // or it could circle for ages. Riddles it still guesses: wrong is fine,
       // the point is that the screen survives both outcomes.
-      await typeNum(7, '#go');
+      const sum = prompt.match(/^(-?\d+) (\S) (-?\d+) = \?$/);
+      if (await page.$('.find-chest')) seen.add('treasure-chest');
+      if (sum && OPS[sum[2]]) await typeAnswer(String(OPS[sum[2]](+sum[1], +sum[3])), '#go');
+      else {
+        const solved = solveAsked(prompt);
+        await typeAnswer(solved !== null && solved !== undefined ? String(solved) : '7', '#go');
+      }
     } else if (await page.$('#wear')) {          // a hero was earned
       seen.add('avatar-earned');
       await page.click('#wear');
@@ -306,6 +314,9 @@ try {
     } else if (await page.$('#evoOk')) {          // a character evolved
       seen.add('evolved');
       await page.click('#evoOk');
+    } else if (await page.$('.found-screen')) {   // treasure
+      seen.add('treasure');
+      await page.click('#cont');
     } else if (await page.$('#cont')) {
       seen.add(await page.$('.trainer-next') ? 'trainer-next' : 'victory');
       await page.click('#cont');

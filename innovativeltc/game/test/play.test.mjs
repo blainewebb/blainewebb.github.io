@@ -91,6 +91,18 @@ async function clearDrill(page, { correct = true } = {}) {
   return true;
 }
 
+/** Get past treasure: a sparkle in the grass opens a find, and epic or better
+    is a locked chest that asks a sum. True if there was something to pass. */
+async function passTreasure(page) {
+  if (await page.$('.found-screen')) { await page.click('#cont'); return true; }
+  if (await page.$('.find-chest')) {
+    const q = (await page.$eval('.prompt', e => e.textContent)).trim().match(/^(-?\d+) (\S) (-?\d+) = \?$/);
+    await typeNumber(page, q && OPS[q[2]] ? OPS[q[2]](+q[1], +q[3]) : 7, '#go');
+    return true;
+  }
+  return false;
+}
+
 /** Play on until a build turn with tiles is on screen. The fight is random,
     so a hit can end it early, or a guessed question can end the run; neither
     is what the check that follows is about. */
@@ -100,6 +112,7 @@ async function toHand(page) {
     if (await page.$('.win-scene:not(.done)')) await page.click('.win-scene');
     if (await page.$('.hand')) return true;
     if (await page.$('.drill-problem')) { await clearDrill(page); continue; }
+    if (await passTreasure(page)) continue;
     if (await page.$('#cont')) { await page.click('#cont'); continue; }
     if (await page.$('#next')) { await page.click('#next'); continue; }
     if (await page.$('#wear')) { await page.click('#wear'); continue; }
@@ -172,6 +185,8 @@ try {
   let foundBattle = false;
   for (let attempt = 0; attempt < 40 && !foundBattle; attempt++) {
     if (await page.$('.hand')) { foundBattle = true; break; }
+    if (await passTreasure(page)) continue;
+    if (await page.$('#next')) { await page.click('#next'); continue; }
     await worldTurn(page, { skip: ['trainer', 'healer'] });
   }
   ok('the tall grass leads to a wild monster', foundBattle && /A wild .+ appeared/.test(await page.$eval('.log', e => e.textContent).catch(() => '')));
@@ -945,6 +960,72 @@ try {
     ok('Change goes back to picking', !!(await pad.$('.hand')) && !(await pad.$('.keypad')));
   } else ok('reached a fight on the small screens', false);
   await pad.close();
+
+  /* ---- treasure: a sparkle in the grass, a find, and the book ---- */
+  let tp = null, sawSparkle = false;
+  for (let attempt = 0; attempt < 8 && !sawSparkle; attempt++) {
+    if (tp) await tp.close();
+    tp = await b.newPage({ viewport: { width: 430, height: 839 }, reducedMotion: 'reduce' });
+    tp.on('pageerror', e => errors.push(e.message));
+    await tp.goto(URL + '?season=winter', { waitUntil: 'networkidle' });
+    await tp.fill('#newName', 'Finder');
+    await tp.click('.grade[data-grade="3"]');
+    await tp.click('#createProfile');
+    await tp.waitForSelector('#startRun');
+    await tp.click('#startRun');
+    await tp.waitForSelector('#world');
+    sawSparkle = !!(await tp.$('#world .sparkle'));
+  }
+  ok('sparkles show up in the tall grass', sawSparkle);
+  if (sawSparkle) {
+    // Walk to it. A wild monster can jump out on the way: win the fight and
+    // carry on, since this check is about the find.
+    for (let i = 0; i < 120 && !(await tp.$('.found-screen')); i++) {
+      await tp.waitForSelector('#app:not([data-busy])', { timeout: 5000 }).catch(() => {});
+      if (await tp.$('.find-chest')) { await passTreasure(tp); continue; }
+      if (await tp.$('.hand')) {
+        if (!(await buildLegalExpression(tp))) { if (!(await tryReshuffle(tp))) break; continue; }
+        const ex = await readExpression(tp);
+        await typeNumber(tp, ex.answer, '#strike');
+        continue;
+      }
+      if (await tp.$('.drill-problem')) { await clearDrill(tp); continue; }
+      if (await tp.$('.win-scene:not(.done)')) { await tp.click('.win-scene'); continue; }
+      let clicked = false;
+      for (const sel of ['#cont', '#next', '#evoOk', '#wear']) if (!clicked && await tp.$(sel)) { await tp.click(sel); clicked = true; }
+      if (clicked) continue;
+      if (await tp.$('#world')) {
+        if (!(await tp.$('#world .sparkle'))) break;
+        if ((await worldTurn(tp, { want: 'sparkle' })) === 'stuck') break;
+        continue;
+      }
+      break;
+    }
+    const found = !!(await tp.$('.found-screen'));
+    ok('walking onto a sparkle opens a find', found);
+    if (found) {
+      ok('the find says its rarity', /uncommon|rare|epic|legendary|mythic/i.test(await tp.$eval('.rtag', e => e.textContent)));
+      const pet = await tp.$('#usePet'), wear = await tp.$('#wearGear');
+      ok('a pet can be kept or gear put on right away', !!(pet || wear));
+      if (pet) await pet.click(); else if (wear) await wear.click();
+      await tp.click('#cont');
+      await tp.waitForSelector('#world');
+      ok('the pet or gear shows on the hero in the world', !!(await tp.$('#hero .pet-tag, #hero .gear-on')));
+    }
+  }
+  if (tp) {
+    // Back to camp through the profile list, then the book.
+    await tp.goto(URL + '?season=winter', { waitUntil: 'networkidle' });
+    if (await tp.$('.profile-card, [data-pick]')) await tp.click('.profile-card, [data-pick]').catch(() => {});
+    await tp.waitForSelector('#treasureBtn', { timeout: 5000 }).catch(() => {});
+    ok('camp has a treasure button with a count', /Treasure\s*\d+\/\d+/.test(await tp.$eval('#treasureBtn', e => e.textContent).catch(() => '')));
+    await tp.click('#treasureBtn').catch(() => {});
+    await tp.waitForSelector('.treasure-book', { timeout: 5000 }).catch(() => {});
+    const book = await tp.$eval('.treasure-book', e => e.innerText).catch(() => '');
+    ok('the book has all five rarities', ['Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'].every(r => new RegExp(r, 'i').test(book)), book.slice(0, 120));
+    ok('December extras are in the book in December', /December only|Christmas Tree Hat|Polar Cub|Snowflake/.test(book));
+    await tp.close();
+  }
 
   ok('no page errors', errors.length === 0, errors.join(' | '));
 } catch (err) {

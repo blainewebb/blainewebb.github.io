@@ -13,6 +13,8 @@ const KEY = { '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0':
 function plan({ skip = [], want = null } = {}) {
   const tiles = {};
   document.querySelectorAll('#world .wt').forEach(t => { tiles[`${t.dataset.x},${t.dataset.y}`] = t.dataset; });
+  // Treasure sparkles sit on tall grass; only sought when asked for.
+  const sparkles = new Set([...document.querySelectorAll('#world .wt .sparkle')].map(e => `${e.parentElement.dataset.x},${e.parentElement.dataset.y}`));
   const h = document.getElementById('hero').dataset;
   const start = [Number(h.x), Number(h.y)];
   const walk = k => tiles[k] && ['ground', 'path', 'tall'].includes(tiles[k].k);
@@ -58,16 +60,38 @@ function plan({ skip = [], want = null } = {}) {
         if (avoidGrass && t.k === 'tall') continue;
         prev[k] = { f: `${x},${y}`, m: [dx, dy] };
         if (goal === 'grass' && t.k === 'tall') return { goal, moves: back(k) };
+        if (goal === 'sparkle' && sparkles.has(k)) return { goal, moves: back(k) };
         queue.push([x + dx, y + dy]);
       }
     }
     return null;
   };
-  return (goal !== 'grass' && search(true)) || search(false);
+  if (goal === 'sparkle' && !sparkles.size) return null;
+  return (goal !== 'grass' && goal !== 'sparkle' && search(true)) || search(false);
 }
 
 /** One step of play in the world. Returns what it did, or null if not in the world. */
+const SUM = { '+': (a, b) => a + b, '\u2212': (a, b) => a - b, '\u00D7': (a, b) => a * b, '\u00F7': (a, b) => a / b };
+
+/** Step past treasure the way a player would: take the find, and answer a
+    locked chest's sum (a written question gets a guess, and a new problem
+    after a miss). Walking the grass can land on a sparkle at any time, so
+    every caller of worldTurn needs this. */
+async function passTreasure(page) {
+  if (await page.$('.found-screen')) { await page.click('#cont'); return true; }
+  if (await page.$('.find-chest')) {
+    const q = (await page.$eval('.prompt', e => e.textContent)).trim().match(/^(-?\d+) (\S) (-?\d+) = \?$/);
+    const ans = q && SUM[q[2]] ? SUM[q[2]](+q[1], +q[3]) : 7;
+    for (const ch of String(ans)) await page.click(`.key[data-k="${ch}"]`);
+    await page.click('#go');
+    return true;
+  }
+  if (await page.$('.screen.center .panel.lose #next')) { await page.click('#next'); return true; }
+  return false;
+}
+
 export async function worldTurn(page, opts = {}) {
+  if (await passTreasure(page)) return 'treasure';
   if (!(await page.$('#world'))) return null;
   // A text box: read on, or take the first (main) choice.
   const dlg = await page.$('#wdialog:not([hidden])');
