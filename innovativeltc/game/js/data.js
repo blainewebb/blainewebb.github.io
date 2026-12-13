@@ -7,7 +7,7 @@
 /* Shown on the picker so "is this the new version?" is a thing you read
    rather than infer from which buttons exist. Bump it with any change worth
    telling a device about, alongside CACHE in sw.js. */
-export const VERSION = '2026-12-12.2';
+export const VERSION = '2026-12-13.1';
 
 export const SKILLS = [
   { id: 'add_small',  label: 'Adding to 20',        op: '+', tier: 1 },
@@ -329,6 +329,14 @@ export const SEASONAL_MONSTERS = [
   seasonal('winter', 'w_star',      'Candle Star',    '\u{1F31F}', 'light',  3, 'heavy',  ['even', 'square']),
   { ...bossShape(B_SHIELD), id: 'w_frostking', name: 'The Frost King', art: '☃️', type: 'water',
     ward: ['ten', 'square'], season: 'winter' },
+  // Christmas movie favourites, asked for by the kids. Real names: a family
+  // game, and the page asks search engines not to list it (index.html).
+  seasonal('winter', 'w_max',       'Max',            '\u{1F415}', 'light',  1, 'soft',   ['even', 'none']),
+  seasonal('winter', 'w_harry',     'Harry',          '\u{1F9B9}', 'shadow', 2, 'brute',  ['odd', 'three']),
+  seasonal('winter', 'w_marv',      'Marv',           '\u{1F977}', 'storm',  2, 'jammer', ['five', 'twoDigit']),
+  // He steals: his jam turns lock one of your tiles.
+  { ...bossShape(B_JAM, { armorFrac: 0.22 }), id: 'w_grinch', name: 'The Grinch', art: '\u{1F9CC}', type: 'grass',
+    ward: ['odd', 'five'], season: 'winter' },
 ];
 
 export const ALL_MONSTERS = [...ENEMIES, ...BOSSES, ...SEASONAL_MONSTERS];

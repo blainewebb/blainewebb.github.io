@@ -248,4 +248,19 @@ test('the two-week level limit survives saving and a backup', () => {
   assert.equal(normalizeProfile(JSON.parse(JSON.stringify(bad))).mastery.climb, undefined);
 });
 
+test('treasure survives saving: finds, the pet and worn gear, with junk dropped', () => {
+  const p = newProfile('Finder', undefined, 3);
+  p.finds = { hamster: 2, crown: 1, nonsense: 4 };
+  p.pet = 'hamster';
+  p.gear = { mage: 'crown', knight: 'hamster', rogue: 'unicorn' };
+  const back = normalizeProfile(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(back.finds, { hamster: 2, crown: 1 }, 'an item that no longer exists is dropped');
+  assert.equal(back.pet, 'hamster');
+  assert.deepEqual(back.gear, { mage: 'crown' }, 'only real gear that was found stays worn');
+  const ghost = newProfile('Ghost', undefined, 3); ghost.pet = 'dragon';
+  assert.equal(normalizeProfile(JSON.parse(JSON.stringify(ghost))).pet, null, 'a pet never found is not kept');
+  const old = normalizeProfile({ name: 'Old' });
+  assert.deepEqual([old.finds, old.pet, old.gear], [{}, null, {}], 'older saves get empty treasure');
+});
+
 console.log(`${passed} storage tests passed`);

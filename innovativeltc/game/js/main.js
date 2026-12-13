@@ -21,6 +21,8 @@ import { CHARACTERS, CHARACTER_BY_ID, TEAM_SIZE, ownedIds, leadOf, teamOf, match
 import * as store from './storage.js';
 import { W as WORLD_W, H as WORLD_H, generateArea, walkableAt, objectAt, ONCE } from './world.js';
 import { sfx, setEnabled, isEnabled } from './sfx.js';
+import { RARITIES, RARITY_BY_ID, ITEMS, ITEM_BY_ID, itemsInSeason, rollFind, isLocked,
+         petPerks, perkText, addFind, gearFor } from './treasure.js';
 
 let data = store.load();
 let profile = null;
@@ -47,7 +49,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const form = c => formOf(profile, c);
 const stars = n => (n > 1 ? `<span class="stars">${'\u2605'.repeat(n - 1)}</span>` : '');
 /** The picture with its evolution glow, in the character's type colour. */
-const charSpan = (f, cls = '') => `<span class="ch ${cls} evo${f.stage} t-${f.type}">${f.char}</span>`;
+const charSpan = (f, cls = '') => {
+  const g = f.id && profile ? gearFor(profile, f.id) : null;
+  return `<span class="ch ${cls} evo${f.stage} t-${f.type}">${f.char}${g ? `<span class="gear-on r-${g.rarity}">${g.art}</span>` : ''}</span>`;
+};
 
 function render(html) {
   stopDrillTimer(); fxGen += 1; delete app.dataset.busy; app.innerHTML = html;
@@ -209,6 +214,7 @@ function screenHub() {
         <div class="row">
           <button class="btn" id="bookBtn">\u{1F4D6} Team &amp; Monsters <small>${caughtCount}/${monsters.length}</small></button>
           <button class="btn" id="trophyBtn">\u{1F3C6} Trophies <small>${trophyCount}/${TROPHIES.length}</small></button>
+          <button class="btn" id="treasureBtn">\u{1F381} Treasure <small>${Object.keys(profile.finds || {}).length}/${itemsInSeason(SEASON?.id).length}</small></button>
         </div>
         <div class="runes-owned">
           ${['+', '-', '*', '/', '^'].map(op => `<span class="rune-chip ${ops.includes(op) ? 'on' : 'off'}">${RUNES[op].glyph}</span>`).join('')}
@@ -235,6 +241,7 @@ function screenHub() {
   const vb = $('#versusBtn');
   if (vb) vb.onclick = () => { sfx.tap(); screenVersusPick(); };
   $('#trophyBtn').onclick = () => { sfx.tap(); screenTrophies(screenHub); };
+  $('#treasureBtn').onclick = () => { sfx.tap(); screenTreasureBook(screenHub); };
   $('#switchBtn').onclick = () => { data.activeId = null; persist(); screenProfiles(); };
   $('#soundBtn').onclick = () => {
     setEnabled(!isEnabled()); data.settings.sound = isEnabled(); persist(); sfx.tap(); screenHub();
@@ -291,6 +298,7 @@ function levelUpLine() {
 function beginRun(endless = false) {
   run = newRun(Date.now() % 2147483647, profile, endless);
   run.area = generateArea(run.rng, run.depth, run.floorNodes);
+  placeSparkles(run.area);
   // Gold won battling a friend is spent on the next run.
   if (profile.meta.bankGold) { run.player.gold += profile.meta.bankGold; profile.meta.bankGold = 0; }
   profile.records.runs += 1;
@@ -337,7 +345,7 @@ function worldTileHtml(a, x, y) {
     return `<div class="wt t-${t} obj o-${o.kind} ${done ? 'used' : ''}" data-x="${x}" data-y="${y}" data-k="obj" data-o="${o.kind}" ${done ? 'data-done="1"' : ''}>${inner}${extra}</div>`;
   }
   if (t === 'tree') inner = look.tree;
-  else if (t === 'tall') inner = '<span class="blades"></span>';
+  else if (t === 'tall') inner = '<span class="blades"></span>' + ((a.sparkles || []).includes(`${x},${y}`) ? '<span class="sparkle">\u2728</span>' : '');
   else if (t === 'ground' && a.deco.includes(`${x},${y}`)) inner = look.deco[(x * 7 + y * 3) % look.deco.length];
   return `<div class="wt t-${t}" data-x="${x}" data-y="${y}" data-k="${t}">${inner}</div>`;
 }
@@ -362,7 +370,7 @@ function screenWorld() {
       <div class="world-wrap">
         <div class="world" id="world" data-w="${WORLD_W}" data-h="${WORLD_H}">
           ${a.tiles.map((row, y) => row.map((_, x) => worldTileHtml(a, x, y)).join('')).join('')}
-          <div class="hero-w evo${lead.stage} t-${lead.type}" id="hero" data-x="${a.pos.x}" data-y="${a.pos.y}" style="--hx:${a.pos.x};--hy:${a.pos.y}">${lead.char}</div>
+          <div class="hero-w evo${lead.stage} t-${lead.type}" id="hero" data-x="${a.pos.x}" data-y="${a.pos.y}" style="--hx:${a.pos.x};--hy:${a.pos.y}">${lead.char}${gearBadge(lead.id)}${petTag()}</div>
         </div>
         <div class="wdialog" id="wdialog" hidden></div>
       </div>
@@ -446,6 +454,13 @@ function worldStep(dx, dy) {
   a.pos = { x: nx, y: ny };
   a.steps += 1;
   moveHero();
+  const sk = `${nx},${ny}`;
+  if ((a.sparkles || []).includes(sk)) {
+    a.sparkles = a.sparkles.filter(k => k !== sk);
+    a.calm = 2;  // a couple of quiet steps after, so a find is not followed by an ambush
+    stopWorldRepeat();
+    return openSparkle();
+  }
   if (a.calm > 0) { a.calm -= 1; return; }
   if (a.tiles[ny][nx] === 'tall') {
     a.grassSteps = (a.grassSteps || 0) + 1;
@@ -613,6 +628,7 @@ function nextFloor() {
   if (run.endless && run.depth > (profile.records.bestEndless || 0)) profile.records.bestEndless = run.depth;
   run.floorNodes = generateFloor(run.rng, run.depth);
   run.area = generateArea(run.rng, run.depth, run.floorNodes);
+  placeSparkles(run.area);
   persist();
 
   if (earned.length) return screenAvatarEarned(earned);
@@ -838,7 +854,7 @@ function startBattle(enemy, reward) {
   applyFighter();
   // Energy is the run's, not the fight's: a short early fight would otherwise
   // end before a single move could be afforded.
-  run.player.energy = run.player.energy || 0;
+  run.player.energy = Math.min(ENERGY_MAX, (run.player.energy || 0) + petPerks(profile).energy);
   run.player.guard = false;
   run.player.boost = null;
   const o = TYPES[enemy.type];
@@ -1069,7 +1085,7 @@ function fieldHtml() {
       <div class="plat foe"></div>
       <div class="sprite foe" id="foeSprite">${e.art}</div>
       <div class="plat hero"></div>
-      <div class="sprite hero evo${form(battle.fighter).stage} t-${battle.fighter.type}" id="heroSprite">${form(battle.fighter).char}</div>
+      <div class="sprite hero evo${form(battle.fighter).stage} t-${battle.fighter.type}" id="heroSprite">${form(battle.fighter).char}${gearBadge(battle.fighter.id)}${petTag()}</div>
       <div class="ibox hero">
         <div class="nm"><span>${TYPES[battle.fighter.type].icon} ${esc(form(battle.fighter).name)}${stars(form(battle.fighter).stage)}</span><small class="combo ${p.combo ? 'on' : ''}">\u{1F525}${p.combo}</small></div>
         ${hpBar('heroHp', p.hp, p.maxHp)}
@@ -1537,7 +1553,7 @@ function tryCatch(e, st) {
   profile.caught = profile.caught || [];
   if (!mon) return null;
   if (profile.caught.includes(e.id)) return { mon, already: true };
-  const chance = catchChance(st, { boss: e.boss, elite: e.elite });
+  const chance = Math.min(0.95, catchChance(st, { boss: e.boss, elite: e.elite }) + petPerks(profile).catch);
   const caught = run.rng() < chance;
   let joined = false;
   if (caught) {
@@ -1853,10 +1869,14 @@ function winBattle() {
   if (tr && tr.queue.length) return trainerNext();
   const goldBonus = p.relics.map(id => RELIC_BY_ID[id]).filter(Boolean)
     .reduce((s, r) => s + (r.goldBonus || 0), 0);
-  const gold = (battle.reward.gold || 0) + goldBonus;
+  const perks = petPerks(profile);
+  const gold = (battle.reward.gold || 0) + goldBonus + perks.gold;
   p.gold += gold;
   const healAfter = p.relics.map(id => RELIC_BY_ID[id]).filter(Boolean)
-    .reduce((s, r) => s + (r.healAfter || 0), 0);
+    .reduce((s, r) => s + (r.healAfter || 0), 0) + perks.heal;
+  // Wild monsters sometimes drop treasure. No lock: the fight was the maths.
+  const drop = battle.reward.wild && run.rng() < DROP_CHANCE ? addFind(profile, rollFind(run.rng, { season: SEASON?.id, owned: profile.finds })) : null;
+  if (drop) p.gold += drop.dupGold;
   if (healAfter) p.hp = Math.min(p.maxHp, p.hp + healAfter);
   run.stats.battlesWon += 1;
   let unlockMsg = '';
@@ -1903,6 +1923,7 @@ function winBattle() {
         <p class="vline">${esc(form(battle.fighter).name)} beat ${esc(e.name)}!</p>
         <p class="recap">${recap}</p>
         ${catchLine(caught)}
+        ${drop ? dropLine(drop) : ''}
         <p class="reward">\u{1FA99} +${gold} gold${healAfter ? ` &middot; \u2764\uFE0F +${healAfter}` : ''}</p>
         ${unlockMsg ? `<p class="unlock">${unlockMsg}</p>` : ''}
         ${questDone}
@@ -2368,12 +2389,12 @@ function keypadHtml({ submitId, submitLabel, ready, extras = false }) {
 /* ======================================================== number entry === */
 /* Shared typed-answer panel. No multiple choice anywhere in this game:
    a guess has to be a number the kid actually produced. */
-function askNumber({ title, art, prompt, sub, onSubmit, extras = true }) {
+function askNumber({ title, art, prompt, sub, onSubmit, extras = true, cls = '' }) {
   let typed = '';
   const startedAt = performance.now();
   const draw = () => {
     render(`
-      <div class="screen center">
+      <div class="screen center ${cls}">
         ${run ? topBar() : ''}
         <div class="panel ask">
           <h2>${title}</h2>
@@ -2406,6 +2427,148 @@ function resultCard({ correct, answer, given, body, onNext }) {
         <button class="btn primary" id="next">Continue</button>
       </div>`);
   $('#next').onclick = () => { sfx.tap(); onNext(); };
+}
+
+/* ============================================================ treasure === */
+/* Sparkles in the tall grass, drops from wild monsters, and the book of
+   everything found (rules and odds in treasure.js). */
+const DROP_CHANCE = 0.25;          // per won wild fight
+const SPARKLE_CHANCES = [0.65, 0.2]; // a first sparkle per area, then a second
+
+function placeSparkles(area) {
+  const grass = [];
+  area.tiles.forEach((row, y) => row.forEach((t, x) => {
+    if (t === 'tall' && !(x === area.pos.x && y === area.pos.y)) grass.push(`${x},${y}`);
+  }));
+  area.sparkles = [];
+  for (const chance of SPARKLE_CHANCES) {
+    if (!grass.length || run.rng() >= chance) break;
+    area.sparkles.push(grass.splice(Math.floor(run.rng() * grass.length), 1)[0]);
+  }
+}
+
+const rarityTag = r => `<span class="rtag r-${r}">${RARITY_BY_ID[r].name}</span>`;
+const gearBadge = id => { const g = gearFor(profile, id); return g ? `<span class="gear-on r-${g.rarity}">${g.art}</span>` : ''; };
+function petTag() {
+  const it = ITEM_BY_ID[profile?.pet];
+  return it && profile.finds?.[it.id] ? `<span class="pet-tag r-${it.rarity}">${it.art}</span>` : '';
+}
+
+function itemBlurb(it) {
+  return it.kind === 'pet' ? `Pet: ${perkText(it.perk)}.` : 'Gear: a character can wear it.';
+}
+
+function dropLine(f) {
+  const it = f.item;
+  return `<p class="find-line r-${it.rarity}">\u{1F381} It dropped ${rarityTag(it.rarity)} <b>${it.art} ${esc(it.name)}</b>!
+    ${f.isNew ? 'New for your treasure book.' : `You had one already: +${f.dupGold} gold.`}</p>`;
+}
+
+/* Walked onto a sparkle. Uncommon and rare open at once; epic and up are a
+   locked chest that one problem at the kid's own level opens. A wrong answer
+   shows the right one and offers a new problem, so the chest is never lost. */
+function openSparkle() {
+  const item = rollFind(run.rng, { season: SEASON?.id, owned: profile.finds });
+  if (!isLocked(item)) return screenFound(addFind(profile, item));
+  const ask = (tries) => {
+    const level = difficultyLevel(profile.mastery, profile.grade);
+    const d = pickDrill(run.rng, profile.mastery, run.player.runes, level)
+      || { kind: 'arith', a: 6, op: '*', b: 7, skill: 'mult_hard', fact: factKey(6, '*', 7) };
+    const answer = d.kind === 'text' ? d.answer : evaluate(d.a, d.op, d.b);
+    const prompt = d.kind === 'text' ? esc(d.prompt) : `${d.a} ${RUNES[d.op].glyph} ${d.b} = ?`;
+    askNumber({
+      title: `${RARITY_BY_ID[item.rarity].name} chest!`,
+      art: '\u{1F512}',
+      prompt,
+      sub: tries ? 'Another try with a new problem. Answer it to open the chest.' : 'Something glowing is locked inside. Answer to open it.',
+      extras: d.kind === 'text',
+      cls: 'find-chest',
+      onSubmit: (text, ms) => {
+        const { ok: correct } = checkAnswer(text, answer);
+        recordAttempt(profile.mastery, { skill: d.skill, fact: d.fact || null, correct, ms });
+        const day = store.todayEntry(profile);
+        correct ? (day.correct += 1, run.stats.correct += 1) : (day.wrong += 1, run.stats.wrong += 1);
+        persist();
+        if (correct) { sfx.reward(); return screenFound(addFind(profile, item)); }
+        sfx.wrong();
+        resultCard({
+          correct: false, answer: formatAnswer(answer), given: text,
+          body: 'The lock holds. Try again with a new problem.',
+          onNext: () => ask(tries + 1),
+        });
+      },
+    });
+  };
+  ask(0);
+}
+
+function screenFound(f) {
+  const it = f.item, p = run.player;
+  if (f.dupGold) p.gold += f.dupGold;
+  persist();
+  const lead = teamOf(profile)[0];
+  render(`
+    <div class="screen center found-screen">
+      ${topBar()}
+      <div class="panel find r-${it.rarity}">
+        <p class="find-kicker">${rarityTag(it.rarity)} ${f.isNew ? '<b class="newtag">NEW!</b>' : ''}</p>
+        <div class="find-art r-${it.rarity}">${it.art}</div>
+        <h2>${esc(it.name)}</h2>
+        <p>${itemBlurb(it)}</p>
+        ${f.isNew ? '' : `<p class="muted">You had one already, so it turns into <b>+${f.dupGold} gold</b>.</p>`}
+        ${it.kind === 'pet' && profile.pet !== it.id ? '<button class="btn" id="usePet">Make it my pet</button>' : ''}
+        ${it.kind === 'gear' && profile.gear?.[lead.id] !== it.id ? `<button class="btn" id="wearGear">Put it on ${esc(form(lead).name)}</button>` : ''}
+        <button class="btn primary" id="cont">Continue</button>
+      </div>
+    </div>`);
+  sfx.reward();
+  const up = $('#usePet');
+  if (up) up.onclick = () => { profile.pet = it.id; persist(); sfx.tap(); screenFound({ ...f, dupGold: 0 }); };
+  const wg = $('#wearGear');
+  if (wg) wg.onclick = () => { profile.gear = { ...profile.gear, [lead.id]: it.id }; persist(); sfx.tap(); screenFound({ ...f, dupGold: 0 }); };
+  $('#cont').onclick = () => { sfx.tap(); screenWorld(); };
+}
+
+/* Every pet and piece of gear, by rarity. Locked ones show only their rarity,
+   so there is something to hunt for. Pets can be chosen here and gear put on
+   the lead character. */
+function screenTreasureBook(onDone) {
+  const lead = teamOf(profile)[0];
+  const have = profile.finds || {};
+  const items = itemsInSeason(SEASON?.id).concat(ITEMS.filter(i => i.season && i.season !== SEASON?.id && have[i.id]));
+  const card = it => {
+    if (!have[it.id]) {
+      return `<div class="tcard locked r-${it.rarity}"><span class="tart">?</span><small>${it.kind === 'pet' ? 'Pet' : 'Gear'}${it.season ? ' · December only' : ''}</small></div>`;
+    }
+    const isPet = it.kind === 'pet';
+    const on = isPet ? profile.pet === it.id : profile.gear?.[lead.id] === it.id;
+    return `<div class="tcard r-${it.rarity} ${on ? 'on' : ''}">
+      <span class="tart">${it.art}</span><b>${esc(it.name)}</b>
+      <small>${isPet ? perkText(it.perk) : 'Wear it for looks'}${have[it.id] > 1 ? ` · found ${have[it.id]}` : ''}</small>
+      <button class="btn tiny ${on ? 'primary' : 'ghost'}" data-${isPet ? 'pet' : 'gear'}="${it.id}">${on ? (isPet ? 'Your pet' : 'Wearing') : (isPet ? 'Use' : `Put on ${esc(form(lead).name)}`)}</button>
+    </div>`;
+  };
+  const found = Object.keys(have).filter(id => ITEM_BY_ID[id]).length;
+  render(`
+    <div class="screen treasure-book">
+      <h2>\u{1F381} Treasure</h2>
+      <p class="muted center">Found ${found} of ${items.length}. Sparkles ✨ hide in the tall grass, and wild monsters sometimes drop things. Epic and better come in a locked chest: answer a problem to open it.</p>
+      ${RARITIES.map(r => `
+        <h4 class="rhead r-${r.id}">${r.name}</h4>
+        <div class="tgrid">${items.filter(i => i.rarity === r.id).map(card).join('')}</div>`).join('')}
+      <button class="btn primary" id="done">Done</button>
+    </div>`);
+  $$('[data-pet]').forEach(b => b.onclick = () => {
+    profile.pet = profile.pet === b.dataset.pet ? null : b.dataset.pet;
+    persist(); sfx.tap(); screenTreasureBook(onDone);
+  });
+  $$('[data-gear]').forEach(b => b.onclick = () => {
+    const cur = profile.gear?.[lead.id];
+    profile.gear = { ...profile.gear, [lead.id]: cur === b.dataset.gear ? undefined : b.dataset.gear };
+    if (!profile.gear[lead.id]) delete profile.gear[lead.id];
+    persist(); sfx.tap(); screenTreasureBook(onDone);
+  });
+  $('#done').onclick = () => { sfx.tap(); onDone(); };
 }
 
 /* ============================================================== riddle === */

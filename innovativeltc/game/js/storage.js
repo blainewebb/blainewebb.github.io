@@ -3,6 +3,7 @@
 
 import { blankMastery } from './engine.js';
 import { AVATAR_BY_CHAR, MONSTER_BY_ID } from './data.js';
+import { ITEM_BY_ID } from './treasure.js';
 
 const KEY = 'runebreaker.v1';
 
@@ -56,6 +57,11 @@ export function newProfile(name, avatar, grade = 0) {
     // Right answers made with each character, and the stage each has evolved to.
     xp: {},
     stages: {},
+    // Treasure (treasure.js): what has been found and how many, the pet that
+    // tags along, and which gear each character wears.
+    finds: {},
+    pet: null,
+    gear: {},
     /* A starting point for difficulty, not a setting. Its influence fades as
        the child's own answers accumulate. 0 means it was never asked. */
     grade,
@@ -102,6 +108,11 @@ export function normalizeProfile(raw) {
     caught: Array.isArray(raw.caught) ? [...new Set(raw.caught.filter(id => MONSTER_BY_ID[id]))] : [],
     xp: cleanCounts(raw.xp),
     stages: cleanCounts(raw.stages, 3),
+    finds: Object.fromEntries(Object.entries(cleanCounts(raw.finds)).filter(([id]) => ITEM_BY_ID[id])),
+    pet: typeof raw.pet === 'string' && ITEM_BY_ID[raw.pet]?.kind === 'pet' && raw.finds?.[raw.pet] ? raw.pet : null,
+    gear: raw.gear && typeof raw.gear === 'object' && !Array.isArray(raw.gear)
+      ? Object.fromEntries(Object.entries(raw.gear).filter(([, v]) => ITEM_BY_ID[v]?.kind === 'gear' && raw.finds?.[v]))
+      : {},
     trophies: raw.trophies && typeof raw.trophies === 'object' && !Array.isArray(raw.trophies)
       ? Object.fromEntries(Object.entries(raw.trophies).filter(([, v]) => Number.isFinite(Number(v))).map(([k, v]) => [k, Number(v)]))
       : {},

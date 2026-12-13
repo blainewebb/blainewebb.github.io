@@ -1009,3 +1009,68 @@ body[data-season="halloween"] .wt.t-tall { background: #3a4f2a; }
 .vs-last { font-size: .86rem; }
 .vs-screen .topbar span:first-child { color: var(--gold); }
 #versusBtn { margin-top: 8px; }
+
+/* ------------------------------------------------------------- treasure */
+/* Rarity colours, used for tags, glows and the book's sections. */
+.r-uncommon  { --rc: #4ade80; }
+.r-rare      { --rc: #59a5ff; }
+.r-epic      { --rc: #a678ff; }
+.r-legendary { --rc: #f5c04a; }
+.r-mythic    { --rc: #ff5fa2; }
+.rtag {
+  display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 900;
+  letter-spacing: .06em; text-transform: uppercase; color: #12101f; background: var(--rc);
+}
+.rhead { color: var(--rc); }
+
+/* A sparkle in the tall grass: walk onto it. */
+.wt .sparkle {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: calc(var(--t) * .6); pointer-events: none; filter: drop-shadow(0 0 6px #fff6b0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wt .sparkle { animation: sparkle 1.4s ease-in-out infinite; }
+}
+@keyframes sparkle { 0%, 100% { transform: scale(.8); opacity: .75; } 50% { transform: scale(1.1); opacity: 1; } }
+
+/* Gear sits on the character's top corner; a pet trots at its feet. */
+/* The map hero and battle sprites are already positioned; plain pictures need it. */
+.ch { position: relative; }
+.gear-on {
+  position: absolute; top: -.25em; right: -.3em; font-size: .45em; line-height: 1;
+  filter: drop-shadow(0 0 3px var(--rc));
+}
+.pet-tag {
+  position: absolute; bottom: -.1em; left: -.55em; font-size: .45em; line-height: 1;
+  filter: drop-shadow(0 0 3px var(--rc));
+}
+.gear-on.r-legendary, .gear-on.r-mythic, .pet-tag.r-legendary, .pet-tag.r-mythic { filter: drop-shadow(0 0 6px var(--rc)); }
+
+/* The reveal. */
+.panel.find { text-align: center; border-color: var(--rc); box-shadow: 0 0 24px color-mix(in srgb, var(--rc) 35%, transparent); }
+.find-kicker { display: flex; gap: 8px; justify-content: center; align-items: center; }
+.newtag { color: var(--gold); letter-spacing: .08em; }
+.find-art { font-size: 84px; line-height: 1.1; margin: 6px 0; filter: drop-shadow(0 0 14px var(--rc)); }
+@media (prefers-reduced-motion: no-preference) {
+  .find-art { animation: findPop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+  .find-art.r-mythic { animation: findPop .6s cubic-bezier(.2, 1.6, .4, 1) both, mythicHue 3s linear .6s infinite; }
+}
+@keyframes findPop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mythicHue { to { filter: drop-shadow(0 0 14px var(--rc)) hue-rotate(360deg); } }
+.panel.find .btn { margin-top: 8px; }
+.find-line { border-left: 3px solid var(--rc); padding-left: 8px; text-align: left; }
+
+/* The book. */
+.treasure-book h4 { margin-top: 12px; }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.tcard {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+  padding: 10px 6px; border-radius: 12px; background: var(--panel); border: 2px solid color-mix(in srgb, var(--rc) 55%, transparent);
+}
+.tcard.on { box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 60%, transparent); border-color: var(--rc); }
+.tcard .tart { font-size: 40px; line-height: 1.1; }
+.tcard.locked { opacity: .55; }
+.tcard.locked .tart { color: var(--rc); font-weight: 900; }
+.tcard b { font-size: .85rem; }
+.tcard small { font-size: .68rem; color: var(--muted); min-height: 2.2em; }
+.tcard .btn { width: 100%; margin-top: auto; }

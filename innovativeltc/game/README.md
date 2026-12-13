@@ -489,6 +489,41 @@ It is one device only. Two devices would need an online service to connect
 them (sign-ins, a server, possibly a monthly cost), which the game does not
 have and does not need for anything else.
 
+## Treasure
+
+Sparkles ✨ hide in the tall grass (about two areas in three have one, some
+have two), and a won fight against a wild monster drops something a quarter
+of the time. Every find is a **pet** or a piece of **gear**, in five rarities:
+
+| Rarity | Odds per find | A repeat is worth |
+|---|---|---|
+| Uncommon | 62.8% | 5 gold |
+| Rare | 26% | 10 gold |
+| Epic | 9% | 20 gold |
+| Legendary | 1.6% | 40 gold |
+| Mythic | 0.6% | 80 gold |
+
+The odds aim at "rare but reachable": at a guess of about five finds a day of
+play, legendary turns up every couple of weeks and mythic a few times a
+season. Things not yet found come up three times as often as repeats, so the
+book fills rather than handing out the same hamster.
+
+- **Epic and better are locked chests** when found in the grass: one problem
+  at the kid's own level opens it. A miss shows the right answer and offers a
+  new problem, so a chest is never lost. Drops after a fight are not locked;
+  the fight was the maths.
+- **Pets** tag along on the map and in fights, and carry one small perk (more
+  gold or health after a win, energy at the start of a fight, a better catch
+  chance). Perks are kept small so a pet cannot undo the balance below.
+  Battle a friend ignores them.
+- **Gear** is worn by a character, for looks; legendary and mythic glow.
+- **The treasure book** (camp) shows everything by rarity, with the unfound
+  as question marks, and is where pets are chosen and gear put on.
+- December adds a Polar Cub, a Snowflake Charm and a Christmas Tree Hat.
+
+Rules and the catalogue are in `js/treasure.js`, tested by
+`test/treasure.test.mjs`.
+
 ## Seasons
 
 By the device's date: October is **Halloween**, November **Thanksgiving**,
@@ -498,6 +533,13 @@ half the monsters and bosses met come from the season's set (9 or 10 per
 season, including a boss). Anything caught is kept for good; an unfinished
 set comes back next year. The Monster Book shows the rest as "?" with the
 month they appear.
+
+Christmas also brings the kids' movie favourites: **Max**, **Harry** and
+**Marv** in the grass, and **The Grinch** as a boss who "steals" one of your
+tiles (his jam turns lock a tile). They use their real names. This is a
+family game, and the page tells search engines not to list it (`noindex` in
+`index.html`); if a rights holder ever objects, renaming them is a one-line
+change in `js/data.js`.
 
 `?season=halloween` (or `harvest`, `winter`, `none`) on the address previews
 another season, for a grown-up checking what is coming or for the tests.
