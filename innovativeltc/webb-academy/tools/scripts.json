@@ -1,0 +1,934 @@
+{
+ "josh_generic": [
+  [
+   "welcome_new",
+   "[excited] Hey! I'm Josh, your guide at Webb Academy. Every day there are four quick stops. Finish them to earn medals, then spend your medals on pets, characters, and cool bonuses. Let's do this!"
+  ],
+  [
+   "welcome_back",
+   "[happy] Welcome back! Your quest board is ready."
+  ],
+  [
+   "right1",
+   "[excited] Nice!"
+  ],
+  [
+   "right2",
+   "Yes! That's it."
+  ],
+  [
+   "right3",
+   "[excited] Boom! Nailed it."
+  ],
+  [
+   "right4",
+   "You got it!"
+  ],
+  [
+   "right5",
+   "Perfect!"
+  ],
+  [
+   "right6",
+   "Awesome job."
+  ],
+  [
+   "wrong1",
+   "[warmly] Not quite. Give it another try."
+  ],
+  [
+   "wrong2",
+   "Close! Try again."
+  ],
+  [
+   "wrong3",
+   "Hmm, take another look."
+  ],
+  [
+   "streak5",
+   "[excited] Five in a row! You're on fire!"
+  ],
+  [
+   "streak10",
+   "[excited] Ten in a row! You're unstoppable!"
+  ],
+  [
+   "streak20",
+   "[shouting] Twenty in a row! That's legendary!"
+  ],
+  [
+   "medal_gold",
+   "[excited] Gold medal! Amazing work."
+  ],
+  [
+   "medal_silver",
+   "Silver medal! Great job."
+  ],
+  [
+   "medal_bronze",
+   "Bronze medal! You finished it."
+  ],
+  [
+   "day_done",
+   "[excited] You finished all four stops today! Here are three bonus medals. See you next time!"
+  ],
+  [
+   "shop_buy",
+   "Great pick! It's yours."
+  ],
+  [
+   "pet_hatch",
+   "[gasps] Whoa, your egg is hatching! Give your new pet a name."
+  ],
+  [
+   "pet_grow",
+   "[excited] Look! Your pet just grew bigger!"
+  ],
+  [
+   "g_facts",
+   "Beat the clock! Tap the right answer as fast as you can."
+  ],
+  [
+   "g_numberline",
+   "Tap the number line where the number belongs."
+  ],
+  [
+   "g_pizza",
+   "Tap the slices to shade the right amount."
+  ],
+  [
+   "g_pattern",
+   "Watch the machine. Figure out its secret rule, then use it."
+  ],
+  [
+   "g_area",
+   "Drag across the grid to build the rectangle."
+  ],
+  [
+   "w_spell",
+   "Listen to the word, then type how you spell it. Tap the speaker to hear it again."
+  ],
+  [
+   "w_fix",
+   "Find the word that doesn't belong, then pick the fix."
+  ],
+  [
+   "w_sort",
+   "Tap a word, then tap the box where it belongs."
+  ],
+  [
+   "story_q",
+   "Now let's answer some questions about the story."
+  ],
+  [
+   "chess_intro",
+   "Welcome to Chess Club! Solve puzzles to earn medals. Tap a piece, then tap where it should go."
+  ],
+  [
+   "chess_solved",
+   "[excited] Checkmate! Great thinking."
+  ],
+  [
+   "color_time",
+   "[excited] Awesome drawing! Now color it in any way you like."
+  ],
+  [
+   "bonus_intro",
+   "Meteor Math! Tap the right answer before the meteor lands."
+  ],
+  [
+   "reward_sent",
+   "Request sent! A grown-up will check it soon."
+  ],
+  [
+   "locked",
+   "That one's still locked. Finish today's stops first."
+  ]
+ ],
+ "josh_d1": [
+  [
+   "d1.intro",
+   "[excited] It's Wild Animals Day! Today you'll help a frog jump, race a cheetah, read about a creature with three hearts, and draw an owl. Pick any stop to start."
+  ],
+  [
+   "d1.math",
+   "Animal Math Arcade! First, help the frog jump to the right spot on the number line. Then race the cheetah with fast facts."
+  ],
+  [
+   "d1.words",
+   "Welcome to the Word Lab! Spell some animal words, fix a few goofy sentences, and sort words into boxes."
+  ],
+  [
+   "d1.story",
+   "Story Time! Listen along and watch the words light up."
+  ],
+  [
+   "d1.draw",
+   "Drawing time! We're going to draw an owl, one step at a time. Trace the dotted line with your finger."
+  ],
+  [
+   "d1.step1",
+   "Draw a big egg shape for the owl's body."
+  ],
+  [
+   "d1.step2",
+   "Add two pointy ear tufts on top."
+  ],
+  [
+   "d1.step3",
+   "Draw two big circles for the eyes."
+  ],
+  [
+   "d1.step4",
+   "Put a small circle inside each eye for the pupils."
+  ],
+  [
+   "d1.step5",
+   "Draw a little triangle beak between the eyes."
+  ],
+  [
+   "d1.step6",
+   "Add a curved wing on each side."
+  ],
+  [
+   "d1.step7",
+   "Finish with feathers on the belly and two little feet."
+  ],
+  [
+   "d1.spell1",
+   "nest. The bird built a nest in the tree. nest."
+  ],
+  [
+   "d1.spell2",
+   "shadow. The owl's shadow crossed the snow. shadow."
+  ],
+  [
+   "d1.spell3",
+   "habitat. A desert is a hot, dry habitat. habitat."
+  ],
+  [
+   "d1.spell4",
+   "predator. A hawk is a predator that hunts mice. predator."
+  ],
+  [
+   "d1.spell5",
+   "survive. Camels can survive a long time without water. survive."
+  ],
+  [
+   "d1.spell6",
+   "camouflage. The octopus uses camouflage to hide. camouflage."
+  ]
+ ],
+ "josh_d2": [
+  [
+   "d2.intro",
+   "[excited] It's Soccer Day! Win a penalty shootout with math, build a soccer field, read about a goalie who stopped guessing, and draw a soccer ball."
+  ],
+  [
+   "d2.math",
+   "Soccer Math Arcade! Every right answer is a goal in the penalty shootout. Then build soccer fields on the grid."
+  ],
+  [
+   "d2.words",
+   "Word Lab time! Spell some soccer words, fix the silly sentences, and sort the words."
+  ],
+  [
+   "d2.story",
+   "Story Time! This one is a made-up story about a goalie named Maya."
+  ],
+  [
+   "d2.draw",
+   "Drawing time! Let's draw a soccer ball flying toward the goal."
+  ],
+  [
+   "d2.step1",
+   "Draw a big circle for the ball."
+  ],
+  [
+   "d2.step2",
+   "Draw a pentagon in the middle. That's a shape with five sides."
+  ],
+  [
+   "d2.step3",
+   "Draw a short line out from each corner of the pentagon."
+  ],
+  [
+   "d2.step4",
+   "At the end of each line, draw a V that reaches the edge of the ball."
+  ],
+  [
+   "d2.step5",
+   "Add speed lines on the left so it looks like it's flying."
+  ],
+  [
+   "d2.step6",
+   "Draw a flat oval shadow under the ball."
+  ],
+  [
+   "d2.spell1",
+   "kick. Kick the ball to your teammate. kick."
+  ],
+  [
+   "d2.spell2",
+   "goalie. The goalie stopped the shot. goalie."
+  ],
+  [
+   "d2.spell3",
+   "score. Can you score a goal in the last minute? score."
+  ],
+  [
+   "d2.spell4",
+   "defense. Our defense kept the ball away. defense."
+  ],
+  [
+   "d2.spell5",
+   "referee. The referee blew the whistle. referee."
+  ],
+  [
+   "d2.spell6",
+   "tournament. Our team won the tournament. tournament."
+  ]
+ ],
+ "josh_d3": [
+  [
+   "d3.intro",
+   "[excited] Welcome to Wizard School Day! Crack the potion machine's secret rule, slice a magic pie, read about a potion that wouldn't fizz, and draw a wizard cat."
+  ],
+  [
+   "d3.math",
+   "Wizard Math Arcade! First, figure out the potion machine's secret rule. Then slice up some magic pies."
+  ],
+  [
+   "d3.words",
+   "Word Lab, wizard style! Spell some magic words, fix the broken spells, and sort the words."
+  ],
+  [
+   "d3.story",
+   "Story Time! This is a made-up story from a school for young wizards."
+  ],
+  [
+   "d3.draw",
+   "Drawing time! Let's draw a cat wearing a wizard hat."
+  ],
+  [
+   "d3.step1",
+   "Draw a big circle for the cat's head."
+  ],
+  [
+   "d3.step2",
+   "Add two pointy ears on the sides."
+  ],
+  [
+   "d3.step3",
+   "Draw a tall triangle hat on top, with a wide brim."
+  ],
+  [
+   "d3.step4",
+   "Draw two oval eyes."
+  ],
+  [
+   "d3.step5",
+   "Add a little triangle nose and a smile."
+  ],
+  [
+   "d3.step6",
+   "Draw three whiskers on each side."
+  ],
+  [
+   "d3.step7",
+   "Put two stars on the hat. Magic!"
+  ],
+  [
+   "d3.spell1",
+   "wand. She waved her wand. wand."
+  ],
+  [
+   "d3.spell2",
+   "magic. The magic trick amazed everyone. magic."
+  ],
+  [
+   "d3.spell3",
+   "potion. Finn stirred the potion. potion."
+  ],
+  [
+   "d3.spell4",
+   "mystery. Who took the spell book is a mystery. mystery."
+  ],
+  [
+   "d3.spell5",
+   "whisper. Please whisper in the library. whisper."
+  ],
+  [
+   "d3.spell6",
+   "cauldron. The cauldron bubbled over the fire. cauldron."
+  ]
+ ],
+ "josh_d4": [
+  [
+   "d4.intro",
+   "[excited] It's Build Lab Day! Design robot bases, crack the gear machine, read about an egg drop that took three tries, and draw your own robot."
+  ],
+  [
+   "d4.math",
+   "Build Lab Math Arcade! Build robot bases on the grid, then crack the gear machine's rule."
+  ],
+  [
+   "d4.words",
+   "Word Lab time, inventors! Spell some builder words, fix the sentences, and sort the words."
+  ],
+  [
+   "d4.story",
+   "Story Time! This made-up story is about two kids, one egg, and a lot of tries."
+  ],
+  [
+   "d4.draw",
+   "Drawing time! Let's build a robot, one part at a time."
+  ],
+  [
+   "d4.step1",
+   "Draw a square head."
+  ],
+  [
+   "d4.step2",
+   "Add an antenna with a ball on top."
+  ],
+  [
+   "d4.step3",
+   "Draw two round eyes and a rectangle mouth."
+  ],
+  [
+   "d4.step4",
+   "Draw a short neck and a big rectangle body."
+  ],
+  [
+   "d4.step5",
+   "Add bendy arms on both sides."
+  ],
+  [
+   "d4.step6",
+   "Draw two legs."
+  ],
+  [
+   "d4.step7",
+   "Add a control panel with three buttons."
+  ],
+  [
+   "d4.spell1",
+   "build. Let's build a tower of blocks. build."
+  ],
+  [
+   "d4.spell2",
+   "test. We will test the bridge with weights. test."
+  ],
+  [
+   "d4.spell3",
+   "measure. Measure the board before you cut it. measure."
+  ],
+  [
+   "d4.spell4",
+   "machine. The machine sorts the coins. machine."
+  ],
+  [
+   "d4.spell5",
+   "design. Draw your design before you build. design."
+  ],
+  [
+   "d4.spell6",
+   "engineer. An engineer solves problems. engineer."
+  ]
+ ],
+ "josh_d5": [
+  [
+   "d5.intro",
+   "[excited] It's Alaska Expedition Day! Pack fractions on the sled, mark the trail, read about the real sled dogs who saved a town, and draw a husky pup."
+  ],
+  [
+   "d5.math",
+   "Expedition Math Arcade! Split the sled snacks into fractions, then put trail markers in the right spots."
+  ],
+  [
+   "d5.words",
+   "Word Lab, expedition style! Spell some snowy words, fix the sentences, and sort the words."
+  ],
+  [
+   "d5.story",
+   "Story Time! This one is a true story from Alaska, about a hundred years ago."
+  ],
+  [
+   "d5.draw",
+   "Drawing time! Let's draw a husky pup, like the sled dogs of Alaska."
+  ],
+  [
+   "d5.step1",
+   "Draw a big round head."
+  ],
+  [
+   "d5.step2",
+   "Add two pointy ears on top."
+  ],
+  [
+   "d5.step3",
+   "Draw a heart shape in the middle of the face. That's the husky's white mask."
+  ],
+  [
+   "d5.step4",
+   "Draw two round eyes."
+  ],
+  [
+   "d5.step5",
+   "Add an oval nose and a mouth like the letter W."
+  ],
+  [
+   "d5.step6",
+   "Give the pup a little tongue."
+  ],
+  [
+   "d5.step7",
+   "Finish with a collar and a round tag."
+  ],
+  [
+   "d5.spell1",
+   "snow. The snow was deep. snow."
+  ],
+  [
+   "d5.spell2",
+   "sled. The dogs pulled the sled. sled."
+  ],
+  [
+   "d5.spell3",
+   "frozen. The river was frozen solid. frozen."
+  ],
+  [
+   "d5.spell4",
+   "mountain. Denali is the tallest mountain in North America. mountain."
+  ],
+  [
+   "d5.spell5",
+   "journey. The journey took six days. journey."
+  ],
+  [
+   "d5.spell6",
+   "blizzard. A blizzard made it hard to see. blizzard."
+  ]
+ ],
+ "emma_story1": [
+  [
+   "d1.storytext.0",
+   "Three Hearts and Blue Blood."
+  ],
+  [
+   "d1.storytext.1",
+   "Meet one of the strangest animals in the sea: the octopus."
+  ],
+  [
+   "d1.storytext.2",
+   "An octopus has eight arms, but that is just the start."
+  ],
+  [
+   "d1.storytext.3",
+   "It also has three hearts!"
+  ],
+  [
+   "d1.storytext.4",
+   "Two of the hearts pump blood past the gills, where the octopus gets oxygen from the water."
+  ],
+  [
+   "d1.storytext.5",
+   "The third heart pumps blood to the rest of its body."
+  ],
+  [
+   "d1.storytext.6",
+   "Here is a funny fact."
+  ],
+  [
+   "d1.storytext.7",
+   "That third heart stops beating when the octopus swims."
+  ],
+  [
+   "d1.storytext.8",
+   "Swimming tires it out, so an octopus would rather crawl."
+  ],
+  [
+   "d1.storytext.9",
+   "Its blood is not red like yours."
+  ],
+  [
+   "d1.storytext.10",
+   "It is blue!"
+  ],
+  [
+   "d1.storytext.11",
+   "Octopus blood uses copper to carry oxygen, and the copper makes it look blue."
+  ],
+  [
+   "d1.storytext.12",
+   "An octopus is clever, too."
+  ],
+  [
+   "d1.storytext.13",
+   "About two thirds of its nerve cells are in its arms, not its head."
+  ],
+  [
+   "d1.storytext.14",
+   "That means each arm can almost think for itself."
+  ],
+  [
+   "d1.storytext.15",
+   "When danger comes, an octopus squirts a cloud of ink and shoots away."
+  ]
+ ],
+ "emma_story2": [
+  [
+   "d2.storytext.0",
+   "The Keeper Who Stopped Guessing."
+  ],
+  [
+   "d2.storytext.1",
+   "Maya hated penalty kicks."
+  ],
+  [
+   "d2.storytext.2",
+   "Every time a striker ran at her, she guessed."
+  ],
+  [
+   "d2.storytext.3",
+   "Left or right?"
+  ],
+  [
+   "d2.storytext.4",
+   "Usually, she guessed wrong."
+  ],
+  [
+   "d2.storytext.5",
+   "One day, her coach pulled her aside."
+  ],
+  [
+   "d2.storytext.6",
+   "\"Stop guessing,\" Coach Reyes said."
+  ],
+  [
+   "d2.storytext.7",
+   "\"Watch the kicker's hips and the foot that stays on the ground.\""
+  ],
+  [
+   "d2.storytext.8",
+   "\"Where they point is where the ball usually goes.\""
+  ],
+  [
+   "d2.storytext.9",
+   "Maya practiced all week."
+  ],
+  [
+   "d2.storytext.10",
+   "She still missed some, but she started to see clues."
+  ],
+  [
+   "d2.storytext.11",
+   "On Saturday, the score was tied, and the other team got a penalty."
+  ],
+  [
+   "d2.storytext.12",
+   "The striker ran up."
+  ],
+  [
+   "d2.storytext.13",
+   "Maya saw his planted foot point to her right."
+  ],
+  [
+   "d2.storytext.14",
+   "She dove right and slapped the ball away!"
+  ],
+  [
+   "d2.storytext.15",
+   "Her teammates piled on top of her."
+  ],
+  [
+   "d2.storytext.16",
+   "\"I didn't guess,\" Maya said, grinning."
+  ],
+  [
+   "d2.storytext.17",
+   "\"I read the clues.\""
+  ]
+ ],
+ "emma_story3": [
+  [
+   "d3.storytext.0",
+   "The Potion That Wouldn't Fizz."
+  ],
+  [
+   "d3.storytext.1",
+   "At Thornhollow School of Magic, first-years had one job on Friday: make Fizzwhistle Potion."
+  ],
+  [
+   "d3.storytext.2",
+   "Finn followed the recipe exactly."
+  ],
+  [
+   "d3.storytext.3",
+   "Two scoops of moonsalt."
+  ],
+  [
+   "d3.storytext.4",
+   "Three drops of dragon dew."
+  ],
+  [
+   "d3.storytext.5",
+   "Stir five times."
+  ],
+  [
+   "d3.storytext.6",
+   "Nothing happened."
+  ],
+  [
+   "d3.storytext.7",
+   "His potion just sat there, flat and gray."
+  ],
+  [
+   "d3.storytext.8",
+   "Next to him, his friend Ada's potion bubbled like a soda."
+  ],
+  [
+   "d3.storytext.9",
+   "\"What did you do differently?\" Finn asked."
+  ],
+  [
+   "d3.storytext.10",
+   "Ada shrugged."
+  ],
+  [
+   "d3.storytext.11",
+   "\"I warmed my cauldron first.\""
+  ],
+  [
+   "d3.storytext.12",
+   "Finn checked the recipe again."
+  ],
+  [
+   "d3.storytext.13",
+   "At the very top, in tiny letters, it said: Begin with a warm cauldron."
+  ],
+  [
+   "d3.storytext.14",
+   "He had skipped the first step!"
+  ],
+  [
+   "d3.storytext.15",
+   "Finn lit the flame, waited, and tried again."
+  ],
+  [
+   "d3.storytext.16",
+   "This time, his potion fizzed so hard it shot a purple bubble to the ceiling."
+  ],
+  [
+   "d3.storytext.17",
+   "Professor Quill laughed."
+  ],
+  [
+   "d3.storytext.18",
+   "\"Lesson learned,\" she said."
+  ],
+  [
+   "d3.storytext.19",
+   "\"Read every step, even the small ones.\""
+  ]
+ ],
+ "emma_story4": [
+  [
+   "d4.storytext.0",
+   "The Great Egg Drop."
+  ],
+  [
+   "d4.storytext.1",
+   "Leo and his sister Priya had one goal: drop an egg from the top of the slide without breaking it."
+  ],
+  [
+   "d4.storytext.2",
+   "Their first try was a plain cardboard box."
+  ],
+  [
+   "d4.storytext.3",
+   "Splat!"
+  ],
+  [
+   "d4.storytext.4",
+   "The egg cracked."
+  ],
+  [
+   "d4.storytext.5",
+   "\"The box stopped too fast,\" Priya said."
+  ],
+  [
+   "d4.storytext.6",
+   "\"The egg needs more time to slow down.\""
+  ],
+  [
+   "d4.storytext.7",
+   "Engineers call this the design process."
+  ],
+  [
+   "d4.storytext.8",
+   "You build, you test, you learn, and you build again."
+  ],
+  [
+   "d4.storytext.9",
+   "For try number two, they wrapped the egg in bubble wrap."
+  ],
+  [
+   "d4.storytext.10",
+   "Crack!"
+  ],
+  [
+   "d4.storytext.11",
+   "Better, but still broken."
+  ],
+  [
+   "d4.storytext.12",
+   "For try number three, they added a parachute made from a plastic bag and string."
+  ],
+  [
+   "d4.storytext.13",
+   "The parachute made the box fall slower, and the bubble wrap cushioned the landing."
+  ],
+  [
+   "d4.storytext.14",
+   "Leo let go."
+  ],
+  [
+   "d4.storytext.15",
+   "The box floated down and landed with a soft bump."
+  ],
+  [
+   "d4.storytext.16",
+   "They opened it."
+  ],
+  [
+   "d4.storytext.17",
+   "The egg was perfect!"
+  ],
+  [
+   "d4.storytext.18",
+   "\"Three tries,\" Leo said."
+  ],
+  [
+   "d4.storytext.19",
+   "\"Every fail taught us something.\""
+  ]
+ ],
+ "emma_story5": [
+  [
+   "d5.storytext.0",
+   "The Race to Nome."
+  ],
+  [
+   "d5.storytext.1",
+   "In January 1925, a terrible sickness called diphtheria broke out in the town of Nome, Alaska."
+  ],
+  [
+   "d5.storytext.2",
+   "Doctors needed medicine fast."
+  ],
+  [
+   "d5.storytext.3",
+   "The medicine could come by train only as far as Nenana, 674 miles away."
+  ],
+  [
+   "d5.storytext.4",
+   "No road went to Nome, and flying a plane in that winter cold was too risky."
+  ],
+  [
+   "d5.storytext.5",
+   "So Alaskans turned to sled dogs."
+  ],
+  [
+   "d5.storytext.6",
+   "Twenty mushers and more than 150 dogs formed a relay."
+  ],
+  [
+   "d5.storytext.7",
+   "Each team raced the medicine to the next team, day and night."
+  ],
+  [
+   "d5.storytext.8",
+   "They pushed through blizzards and wind chills as low as 85 degrees below zero."
+  ],
+  [
+   "d5.storytext.9",
+   "A dog named Togo ran the longest and most dangerous part, about 261 miles in all."
+  ],
+  [
+   "d5.storytext.10",
+   "A dog named Balto led the last team into Nome."
+  ],
+  [
+   "d5.storytext.11",
+   "The medicine arrived on February 2, about six days after the relay began."
+  ],
+  [
+   "d5.storytext.12",
+   "People still remember the brave dogs of the serum run."
+  ]
+ ],
+ "emma_questions": [
+  [
+   "d1.q1",
+   "Why would an octopus rather crawl than swim?"
+  ],
+  [
+   "d1.q2",
+   "Tap the sentence that tells why octopus blood is blue."
+  ],
+  [
+   "d1.q3",
+   "In the story, what does clever mean?"
+  ],
+  [
+   "d2.q1",
+   "What was Maya's problem at the start?"
+  ],
+  [
+   "d2.q2",
+   "Tap the sentence where the coach tells Maya what to watch."
+  ],
+  [
+   "d2.q3",
+   "What lesson does the story teach?"
+  ],
+  [
+   "d3.q1",
+   "Why didn't Finn's first potion fizz?"
+  ],
+  [
+   "d3.q2",
+   "Tap the sentence that shows the step Finn missed."
+  ],
+  [
+   "d3.q3",
+   "Finn followed the recipe exactly. What does exactly mean?"
+  ],
+  [
+   "d4.q1",
+   "What did the parachute do?"
+  ],
+  [
+   "d4.q2",
+   "Tap the sentence that explains what engineers do."
+  ],
+  [
+   "d4.q3",
+   "Why did the first box fail?"
+  ],
+  [
+   "d5.q1",
+   "Why did Alaskans use sled dogs?"
+  ],
+  [
+   "d5.q2",
+   "Tap the sentence that tells how far Togo ran."
+  ],
+  [
+   "d5.q3",
+   "What is a relay?"
+  ]
+ ]
+}

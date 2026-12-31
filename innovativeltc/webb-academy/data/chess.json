@@ -1,0 +1,632 @@
+{
+ "puzzles": [
+  {
+   "id": "p1",
+   "title": "Queen With a Bodyguard",
+   "fen": "1k4r1/2p2p1p/Qpn5/8/7q/2N1B3/1P3PPP/R4RK1 w - - 0 1",
+   "goal": "White to move. Checkmate in 1.",
+   "solution": [
+    "a6a8"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Your Queen wants to get right next to the black King. Which of your pieces could protect her there?",
+   "explanation": "Qa8 is check, and the King cannot take the Queen because your Rook on a1 guards her. Every other square near the King is covered by the Queen or blocked by his own pawn, so it is checkmate.",
+   "themes": [
+    "mate in 1",
+    "queen and rook",
+    "protected queen"
+   ],
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #78). Re-verified with python-chess: legal position, only winning first move, every defense checked.",
+   "mate": 1
+  },
+  {
+   "id": "p2",
+   "title": "Black's Secret Battery",
+   "fen": "1r1r2k1/Qb3ppp/6q1/8/8/2B5/1P2RPPP/4R1K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "g6g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Your Bishop on b7 is aiming down a long diagonal. What square near the white King does it point at?",
+   "explanation": "The Bishop on b7 backs up the Queen along the long diagonal. When the Queen takes on g2, the white King cannot take her back because the Bishop guards g2, and he has no safe square to run to.",
+   "themes": [
+    "mate in 1",
+    "battery",
+    "queen and bishop"
+   ],
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #24). Re-verified with python-chess: legal position, only winning first move, every defense checked.",
+   "mate": 1
+  },
+  {
+   "id": "p3",
+   "title": "The Queen Says Goodbye",
+   "fen": "5k2/pb1r2p1/1p5p/6N1/P7/1QPq3P/1P4P1/4R2K w - - 0 1",
+   "goal": "White to move. Checkmate in 2.",
+   "solution": [
+    "b3g8",
+    "f8g8",
+    "e1e8"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Sometimes you give away your best piece on purpose. Look for a check that drags the King onto the back row.",
+   "explanation": "Qg8+ gives up the Queen, but the King has to take her because your Rook covers e7. Now the King is stuck on the back row: Re8 is checkmate because the Knight guards f7 and h7 and his own pawn blocks g7.",
+   "themes": [
+    "mate in 2",
+    "sacrifice",
+    "back rank"
+   ],
+   "difficulty": 3,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #47). Re-verified with python-chess: legal position, only winning first move, every defense checked.",
+   "mate": 2
+  },
+  {
+   "id": "p4",
+   "title": "Smothered by His Own Army",
+   "fen": "3r2rk/1p4pp/p1n3q1/5nN1/8/2B4Q/PP3P1P/1K1R2R1 w - - 0 1",
+   "goal": "White to move. Checkmate in 2.",
+   "solution": [
+    "h3h7",
+    "g6h7",
+    "g5f7"
+   ],
+   "acceptAnyMate": true,
+   "hint": "The black King is boxed in by his own pieces. Can your Queen pull the black Queen out of the way so your Knight can jump in?",
+   "explanation": "Qxh7+ is check, and the King cannot take because your Knight guards h7, so the black Queen must take. Now Nf7 is check from a Knight, and the King is surrounded by his own pieces with nowhere to go. That is called a smothered mate.",
+   "themes": [
+    "mate in 2",
+    "sacrifice",
+    "smothered mate",
+    "knight"
+   ],
+   "difficulty": 4,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #13). Re-verified with python-chess: legal position, only winning first move, every defense checked.",
+   "mate": 2
+  },
+  {
+   "id": "p5",
+   "title": "Little Pawn, Big Finish",
+   "fen": "2kr2r1/pppq4/3b4/8/1PR5/P4Q2/1B3Pp1/2R1N1K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "d6h2",
+    "g1h2",
+    "g2g1q"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Your pawn on g2 is one step from becoming a Queen, but the white King is in the way of its square. Can you get the King to move with check?",
+   "explanation": "Bh2+ gives up the Bishop to pull the King away from g1, and taking it is White's only move. Now the pawn steps to g1 and becomes a Queen with check, and your Rook on g8 backs her up, so the King cannot take her and has no safe square.",
+   "themes": [
+    "mate in 2",
+    "sacrifice",
+    "promotion",
+    "decoy"
+   ],
+   "difficulty": 4,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #31). Re-verified with python-chess: legal position, only winning first move, every defense checked.",
+   "mate": 2
+  },
+  {
+   "id": "wcs56",
+   "title": "Puzzle 56",
+   "fen": "5r1k/p5pp/1p6/8/2B3QP/1P2p3/P4r1q/R3K1R1 w Q - 0 1",
+   "goal": "White to move. Checkmate in 1.",
+   "solution": [
+    "g4g7"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qxg7#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #56). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs60",
+   "title": "Puzzle 60",
+   "fen": "4rr1k/1p3pp1/p1bR4/6P1/7q/P2Q4/1P3P2/1B3RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "h4h1"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qh1#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #60). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs69",
+   "title": "Puzzle 69",
+   "fen": "3R4/4Q1pk/1p4p1/2p4p/2P3nP/5qP1/r7/6K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "f3g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qg2#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #69). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs71",
+   "title": "Puzzle 71",
+   "fen": "3r3k/7p/8/5p2/5P2/3p2R1/1q6/3KB3 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "b2c2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qc2#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #71). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs79",
+   "title": "Puzzle 79",
+   "fen": "2r2rk1/1b3p2/p2Q2pp/1p6/8/1B3qP1/P4P1P/R3R1K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "f3g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qg2#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #79). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs80",
+   "title": "Puzzle 80",
+   "fen": "6k1/2R4p/q5pQ/5p2/4p3/6PP/5P1K/r7 w - - 0 1",
+   "goal": "White to move. Checkmate in 1.",
+   "solution": [
+    "h6g7"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qg7#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #80). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs81",
+   "title": "Puzzle 81",
+   "fen": "2r3k1/4Q2p/6p1/pB2Pb2/P4P2/6P1/1r1q3P/R4RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "d2h2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qxh2#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #81). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs82",
+   "title": "Puzzle 82",
+   "fen": "4R3/kp6/pn1p4/P2P1q2/3Q2pp/6P1/7P/4R2K w - - 0 1",
+   "goal": "White to move. Checkmate in 1.",
+   "solution": [
+    "a5b6"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is axb6#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #82). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs84",
+   "title": "Puzzle 84",
+   "fen": "2k4r/1pp1n1q1/p4p2/4bp2/8/1B2B2r/P3QPP1/1R1R2K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "h3h1"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Rh1#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #84). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs85",
+   "title": "Puzzle 85",
+   "fen": "2k4r/Qpp2Rp1/6p1/8/6qP/P3B1P1/1P3P1K/8 w - - 0 1",
+   "goal": "White to move. Checkmate in 1.",
+   "solution": [
+    "a7a8"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qa8#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #85). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs86",
+   "title": "Puzzle 86",
+   "fen": "6k1/5pp1/1pR1p2p/1P2Pn1P/5P2/5q2/4r3/R1Q3K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 1.",
+   "solution": [
+    "f3g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qg2#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #86). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs110",
+   "title": "Puzzle 110",
+   "fen": "2k5/R5p1/2p2q2/5b2/5Q2/2N5/1P3KP1/5B1r w - - 0 1",
+   "goal": "White to move. Checkmate in 1.",
+   "solution": [
+    "f4c7"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Look at every check you have. One of them leaves the King nowhere to go.",
+   "explanation": "The winning line is Qc7#. The King has no safe square and nothing can block or capture.",
+   "mate": 1,
+   "difficulty": 1,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #110). Checked with python-chess: mate verified."
+  },
+  {
+   "id": "wcs4",
+   "title": "Puzzle 4",
+   "fen": "4r2k/6pp/b6q/R4p2/3Q2n1/5N2/1B3PPP/6K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "e8e1",
+    "f3e1",
+    "h6h2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Re1+ Nxe1 Qxh2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #4). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs5",
+   "title": "Puzzle 5",
+   "fen": "r3r1k1/1pq3p1/2p2pQ1/p2n4/3P4/P4P2/1PB1NKP1/7R w - - 0 1",
+   "goal": "White to move. Checkmate in 2.",
+   "solution": [
+    "h1h8",
+    "g8h8",
+    "g6h7"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Rh8+ Kxh8 Qh7#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #5). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs6",
+   "title": "Puzzle 6",
+   "fen": "5r1k/pp1q3p/2p5/5b2/7Q/1BP4P/PP6/6RK w - - 0 1",
+   "goal": "White to move. Checkmate in 2.",
+   "solution": [
+    "h4f6",
+    "f8f6",
+    "g1g8"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qf6+ Rxf6 Rg8#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #6). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs7",
+   "title": "Puzzle 7",
+   "fen": "2r1r2k/pp3Qpp/8/4N1q1/1b1Pp3/4Pp2/PP3PnP/R1B2K1R b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "g2e3",
+    "f2e3",
+    "g5g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Nxe3+ fxe3 Qg2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #7). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs10",
+   "title": "Puzzle 10",
+   "fen": "2k1r3/ppp5/5Rp1/2bB4/Q5b1/6Pp/P3q2P/5R1K b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "g4f3",
+    "d5f3",
+    "e2f1"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Bf3+ Bxf3 Qxf1#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #10). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs14",
+   "title": "Puzzle 14",
+   "fen": "1k1r2r1/ppq2p1p/8/2p5/P2n4/4B2P/1Q3PP1/1R3RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "d4f3",
+    "g1h1",
+    "c7h2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Nf3+ Kh1 Qh2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #14). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs17",
+   "title": "Puzzle 17",
+   "fen": "2kr2r1/1ppnb2p/p5b1/P7/4qQ2/2B1P3/BP2NPPP/2R2RK1 w - - 0 1",
+   "goal": "White to move. Checkmate in 2.",
+   "solution": [
+    "f4c7",
+    "c8c7",
+    "c3e5"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qxc7+ Kxc7 Be5#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #17). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs33",
+   "title": "Puzzle 33",
+   "fen": "1r4k1/5pp1/4pq1p/p6Q/3n4/2PB2R1/P1P4P/K7 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "f6f1",
+    "d3f1",
+    "d4c2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qf1+ Bxf1 Nxc2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #33). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs35",
+   "title": "Puzzle 35",
+   "fen": "2kr4/ppp4Q/2b5/8/2B2n2/8/Pq3P1P/2R2RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "b2g7",
+    "h7g7",
+    "f4h3"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qg7+ Qxg7 Nh3#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #35). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs42",
+   "title": "Puzzle 42",
+   "fen": "2k3r1/ppp2p2/2n5/5q2/2B2N2/4Q2P/PP5K/R1B3r1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "f5f4",
+    "e3f4",
+    "g8g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qxf4+ Qxf4 R8g2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #42). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs46",
+   "title": "Puzzle 46",
+   "fen": "r5k1/pb3ppp/3b2q1/2p5/2N1r3/1R5P/P1Q1BPP1/5RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "g6g2",
+    "g1g2",
+    "e4g4"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qxg2+ Kxg2 Rg4#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #46). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs49",
+   "title": "Puzzle 49",
+   "fen": "5rk1/1pQ2ppp/p7/5b2/5P2/1B4Pq/P4b1P/2R1R2K w - - 0 1",
+   "goal": "White to move. Checkmate in 2.",
+   "solution": [
+    "c7f7",
+    "f8f7",
+    "e1e8"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qxf7+ Rxf7 Re8#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #49). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs52",
+   "title": "Puzzle 52",
+   "fen": "1k6/pbp2pp1/1p2p3/8/2Q5/4P1Pr/Pq3n1P/2R2RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "h3g3",
+    "h2g3",
+    "f2h3"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Rxg3+ hxg3 Nh3#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #52). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs54",
+   "title": "Puzzle 54",
+   "fen": "5rk1/ppq2ppp/3b4/8/1PP3n1/P6P/1B1Q2P1/4RBK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "d6c5",
+    "b4c5",
+    "c7h2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Bc5+ bxc5 Qh2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #54). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs61",
+   "title": "Puzzle 61",
+   "fen": "5r1k/4Rppp/3p2b1/1QbB2B1/2P5/8/r4qPP/4R2K b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "g6e4",
+    "d5e4",
+    "f2e1"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Be4 Bxe4 Qxe1#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #61). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs65",
+   "title": "Puzzle 65",
+   "fen": "2k3r1/ppp5/8/3p4/3Pn3/2P4p/PP2Bq1P/R2Q2RK b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "f2f3",
+    "e2f3",
+    "e4f2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qf3+ Bxf3 Nf2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #65). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs94",
+   "title": "Puzzle 94",
+   "fen": "1r4k1/2p2ppp/3b4/6N1/Q2R4/P6P/4qPP1/1r1R2K1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "e2e1",
+    "d1e1",
+    "b1e1"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Qe1+ Rxe1 Rxe1#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #94). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs96",
+   "title": "Puzzle 96",
+   "fen": "r6k/1b3p1p/p2N4/1pp1p3/8/P2P4/1PP2PrP/4RR1K b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "g2g1",
+    "h1g1",
+    "a8g8"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Rg1+ Kxg1 Rg8#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #96). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs98",
+   "title": "Puzzle 98",
+   "fen": "6k1/1b3ppp/8/1Rb5/P7/7B/5rPP/5RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "f2g2",
+    "g1h1",
+    "g2g1"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Rxg2+ Kh1 Rg1#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #98). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  },
+  {
+   "id": "wcs101",
+   "title": "Puzzle 101",
+   "fen": "r4rk1/pp3pbp/2b3p1/8/1P6/P1N3qP/1B1Q2P1/2R2RK1 b - - 0 1",
+   "goal": "Black to move. Checkmate in 2.",
+   "solution": [
+    "g7d4",
+    "f1f2",
+    "g3g2"
+   ],
+   "acceptAnyMate": true,
+   "hint": "Start with a check. Which of your pieces can attack the King right now?",
+   "explanation": "The winning line is Bd4+ Rf2 Qxg2#. The first check forces the reply, and then the next move is checkmate.",
+   "mate": 2,
+   "difficulty": 2,
+   "source": "Jeff Coakley, Winning Chess Strategy for Kids (Knight School book data #101). Checked with python-chess: mate verified, only first move that forces mate in 2."
+  }
+ ]
+}

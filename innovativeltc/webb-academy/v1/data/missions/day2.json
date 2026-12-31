@@ -1,0 +1,282 @@
+{
+  "id": "day2",
+  "day": 2,
+  "title": "Keep It Warm: The Insulation Test",
+  "subject": "science",
+  "estMinutes": 20,
+  "story": {
+    "isFictional": true,
+    "text": "**Dyea, Alaska, fall 1897.** The nights are getting colder, and your water jug froze solid last night. Nugget is fine. Dogs grow thick fur. But you need a way to keep your drinking water from freezing on the trail.\n\nReal engineers, like the ones on Mark Rober's videos, don't guess. They test. Today you'll run a fair test to find out which material holds in heat best."
+  },
+  "sources": [],
+  "handsOn": {
+    "supplies": [
+      "4 mugs or jars that are exactly the same",
+      "Hot water from the tap (an adult pours it)",
+      "A meat thermometer",
+      "A measuring cup",
+      "Aluminum foil",
+      "A wool sock, or the thickest sock you can find",
+      "Paper towels",
+      "Rubber bands or tape",
+      "A timer (a phone or kitchen timer)",
+      "A towel to work on",
+      "Paper and pencil, or this app, to record numbers"
+    ],
+    "safety": "Have an adult pour the hot water. Use hot water from the tap, never boiling or microwaved water. Don't drink the test water. Wipe up spills right away.",
+    "steps": [
+      "Put a piece of tape on each mug and label them: None, Paper, Foil, Sock.",
+      "Wrap the sides of three mugs: one in paper towels, one in foil, and one in the sock. Use rubber bands or tape to hold the wraps on. Leave the tops open on all four, and leave the None mug bare.",
+      "Have an adult pour 1 cup of hot tap water into each mug, as fast as possible, one after another.",
+      "Measure the starting temperature of each mug. Hold the thermometer tip in the middle of the water until the number stops changing. Write it down.",
+      "Start a 10-minute timer. While you wait, do the reading and questions in the app.",
+      "When the timer goes off, measure each mug again the same way and write the numbers down.",
+      "For each mug, subtract: starting temperature minus ending temperature. That's how many degrees it dropped. The smallest drop wins."
+    ],
+    "screenOption": "s4"
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "type": "read",
+      "prompt": "Word Wizard box",
+      "text": "**Insulator:** a material that slows down heat moving from one place to another. A good insulator keeps hot things hot.\n\n**Conductor:** a material that lets heat move through it easily. A metal spoon in hot soup gets hot fast because metal is a conductor.\n\n**Variable:** anything that can change in an experiment.\n\n**Control:** the part of the test you leave alone, so you have something to compare to.\n\n**Fair test:** a test where you change only ONE thing and keep everything else the same."
+    },
+    {
+      "id": "s2",
+      "type": "choice",
+      "prompt": "In this test, which mug is the control?",
+      "options": [
+        "The mug wrapped in foil",
+        "The mug with no wrap",
+        "The mug wrapped in a sock",
+        "The mug with the hottest water"
+      ],
+      "answer": 1,
+      "hint": "The control is the one you leave alone so you can compare.",
+      "explanation": "The bare mug is the control. If a wrapped mug stays warmer than the bare mug, the wrap is helping."
+    },
+    {
+      "id": "s3",
+      "type": "choice",
+      "prompt": "Why does every mug get exactly 1 cup of water at the same starting temperature?",
+      "options": [
+        "So the test is fair. Only the wrap should be different.",
+        "Because 1 cup is the only amount a thermometer can measure.",
+        "So the mugs look nice.",
+        "It doesn't matter how much water goes in each."
+      ],
+      "answer": 0,
+      "hint": "Remember what makes a test fair.",
+      "explanation": "Right. If one mug had more water, it would cool more slowly no matter what wrap it had. Then you couldn't tell what caused the difference."
+    },
+    {
+      "id": "s4",
+      "type": "sim",
+      "prompt": "Virtual mug test",
+      "isFictional": true,
+      "sim": {
+        "kind": "reveal-table",
+        "intro": "Doing this on screen instead? Tap each wrap to see how the water cooled. These are made-up numbers that show the kind of results a real test gives. If you did the real test, check them against your own numbers.",
+        "choices": [
+          {
+            "id": "bare",
+            "label": "No wrap (the control)",
+            "columns": [
+              "Minute",
+              "Temp (F)"
+            ],
+            "rows": [
+              [
+                0,
+                125
+              ],
+              [
+                5,
+                119
+              ],
+              [
+                10,
+                114
+              ]
+            ]
+          },
+          {
+            "id": "paper",
+            "label": "Paper towel",
+            "columns": [
+              "Minute",
+              "Temp (F)"
+            ],
+            "rows": [
+              [
+                0,
+                125
+              ],
+              [
+                5,
+                120
+              ],
+              [
+                10,
+                116
+              ]
+            ]
+          },
+          {
+            "id": "foil",
+            "label": "Aluminum foil",
+            "columns": [
+              "Minute",
+              "Temp (F)"
+            ],
+            "rows": [
+              [
+                0,
+                125
+              ],
+              [
+                5,
+                121
+              ],
+              [
+                10,
+                117
+              ]
+            ]
+          },
+          {
+            "id": "sock",
+            "label": "Wool sock",
+            "columns": [
+              "Minute",
+              "Temp (F)"
+            ],
+            "rows": [
+              [
+                0,
+                125
+              ],
+              [
+                5,
+                122
+              ],
+              [
+                10,
+                118
+              ]
+            ]
+          },
+          {
+            "id": "sockfoil",
+            "label": "Wool sock with foil over it",
+            "columns": [
+              "Minute",
+              "Temp (F)"
+            ],
+            "rows": [
+              [
+                0,
+                125
+              ],
+              [
+                5,
+                122
+              ],
+              [
+                10,
+                119
+              ]
+            ]
+          }
+        ],
+        "after": "Which wrap lost the fewest degrees in 10 minutes?"
+      }
+    },
+    {
+      "id": "s5",
+      "type": "text",
+      "prompt": "Record your results. Type each mug's starting temperature, ending temperature, and how many degrees it dropped. (If you used the virtual test, type those numbers.)",
+      "minWords": 8
+    },
+    {
+      "id": "s6",
+      "type": "numeric",
+      "prompt": "In the virtual test, the wool sock mug started at 125 F and was 118 F after 10 minutes. How many degrees did it drop?",
+      "answer": 7,
+      "unit": "degrees",
+      "hint": "Subtract: 125 - 118.",
+      "explanation": "125 - 118 = 7 degrees. The bare mug dropped 11 degrees, so the sock really helped."
+    },
+    {
+      "id": "s7",
+      "type": "choice",
+      "prompt": "Look at the virtual test. Which wrap was the BEST insulator?",
+      "options": [
+        "No wrap",
+        "Paper towel",
+        "Aluminum foil",
+        "Wool sock with foil over it"
+      ],
+      "answer": 3,
+      "hint": "The best insulator has the smallest drop. Find the highest temperature at minute 10.",
+      "explanation": "Wool sock with foil over it ended at 119 F, a drop of only 6 degrees. Layers can work better than one material alone."
+    },
+    {
+      "id": "s8",
+      "type": "choice",
+      "prompt": "Why does a fluffy wool sock slow down heat loss?",
+      "options": [
+        "Wool is magic.",
+        "It traps lots of tiny pockets of air, and trapped air is a good insulator.",
+        "Wool makes its own heat.",
+        "It's heavier than foil."
+      ],
+      "answer": 1,
+      "hint": "Think about what's in between all those fuzzy wool fibers.",
+      "explanation": "Trapped air slows heat from escaping. That's also why dogs like Nugget fluff up their fur in the cold."
+    }
+  ],
+  "hint": "In a fair test, you only change one thing. Compare every wrap to the bare mug. The smaller the temperature drop, the better the insulator.",
+  "decision": {
+    "id": "d2",
+    "prompt": "What will your team wrap the water jug in for the trail?",
+    "feedsPlanField": "insulation",
+    "options": [
+      {
+        "id": "wool",
+        "label": "Wool",
+        "consequence": "Wool traps air and held heat well in the test. It's light and you can wear it, too."
+      },
+      {
+        "id": "layers",
+        "label": "Wool plus a foil layer",
+        "consequence": "Layers did the best in the virtual test. It takes a little more packing, but the water stays warmest."
+      },
+      {
+        "id": "paper",
+        "label": "Paper or newspaper",
+        "consequence": "Paper is cheap and light, but it only helped a little in the test, and it falls apart when it gets wet."
+      },
+      {
+        "id": "foil",
+        "label": "Foil only",
+        "consequence": "Foil is light and helped some, but it didn't beat wool in the test."
+      }
+    ]
+  },
+  "challenge": {
+    "type": "text",
+    "prompt": "**Something changes.** You slip crossing a creek and your wool wrap gets soaking wet. Does wet wool still keep water warm?\n\nDesign a fair test to find out. Tell: (1) what ONE thing you'll change, (2) what you'll keep the same, (3) what you'll measure, and (4) what you predict will happen and why.",
+    "hint": "Compare a dry sock to a wet sock. Everything else (mugs, water amount, starting temperature, time) stays the same."
+  },
+  "shortResponse": {
+    "prompt": "Which material won your test? Use two numbers from your data as evidence.",
+    "sentenceStarters": [
+      "The best insulator was ... because ...",
+      "It started at ... and ended at ...",
+      "Compared to the bare mug, ..."
+    ],
+    "minWords": 15
+  }
+}

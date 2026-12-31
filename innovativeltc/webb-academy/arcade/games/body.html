@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Red Cell Express</title>
+<meta name="claude:search" content="A human body science game for kids. You play a red blood cell and steer through blood vessels from the heart to the lungs, muscles, brain, small intestine, kidneys and bone marrow. Each stop has a hands-on job and a fact to collect. Easier and harder question sets, bright cartoon anatomy, made for tablets.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#12766f;--ink:#1b2430;--deep:#5a1626;--soft:#fbe6df;--sun:#ffd033}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);color-scheme:light;font:17px/1.45 "Arial Rounded MT Bold",ui-rounded,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:var(--ink);border:0;min-height:48px;padding:8px 16px;border-radius:11px;background:var(--soft);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--sun)}button.on{background:var(--deep);color:#fff}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+#side{position:absolute;right:0;top:0;bottom:0;width:310px;background:#fff;padding:30px 22px 20px;overflow:auto}
+#side h1{font-size:33px;line-height:1.05;font-weight:400;margin:0 0 12px}#side p{margin:0 0 16px}
+#side button{width:100%;margin:0 0 10px}#side .go{min-height:66px;font-size:25px}
+.pair{display:flex}.pair button+button{margin-left:8px!important}
+#hud{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;padding:6px 10px;background:var(--deep);color:#fff;font-size:16px}
+#hud button{min-height:42px;margin-left:12px;padding:4px 14px}#track{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.22);margin:0 14px;overflow:hidden}#bar{height:100%;width:0;background:var(--sun)}
+#hud{display:none}#ask{display:none;position:absolute;left:0;right:0;top:0;height:0}
+.q{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:94%;max-width:780px;background:#fff;border-radius:12px;padding:10px 16px;font-size:20px;line-height:1.3;display:flex;align-items:center}
+.q span{flex:1}.q button{flex:none;margin-left:12px;font-size:14px;min-height:44px}
+.lane{position:absolute;right:7%;width:52%;max-width:520px;transform:translateY(-50%);min-height:72px;font-size:22px;line-height:1.2;background:var(--sun)}
+#toast{border:3px solid rgba(255,255,255,.85);position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:11px;width:max-content;max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+#veil{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(10,14,30,.55);display:none;align-items:center;justify-content:center;padding:14px}#veil.show{display:flex}
+#card{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:100%;overflow:auto;padding:22px 24px}
+#card h2{margin:0 0 10px;font-size:28px;line-height:1.1;font-weight:400}#card p{margin:0 0 12px}.how{color:#4b5563}
+.btns{display:flex;flex-wrap:wrap;margin:8px -4px -4px}.btns button{flex:1 1 auto;margin:4px}
+.st{width:22px;height:22px;vertical-align:-4px;fill:#d5dae1}.st.on{fill:#f5b400}.big .st{width:62px;height:62px;margin-right:6px}
+@media(max-aspect-ratio:21/20){#side{left:0;top:auto;width:auto;padding:16px 18px 10px;max-height:52%}#side h1{font-size:26px;margin-bottom:6px}#side p{margin-bottom:10px}#side .go{min-height:54px}}
+@media(max-width:600px){.q{font-size:16px;padding:8px 12px}.lane{right:4%;width:60%;font-size:17px}#hud{font-size:14px}#trip{max-width:32%;line-height:1.1}#track{margin:0 8px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game picture"></canvas>
+<div id="side"></div>
+<div id="hud"><span id="trip"></span><div id="track"><div id="bar"></div></div><span id="got"></span><button id="quit">Leave</button></div>
+<div id="ask"></div>
+<div id="toast" role="status"></div>
+<div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+'use strict';
+/* ============ WEBB ACADEMY LINK ============
+   Opened inside the Academy (games/x.html#academy), saves go to the explorer's profile. On its own, they stay in this browser. */
+const LINK={on:location.hash==='#academy'&&window.parent!==window,data:{},level:null,muted:false,ver:'',flush(){},stop(){},
+  send(m){if(LINK.on)window.parent.postMessage(Object.assign({academy:1},m),'*')},
+  start(boot){
+    if(!LINK.on)return boot();let up=false;
+    window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||!m||m.academy!==1)return;
+      if(m.type==='start'&&!up){up=true;LINK.data=m.save||{};LINK.level=m.level;LINK.muted=!!m.muted;LINK.ver=m.ver||'';boot()}
+      if(m.type==='flush'){LINK.flush();LINK.send({type:'flushed'})}
+      if(m.type==='stop')LINK.stop()});
+    let t=0;const ping=()=>{if(Date.now()-t>4000){t=Date.now();LINK.send({type:'touch'})}};
+    ['touchstart','touchmove','mousedown','mousemove','keydown'].forEach(n=>window.addEventListener(n,ping,{passive:true,capture:true}));
+    LINK.send({type:'ready'});
+  }};
+const store={get(k){if(LINK.on)return LINK.data[k]||null;try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){if(LINK.on){if(LINK.data[k]!==v){LINK.data[k]=v;LINK.send({type:'save',key:k,value:v})}return true}try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+
+/* ============ BODY GAME: trips, questions, facts, drawings ============
+   Each question is [question, right answer, wrong answer, why]. First list is Explorer, second is Expert. */
+const RED='#e2362f',DARK='#8f1f2e';
+/* organs, drawn around (0,0); used on the map and in jobs */
+const organ={
+  brain(on){const c=on?'#f29aa8':'#e6cfc9',d=on?'#c9606f':'#cdb3ac';oval(0,0,13,10,c);oval(7,7,6,4,on?'#d9778a':'#d8bfb8');G.strokeStyle=d;G.lineWidth=1.1;for(const a of[[-9,-3,5],[-2,-5,5],[5,-3,5],[-5,3,4],[3,2,4]]){G.beginPath();G.arc(a[0],a[1],a[2],.3,2.6);G.stroke()}},
+  lungs(on){const c=on?'#f08b8b':'#e6cfc9',d=on?'#c65360':'#cdb3ac';for(const s of[-1,1]){G.beginPath();G.moveTo(s*2.500,-11);G.bezierCurveTo(s*9,-15,s*16,-2,s*15,11);G.bezierCurveTo(s*11,15,s*5,11,s*3,8);G.closePath();G.fillStyle=c;G.fill();G.strokeStyle=d;G.lineWidth=1;G.beginPath();G.moveTo(s*3,-4);G.lineTo(s*8,1);G.lineTo(s*12,7);G.moveTo(s*8,1);G.lineTo(s*8,8);G.stroke()}G.strokeStyle=d;G.lineWidth=2.4;G.beginPath();G.moveTo(0,-20);G.lineTo(0,-7);G.lineTo(-4,-4);G.moveTo(0,-7);G.lineTo(4,-4);G.stroke()},
+  heart(on){const b=1+Math.pow(Math.max(0,Math.sin(now*4.6)),6)*.12;G.save();G.scale(b,b);G.rotate(-.25);G.beginPath();G.moveTo(0,8);G.bezierCurveTo(-10,1,-8,-8,-1,-5);G.bezierCurveTo(5,-9,10,0,0,8);G.fillStyle=on?RED:'#dcb9b3';G.fill();G.strokeStyle=on?'#8f1f2e':'#c4a49d';G.lineWidth=1.8;G.beginPath();G.moveTo(-1,-5);G.quadraticCurveTo(0,-11,5,-9);G.stroke();G.restore()},
+  liver(on){G.beginPath();G.moveTo(-14,-4);G.bezierCurveTo(-10,-9,8,-7,12,-3);G.bezierCurveTo(4,1,-2,9,-13,8);G.closePath();G.fillStyle=on?'#9c4a3a':'#d3bbb2';G.fill()},
+  stomach(on){G.beginPath();G.moveTo(-1,-9);G.bezierCurveTo(9,-9,11,5,2,8);G.bezierCurveTo(-3,9,-7,8,-9,5);G.bezierCurveTo(-2,4,1,-1,-1,-9);G.fillStyle=on?'#e8a35f':'#e0cbbb';G.fill()},
+  gut(on){const c=on?'#f3b08a':'#e6d2c6',d=on?'#cf7a55':'#cfb8aa';G.lineCap='round';G.lineJoin='round';for(const w of[[6,d],[4,c]]){G.lineWidth=w[0];G.strokeStyle=w[1];G.beginPath();G.moveTo(-10,-7);G.lineTo(10,-7);G.arc(10,-4,3,-Math.PI/2,Math.PI/2);G.lineTo(-9,-1);G.arc(-9,2,3,-Math.PI/2,Math.PI/2,true);G.lineTo(9,5);G.arc(9,8,3,-Math.PI/2,Math.PI/2);G.lineTo(-3,11);G.stroke()}},
+  kidneys(on){for(const s of[-1,1]){G.save();G.translate(s*13,0);G.scale(s,1);G.beginPath();G.moveTo(0,-7);G.bezierCurveTo(8,-8,8,8,0,7);G.bezierCurveTo(-3,5,1,1,0,0);G.bezierCurveTo(1,-1,-3,-5,0,-7);G.fillStyle=on?'#b0343f':'#d6b8b3';G.fill();G.restore()}},
+  muscle(on){for(let i=-1;i<2;i++)oval(i*3.600,0,3.200,22,on?(i?'#d5483f':'#e8645a'):(i?'#dfc0b8':'#e8cdc6'))},
+  marrow(on){G.lineCap='round';G.strokeStyle='#fff8e8';G.lineWidth=7;G.beginPath();G.moveTo(0,-20);G.lineTo(0,20);G.stroke();for(const p of[[-3,-22],[3,-22],[-3,22],[3,22]])circ(p[0],p[1],4.4,'#fff8e8');G.strokeStyle=on?'#d5483f':'#e8cdc6';G.lineWidth=3;G.beginPath();G.moveTo(0,-15);G.lineTo(0,15);G.stroke()}
+};
+const MAP={brain:[50,17,15],lungs:[50,62,17],heart:[53,62,9],liver:[43,82,11],stomach:[59,84,9],kidneys:[50,94,16],gut:[50,107,13],muscle:[38,149,17],marrow:[62,149,17]};
+const NAMES={brain:'Brain',lungs:'Lungs',heart:'Heart',liver:'Liver',stomach:'Stomach',kidneys:'Kidneys',gut:'Small intestine',muscle:'Leg muscle',marrow:'Bone marrow'};
+const ABOUT={liver:'Your liver cleans blood that comes from your intestine, and stores sugar for later.',stomach:'Your stomach squeezes and mixes food with acid until it is mushy.',brain:'Your brain runs the whole show.',lungs:'Your lungs trade old air for new.',heart:'Your heart pumps blood all day and all night.',kidneys:'Your two kidneys clean your blood.',gut:'Your small intestine soaks up food.',muscle:'Muscles pull on your bones so you can move.',marrow:'The soft middle of many bones.'};
+function bloodCell(x,y,r,c,d){oval(x,y,r,r*.86,c);oval(x,y,r*.62,r*.5,d);G.beginPath();G.ellipse(x-r*.2,y-r*.55,r*.45,r*.12,-.3,0,TAU);G.fillStyle='rgba(255,255,255,.4)';G.fill()}
+function oxy(x,y,r){circ(x-r*.42,y,r*.62,'#2f8fe0');circ(x+r*.42,y,r*.62,'#4aa8f2');circ(x-r*.55,y-r*.2,r*.17,'#fff');circ(x+r*.3,y-r*.2,r*.17,'#fff')}
+function co2(x,y,r){circ(x-r*.7,y,r*.45,'#7d8794');circ(x+r*.7,y,r*.45,'#7d8794');circ(x,y,r*.52,'#444c57')}
+function heartPic(){ // four chambers
+  G.beginPath();G.moveTo(0,46);G.bezierCurveTo(-62,18,-60,-40,-26,-44);G.bezierCurveTo(-10,-46,10,-46,26,-44);G.bezierCurveTo(60,-40,62,18,0,46);G.fillStyle='#a92c33';G.fill();
+  G.lineCap='round';G.lineWidth=11;G.strokeStyle='#4f6fb0';G.beginPath();G.moveTo(-34,-34);G.lineTo(-34,-58);G.stroke();G.strokeStyle=RED;G.beginPath();G.moveTo(6,-30);G.bezierCurveTo(6,-62,30,-62,34,-50);G.stroke();
+  oval(-24,-23,17,14,'#6f86c4');oval(24,-23,17,14,'#ff7d6e');G.beginPath();G.moveTo(-40,-4);G.lineTo(-7,-4);G.lineTo(-5,32);G.quadraticCurveTo(-34,22,-40,-4);G.fillStyle='#5a73b8';G.fill();G.beginPath();G.moveTo(40,-4);G.lineTo(7,-4);G.lineTo(5,32);G.quadraticCurveTo(34,22,40,-4);G.fillStyle='#f25c4e';G.fill()}
+function brainPic(){G.beginPath();G.moveTo(-50,8);G.bezierCurveTo(-60,-26,-28,-46,2,-44);G.bezierCurveTo(38,-44,58,-20,52,6);G.bezierCurveTo(48,18,30,18,14,20);G.bezierCurveTo(-4,30,-28,28,-34,16);G.closePath();G.fillStyle='#f4a3b0';G.save();G.fill();G.clip();
+  G.fillStyle='#7fb8e6';G.fillRect(-64,-50,60,64);G.fillStyle='#ffc861';G.beginPath();G.moveTo(-6,-50);G.lineTo(34,-50);G.lineTo(34,-4);G.lineTo(-6,-4);G.fill();G.fillStyle='#b99be0';G.fillRect(34,-50,40,80);G.fillStyle='#8fd19e';G.beginPath();G.moveTo(-40,2);G.quadraticCurveTo(0,-10,34,-3);G.lineTo(34,40);G.lineTo(-44,40);G.fill();
+  G.strokeStyle='rgba(90,30,50,.28)';G.lineWidth=2.4;for(const a of[[-38,-14,9],[-22,-28,9],[4,-30,9],[20,-16,9],[42,-14,8],[-16,8,8],[10,8,9]]){G.beginPath();G.arc(a[0],a[1],a[2],.4,3);G.stroke()}G.restore();
+  oval(34,27,17,11,'#ef7f74');G.strokeStyle='rgba(90,30,50,.3)';G.lineWidth=1.6;for(let i=-1;i<2;i++){G.beginPath();G.ellipse(34,27+i*5,14,3,0,0,Math.PI);G.stroke()}G.beginPath();G.moveTo(8,20);G.lineTo(20,20);G.lineTo(22,48);G.lineTo(12,48);G.fillStyle='#d9a08a';G.fill()}
+function lungPic(x,y,s,lv,j){const k=s/22*(.82+lv*.28);G.save();G.translate(x,y+s*.15);G.scale(k,k);organ.lungs(true);G.restore();
+  for(let i=0;i<4;i++){const X=x+(i-1.5)*s*.34,Y=y-s*1.02;circ(X,Y,s*.13,'#fff');if(i<j.n)oxy(X,Y,s*.085);else co2(X,Y,s*.075)}
+  for(let i=0;i<7;i++){const q=((now*.5+i/7)%1),Y=mix(y-s*.8,y+s*.1,j.down?q:1-q);if(lv>.02&&lv<.99){j.down?oxy(x+Math.sin(i*3)*s*.06,Y,s*.035):co2(x+Math.sin(i*3)*s*.06,Y,s*.035)}}}
+
+const GAME={
+  key:'body-ride',voice:'body',title:'Red Cell Express',walls:true,pulse:true,goodName:'Sugar',
+  hello:'You are a red blood cell. Ride through a whole body, one organ at a time.',
+  finished:'You have been through the whole body. Replay any trip to earn three stars.',
+  how:'Drag up and down to steer. Grab sugar for energy. Stay off the sticky yellow lumps.',
+  helpText:'A white blood cell is guarding you for a few seconds.',badText:'Sticky clumps slow blood down. In arteries, fatty gunk called plaque can do that.',
+  trips:[
+   {id:'lungs',name:'Lungs',title:'Heart to lungs',vein:true,o2:0,brief:'You just got back to the heart and you are all out of oxygen. You are carrying carbon dioxide, a waste gas. An artery is a blood vessel that carries blood away from the heart. Take the pulmonary artery to the lungs, drop off the carbon dioxide and fill up.',
+    forks:[[['You need oxygen. Which way?','To the lungs','To the stomach','Oxygen comes in with the air you breathe, so it is in the lungs.'],['What are you dropping off?','Carbon dioxide','Oxygen','Carbon dioxide is the waste gas. You breathe it out.']],
+           [['What makes a blood vessel an artery?','It carries blood away from the heart','It always has lots of oxygen','Arteries go away from the heart. This one, to the lungs, is low on oxygen.'],['A heart beats 80 times a minute. How many beats in 5 minutes?','400','160','80 × 5 = 400.']]],
+    job:{type:'hold',title:'Breathe',need:4,intro:'Press and hold to breathe in until the lungs are full. Then let go to breathe out. Each full breath swaps one carbon dioxide for one oxygen.',say:'Fill all four seats with oxygen.',up:'Breathing in',down:'Now let go',draw:lungPic},
+    fact:'Lungs hold hundreds of millions of tiny air sacs called alveoli. Oxygen slips through their thin walls right into your blood.'},
+   {id:'muscle',name:'Leg muscle',title:'Lungs to leg',o2:4,brief:'You are bright red and full of oxygen. You go back through the heart first. The left side of the heart gives you a big push out to the body. A leg muscle is running and needs oxygen fast.',
+    forks:[[['You left the lungs. Where do you go before the leg?','The heart','The brain','Blood from the lungs goes to the heart, and the heart pumps it out.'],['Why do muscles need oxygen?','To turn food into energy','To stay dry','Muscles use oxygen and sugar to make energy.']],
+           [['Which side of the heart pumps blood to the whole body?','The left side','The right side','The right side pumps to the lungs. The left side pumps to the whole body.'],['One hemoglobin carries 4 oxygens. How many can 25 carry?','100','29','25 × 4 = 100.']]],
+    job:{type:'tap',title:'Feed the muscle',need:8,intro:'The leg is running hard. Tap the tired muscle fibers to give them oxygen. Leave the rested ones alone.',say:'Tap the tired fibers to give them oxygen.',good:['Tired fiber'],bad:{'Rested fiber':'That one already has oxygen. Look for the pale ones.'}},
+    fact:'You have more than 600 muscles. When you run, your heart beats faster to bring them more oxygen.'},
+   {id:'heart',name:'Heart',title:'Leg back to heart',vein:true,o2:0,brief:'You gave away your oxygen, so now you are a darker red. Veins carry blood back to the heart. It is a long climb up the leg, so leg veins have little one-way doors called valves.',
+    forks:[[['Which kind of blood vessel goes back to the heart?','A vein','An artery','Veins bring blood back. Arteries carry it away.'],['What do valves stop blood from doing?','Sliding back down','Getting cold','Valves are one-way doors. Blood can go up but not back.']],
+           [['What color is the blood in your veins?','Dark red','Blue','Blood is always red. Veins only look blue through skin.'],['A trip around the body takes about 1 minute. How many trips in 1 hour?','60','24','There are 60 minutes in an hour, so about 60 trips.']]],
+    job:{type:'spots',title:'Find your way through the heart',intro:'The heart has four rooms. Tap each room in the order you go through it. We are facing the person, so their left side is on your right. Blue marks blood that is low on oxygen, but that blood is really dark red.',w:130,h:125,draw:heartPic,spots:{'Right atrium':[-24,-23,16],'Right ventricle':[-23,8,16],'Left atrium':[24,-23,16],'Left ventricle':[23,8,16]},
+      prompts:[['Blood from the body comes in the top room on the right side.','Right atrium','The right atrium catches blood coming back from the body.'],['Next, the room below it squeezes you out to the lungs.','Right ventricle','The right ventricle pumps blood to the lungs.'],['You come back from the lungs with oxygen. Which top room do you enter?','Left atrium','The left atrium catches blood from the lungs.'],['Last, the strongest room pushes you out to the whole body.','Left ventricle','The left ventricle has the thickest wall because it pushes the farthest.']]},
+    fact:'Your heart beats about 100,000 times a day. The lub-dub sound is its valves closing.'},
+   {id:'brain',name:'Brain',title:'Heart to brain',o2:4,brief:'The brain is small but very hungry for oxygen. In a grown-up it uses about 20 percent of the body\'s oxygen. Ride up the neck and see what each part does.',
+    forks:[[['Which way is the brain?','Up through the neck','Down the leg','The brain is in your head, so go up through the neck.'],['When is your brain working?','All day and all night','Only when you are awake','Even when you sleep, your brain keeps you breathing and dreams.']],
+           [['The brain uses about 20 percent of your oxygen. That is the same as','1 out of 5','1 out of 20','20 out of 100 is the same as 1 out of 5.'],['What carries messages from your brain to your hand?','Nerves','Veins','Nerves carry messages. Veins carry blood.']]],
+    job:{type:'spots',title:'Play catch',intro:'Someone throws you a ball. Tap the part of the brain that helps with each step.',w:130,h:112,draw:brainPic,spots:{'Frontal lobe':[-32,-12,17],'Parietal lobe':[13,-26,15],'Occipital lobe':[45,-8,12],'Temporal lobe':[-8,12,14],'Cerebellum':[36,30,12]},
+      prompts:[['A friend yells "Catch!" The part low on the side, near your ears, hears it.','Temporal lobe','The temporal lobe handles hearing.'],['You see the ball coming. The part at the very back handles seeing.','Occipital lobe','Your eyes are in front, but the back of your brain sees.'],['You decide to go for it. The part behind your forehead plans.','Frontal lobe','The frontal lobe plans and makes choices.'],['You stay balanced as you jump. The small bumpy part under the back does that.','Cerebellum','The cerebellum keeps you balanced and smooth.'],['You feel the ball hit your hands. The part at the top handles touch.','Parietal lobe','The parietal lobe handles touch.']]},
+    fact:'Your brain has around 86 billion nerve cells. It is about 2 percent of a grown-up\'s weight but uses about 20 percent of the oxygen.'},
+   {id:'gut',name:'Small intestine',title:'Heart to small intestine',o2:4,brief:'Lunch is here! The stomach turned it to mush, and now it is in the small intestine. The wall has tiny fingers called villi that soak food into the blood. Come pick some up.',
+    forks:[[['Where does most of your food get into your blood?','The small intestine','The mouth','The mouth and stomach break food up. The small intestine soaks it in.'],['How do villi help?','They give more room to soak up food','They make food taste better','Lots of tiny fingers make a lot more wall to soak food through.']],
+           [['A grown-up\'s small intestine is about 20 feet long. How many inches is that?','240','32','20 × 12 = 240 inches.'],['The small intestine is longer than the large one. Why is it called small?','It is narrower','It weighs less than a grape','It is long but skinny. The large intestine is short but wide.']]],
+    job:{type:'tap',title:'Soak up lunch',need:9,intro:'Tap sugar, protein and vitamins to soak them into the blood. Let fiber go by. Your body does not soak it up.',say:'Tap the food your blood can use.',good:['Sugar','Protein','Vitamin'],bad:{'Fiber':'Fiber is good for you, but it does not soak in. It moves on to the large intestine and keeps things moving.'}},
+    fact:'A grown-up\'s small intestine is about 20 feet long, all folded up. Villi make its wall bumpy so it can soak up much more.'},
+   {id:'kidneys',name:'Kidneys',title:'Intestine to kidneys',o2:4,brief:'Blood from the intestine goes to the liver first, then to the heart and lungs, then out again. By now it is also carrying a waste called urea. Two kidneys clean it out and make urine. That is pee.',
+    forks:[[['What do your kidneys clean?','Your blood','The air you breathe','Kidneys are filters for blood.'],['What do kidneys make out of waste and extra water?','Urine, or pee','Sweat','Kidneys make urine. Your skin makes sweat.']],
+           [['Kidneys filter about half a cup of blood a minute. How many cups in 10 minutes?','5','20','Half of 10 is 5 cups.'],['Can a person live with just one healthy kidney?','Yes','No','One healthy kidney can do the job. That is how people can donate one.']]],
+    job:{type:'tap',title:'Run the filter',need:9,intro:'Tap the things the body wants to get rid of: urea, extra salt and extra water. Do not throw out the good stuff.',say:'Tap only what should leave the body.',good:['Urea','Extra salt','Extra water'],bad:{'Red cell':'Keep the red cells. They carry oxygen.','Sugar':'Keep the sugar. It is fuel.','Protein':'Keep the protein. It builds and fixes the body.'}},
+    fact:'Your kidneys filter about half a cup of blood every minute. Most of the water goes back into your body.'},
+   {id:'marrow',name:'Bone marrow',title:'Back to where you began',o2:4,brief:'You are getting old. Red blood cells last only about 120 days. The last stop is inside a leg bone, where new red blood cells are made in soft stuff called marrow.',
+    forks:[[['Where are new red blood cells made?','Inside bones','Inside the stomach','Bone marrow, the soft middle of bones, makes them.'],['What are your bones like?','Alive and growing','Dead, like rocks','Bones are living. That is how a broken one can heal.']],
+           [['Red cells live about 120 days. About how many weeks is that?','17','12','120 ÷ 7 is a little more than 17.'],['The body makes about 2 million red cells a second. How many in 5 seconds?','10 million','7 million','2 million × 5 = 10 million.']]],
+    job:{type:'tap',title:'Welcome the new crew',need:10,intro:'Tap the new red cells to send them out. Marrow makes white cells and platelets too, but today we need red ones.',say:'Tap the new red cells to send them out.',good:['Red cell'],bad:{'White cell':'White cells fight germs. We need red ones today.','Platelet':'Platelets help cuts stop bleeding. We need red ones today.'}},
+    fact:'Your body makes about 2 million new red blood cells every second.'}
+  ],
+  /* ---- the map ---- */
+  fit(a){const top=a.h>500?20:8,s=Math.min((a.h-top*2)/196,a.w/118);return{s:s,x:a.x+a.w/2-50*s,y:a.y+(a.h-192*s)/2}},
+  spots(a){const f=this.fit(a);return Object.keys(MAP).map(id=>({id:id,name:NAMES[id],about:ABOUT[id],x:f.x+MAP[id][0]*f.s,y:f.y+MAP[id][1]*f.s,r:Math.max(26,MAP[id][2]*f.s)}))},
+  drawHub(a){
+    G.fillStyle='#12766f';G.fillRect(0,0,W,H);const f=this.fit(a),nx=nextTrip();
+    for(let i=0;i<5;i++)circ(a.x+a.w/2,a.y+a.h*.42,a.h*(.72-i*.12),'rgba(255,255,255,.045)');
+    G.save();G.translate(f.x,f.y);G.scale(f.s,f.s);
+    G.fillStyle='#f6cfa9';G.strokeStyle='#f6cfa9';G.lineCap='round';G.lineJoin='round';
+    G.lineWidth=13;G.beginPath();G.moveTo(31,52);G.lineTo(18,82);G.lineTo(13,108);G.moveTo(69,52);G.lineTo(82,82);G.lineTo(87,108);G.stroke();circ(12,113,7.500,'#f6cfa9');circ(88,113,7.500,'#f6cfa9');
+    G.lineWidth=22;G.beginPath();G.moveTo(38,120);G.lineTo(38,176);G.moveTo(62,120);G.lineTo(62,176);G.stroke();oval(34,186,12,6,'#f6cfa9');oval(66,186,12,6,'#f6cfa9');
+    G.beginPath();G.moveTo(43,34);G.lineTo(57,34);G.quadraticCurveTo(58,42,70,44);G.quadraticCurveTo(77,48,74,64);G.quadraticCurveTo(70,90,73,122);G.lineTo(27,122);G.quadraticCurveTo(30,90,26,64);G.quadraticCurveTo(23,48,30,44);G.quadraticCurveTo(42,42,43,34);G.fill();
+    oval(50,21,17.500,20,'#f6cfa9');oval(32.500,24,3.500,5,'#f6cfa9');oval(67.500,24,3.500,5,'#f6cfa9');
+    circ(44,29.500,1.900,'#3a2a24');circ(56,29.500,1.900,'#3a2a24');G.strokeStyle='#b0563f';G.lineWidth=1.500;G.beginPath();G.arc(50,32,4.500,.3,2.840);G.stroke();
+    const line=(c,o)=>{G.strokeStyle=c;G.lineWidth=1.700;G.beginPath();G.moveTo(51+o,58);G.lineTo(50+o,40);G.moveTo(51+o,64);G.lineTo(50+o,112);G.lineTo(39+o,128);G.lineTo(38+o,172);G.moveTo(50+o,112);G.lineTo(61+o,128);G.lineTo(62+o,172);G.moveTo(51+o,58);G.lineTo(32+o*.5,54+o);G.lineTo(18+o,84);G.lineTo(13+o,108);G.moveTo(51+o,58);G.lineTo(68+o*.5,54+o);G.lineTo(82+o,84);G.lineTo(87+o,108);G.stroke()};line('#4f6fb0',-1.200);line(RED,1.200);
+    for(const id of['kidneys','lungs','liver','stomach','gut','muscle','marrow','brain','heart']){G.save();G.translate(MAP[id][0],MAP[id][1]);if(id==='brain')G.scale(1.050,.9);const t=this.trips.find(q=>q.id===id);organ[id](t?!!P.done[id]||t===nx:GAME.trips.some(q=>q.id==='gut'&&P.done.gut));G.restore()}
+    G.restore();
+    const wide=a.w>360;for(const s of this.spots(a)){const t=this.trips.find(q=>q.id===s.id);if(t&&t===nx){G.beginPath();G.arc(s.x,s.y,s.r+5+Math.sin(now*4)*3,0,TAU);G.lineWidth=5;G.strokeStyle='#ffd033';G.stroke()}
+      if(wide&&t&&openTrip(t)){const left={lungs:1,liver:1,muscle:1,kidneys:1}[s.id],X=left?s.x-s.r-66*Math.max(1,f.s/4):s.x+s.r+74*Math.max(1,f.s/4);tag(s.name,X,s.y,clamp(f.s*4,14,19),t===nx?'#ffd033':'#fff','#1b2430');if(P.done[s.id])for(let i=0;i<3;i++)star(clamp(X,60,W)-18+i*18,s.y+clamp(f.s*4,14,19)*1.500,8,i<P.done[s.id]?'#ffd033':'rgba(255,255,255,.35)')}}
+  },
+  /* ---- the ride ---- */
+  rideBack(r,mid,hf){
+    const v=r.t.vein,wall=v?'#8d5a9e':'#ee6b5b',wall2=v?'#6f4180':'#c93f3c',in1=v?'#f0c9b8':'#ffdcb0';
+    G.fillStyle=v?'#472a55':'#7d1d2b';G.fillRect(0,0,W,H);
+    G.fillStyle=v?'#553363':'#93283a';for(let i=0;i<26;i++){const X=((i*197-r.x*.7)%(W+160)+W+160)%(W+160)-80,Y=(i%2?1:0)*(H-90)+((i*53)%90);circ(X,Y,26+(i*13)%26,G.fillStyle)}
+    const squeeze=v?0:Math.pow(Math.max(0,Math.sin(now*4.6)),6)*8,edge=(o)=>{G.beginPath();for(let x=-20;x<=W+20;x+=20)G.lineTo(x,mid(x+r.x)-hf-o);for(let x=W+20;x>=-20;x-=20)G.lineTo(x,mid(x+r.x)+hf+o);G.closePath()};
+    G.fillStyle=wall2;edge((v?20:34)+squeeze);G.fill();G.fillStyle=wall;edge((v?12:22)+squeeze);G.fill();G.fillStyle=in1;edge(squeeze);G.fill();
+    G.strokeStyle=wall2;G.lineWidth=2;G.beginPath();for(let x=-(r.x%70);x<W+70;x+=70)for(const s of[-1,1]){const y=mid(x+r.x)+s*(hf+squeeze);G.moveTo(x,y+s*3);G.lineTo(x+7,y+s*(v?10:19))}G.stroke();
+    for(let i=0;i<20;i++){const sp=.62+(i%5)*.09,X=((i*263-r.x*sp)%(W+140)+W+140)%(W+140)-70,Y=mid(X+r.x)+Math.sin(i*7.3)*hf*.8;G.globalAlpha=.3;G.save();G.translate(X,Y);G.rotate(now*.5*(i%2?1:-1)+i);oval(0,0,17,8+i%8,v?'#a8324a':'#ee5a4c');G.restore();G.globalAlpha=1}
+    if(v)for(let k=Math.floor(r.x/900);k<=Math.floor((r.x+W)/900)+1;k++){const wx=k*900+430;if(r.forks.some(f=>wx>f.x-200&&wx<f.x+750))continue;const X=wx-r.x;for(const s of[-1,1]){const y=mid(wx)+s*hf;G.beginPath();G.moveTo(X-40,y);G.quadraticCurveTo(X+20,y-s*hf*.1,X+70,y-s*hf*.34);G.quadraticCurveTo(X+50,y-s*10,X+40,y);G.fillStyle=wall;G.fill()}}
+  },
+  drawFork(sx,m,hf,f){const L=640;G.beginPath();G.moveTo(sx,m(sx));for(let x=0;x<=L;x+=20)G.lineTo(sx+x,m(sx+x)-Math.sin(Math.min(1,x/160,(L-x)/160)*Math.PI/2)*hf*.16);for(let x=L;x>=0;x-=20)G.lineTo(sx+x,m(sx+x)+Math.sin(Math.min(1,x/160,(L-x)/160)*Math.PI/2)*hf*.16);G.closePath();G.fillStyle=ride.t.vein?'#6f4180':'#c93f3c';G.fill();G.lineWidth=7;G.strokeStyle=ride.t.vein?'#8d5a9e':'#ee6b5b';G.stroke();if(f.state===2){tag(f.top,sx+330,m(sx+330)-hf*.55,18,f.right==='top'?'#ffd033':'rgba(255,255,255,.8)','#1b2430');tag(f.bot,sx+330,m(sx+330)+hf*.55,18,f.right==='bot'?'#ffd033':'rgba(255,255,255,.8)','#1b2430')}},
+  item(i,x,y){if(i.k==='good')this.thing('Sugar',x,y+Math.sin(now*4+i.x)*3,17);else if(i.k==='help')this.thing('White cell',x,y,28);else{for(let k=0;k<5;k++)circ(x+Math.cos(k*1.3+i.s*6)*15,y+Math.sin(k*1.3+i.s*6)*12,15,'#c99a1f');for(let k=0;k<5;k++)circ(x+Math.cos(k*1.3+i.s*6)*13-2,y+Math.sin(k*1.3+i.s*6)*10-3,12,'#f2c945')}},
+  hero(r){const full=r.t.o2>0;bloodCell(0,0,36,full?'#ee3b32':'#a5283a',full?'#c92a28':'#7f1c2c');
+    circ(11,-7,7.500,'#fff');circ(27,-7,6.500,'#fff');circ(13.500,-6,3.600,'#1b2430');circ(29,-6,3.200,'#1b2430');G.strokeStyle='#fff';G.lineWidth=3;G.lineCap='round';G.beginPath();G.arc(18,5,7,.2,2.600);G.stroke();
+    G.strokeStyle='#ffd033';G.lineWidth=5;G.beginPath();G.moveTo(-26,-22);G.quadraticCurveTo(-2,-36,24,-23);G.stroke();
+    for(let i=0;i<4;i++){const a=2.300+i*.55,X=Math.cos(a)*24,Y=Math.sin(a)*20;i<r.t.o2?oxy(X,Y,7):r.t.id==='lungs'?co2(X,Y,6):circ(X,Y,3.500,'rgba(255,255,255,.35)')}},
+  thing(k,x,y,r){
+    if(k==='Sugar'){G.beginPath();for(let i=0;i<6;i++)G.lineTo(x+Math.cos(i*TAU/6)*r,y+Math.sin(i*TAU/6)*r);G.closePath();G.fillStyle='#fff';G.fill();G.lineWidth=r*.2;G.strokeStyle='#29a37a';G.stroke();circ(x-r*.25,y-r*.25,r*.16,'#29a37a');circ(x+r*.25,y+r*.15,r*.16,'#29a37a')}
+    else if(k==='White cell'){for(let i=0;i<9;i++)circ(x+Math.cos(i*.7+now)*r*.8,y+Math.sin(i*.7+now)*r*.8,r*.34,'#e6ecff');circ(x,y,r*.85,'#fff');circ(x-r*.25,y,r*.35,'#8f7fd0');circ(x+r*.25,y+r*.1,r*.32,'#8f7fd0')}
+    else if(k==='Red cell')bloodCell(x,y,r,'#ee3b32','#c92a28');
+    else if(k==='Platelet'){G.beginPath();for(let i=0;i<14;i++){const q=i%2?r*.55:r*.85;G.lineTo(x+Math.cos(i*TAU/14)*q,y+Math.sin(i*TAU/14)*q)}G.closePath();G.fillStyle='#c79be8';G.fill()}
+    else if(k==='Tired fiber'||k==='Rested fiber'){const t=k[0]==='T',w=t?0:Math.sin(now*9)*3;for(let i=-1;i<2;i++)oval(x,y+i*r*.42,r*1.150+w,r*.24,t?(i?'#d9b7b7':'#ead0d0'):(i?'#c4322f':'#e8564b'));if(!t)oxy(x,y,r*.2)}
+    else if(k==='Protein'){const c=['#8d5ad0','#b07be8','#8d5ad0','#b07be8'];for(let i=0;i<4;i++)circ(x+(i-1.500)*r*.5,y+(i%2?-1:1)*r*.24,r*.36,c[i])}
+    else if(k==='Vitamin'){oval(x,y,r*.95,r*.5,'#ff9b2f',-.5);G.save();G.beginPath();G.translate(x,y);G.rotate(-.5);G.rect(0,-r,r*2,r*2);G.clip();oval(0,0,r*.95,r*.5,'#fff3d0');G.restore()}
+    else if(k==='Fiber'){G.strokeStyle='#4d8a3a';G.lineWidth=r*.2;G.lineCap='round';for(let i=-1;i<2;i++){G.beginPath();G.moveTo(x-r*.9,y+i*r*.35);G.bezierCurveTo(x-r*.3,y+i*r*.35-r*.4,x+r*.3,y+i*r*.35+r*.4,x+r*.9,y+i*r*.35);G.stroke()}}
+    else if(k==='Urea'){for(let i=0;i<4;i++)circ(x+Math.cos(i*1.570+.8)*r*.5,y+Math.sin(i*1.570+.8)*r*.5,r*.36,'#b9a11e');circ(x,y,r*.42,'#e0c93a')}
+    else if(k==='Extra salt'){G.save();G.translate(x,y);G.rotate(.2);G.fillStyle='#c5d3e0';G.fillRect(-r*.7,-r*.7,r*1.400,r*1.400);G.fillStyle='#fff';G.fillRect(-r*.7,-r*.7,r*1.100,r*1.100);G.restore()}
+    else if(k==='Extra water'){G.beginPath();G.moveTo(x,y-r);G.bezierCurveTo(x+r*1.200,y+r*.4,x+r*.5,y+r*.9,x,y+r*.9);G.bezierCurveTo(x-r*.5,y+r*.9,x-r*1.200,y+r*.4,x,y-r);G.fillStyle='#3fa3ea';G.fill();circ(x-r*.25,y+r*.25,r*.16,'#fff')}
+  },
+  jobBack(t){const c={lungs:['#2a6fa8','#3a82bd'],muscle:['#7d1d2b','#92293a'],heart:['#46233f','#5a3050'],brain:['#35406e','#44518a'],gut:['#9c4a3a','#b05a48'],kidneys:['#6b1f35','#7e2b43'],marrow:['#c9b48a','#d8c59d']}[t.id];G.fillStyle=c[0];G.fillRect(0,0,W,H);
+    for(let i=0;i<30;i++)circ((i*211)%W,(i*137)%H+Math.sin(now*.6+i)*6,18+(i*17)%34,c[1]);
+    if(t.id==='gut'){G.fillStyle='#e58f6c';for(let x=0;x<W+40;x+=44){const h=70+Math.sin(x)*12+Math.sin(now*1.500+x)*6;G.beginPath();G.moveTo(x-18,H);G.lineTo(x-14,H-h);G.arc(x,H-h,14,Math.PI,0);G.lineTo(x+18,H);G.fill()}}}
+};
+
+/* ============ SHARED RIDE ENGINE (same in every science game) ============
+   A game file defines GAME: its trips, questions, facts and drawings. */
+const $=q=>document.querySelector(q),TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const cv=$('#c'),G=cv.getContext('2d');
+let W=0,H=0,now=0,quality=Math.min(2,window.devicePixelRatio||1),scene='hub',ride=null,job=null,player=1,P;
+const FONT='"Arial Rounded MT Bold",ui-rounded,"Trebuchet MS",sans-serif';
+
+/* ---- drawing helpers ---- */
+function circ(x,y,r,c){G.beginPath();G.arc(x,y,Math.max(0,r),0,TAU);G.fillStyle=c;G.fill()}
+function oval(x,y,a,b,c,rot){G.beginPath();G.ellipse(x,y,Math.max(0,a),Math.max(0,b),rot||0,0,TAU);G.fillStyle=c;G.fill()}
+function words(t,x,y,size,c,align){G.font=size+'px '+FONT;G.textAlign=align||'center';G.textBaseline='middle';G.fillStyle=c;G.fillText(t,x,y)}
+function tag(t,x,y,size,bg,fg){G.font=size+'px '+FONT;const w=G.measureText(t).width+size*1.1,h=size*1.65,r=h*.3;x=clamp(x,w/2+4,W-w/2-4);G.beginPath();G.moveTo(x-w/2+r,y-h/2);G.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);G.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);G.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);G.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);G.fillStyle=bg;G.fill();words(t,x,y+1,size,fg)}
+function star(x,y,r,c){G.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;G.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}G.closePath();G.fillStyle=c;G.fill()}
+
+/* ---- saved progress, one per player ---- */
+const key=n=>GAME.key+'-player-'+n;
+function load(n){player=n;P={v:1,level:LINK.on?(LINK.level?1:0):n===1?0:1,done:{}};try{const o=JSON.parse(store.get(key(n)));if(o&&o.v===1&&o.done)P={v:1,level:o.level?1:0,done:o.done}}catch(e){}store.set(GAME.key+'-current',String(n))}
+const save=()=>store.set(key(player),JSON.stringify(P));
+const nextTrip=()=>GAME.trips.find(t=>!P.done[t.id]);
+const openTrip=t=>!!P.done[t.id]||t===nextTrip();
+
+/* ---- talking out loud ---- */
+/* Every spoken line is a recording (ElevenLabs, Todd) in ../audio/<game>/<id>.mp3. talk() takes the ids to play in a row.
+   There is no device-voice backup on purpose: change a spoken line and its clip has to be recorded again. */
+const canTalk=()=>!LINK.muted,voice=new Audio();let clips=[];
+function hush(){clips=[];voice.pause()}
+function sayNext(){const id=clips.shift();if(!id)return;voice.src='../audio/'+GAME.voice+'/'+id+'.mp3?v='+LINK.ver;const p=voice.play();if(p)p.catch(()=>{})}
+function talk(ids){if(!canTalk())return;hush();clips=ids.slice();sayNext()}
+voice.onended=sayNext;voice.onerror=()=>{if(clips.length)sayNext();else toast('That recording did not load. Check the internet.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+
+/* ---- cards, messages ---- */
+function button(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;return b}
+function card(title,html,btns,read){const c=$('#card');c.innerHTML='<h2></h2><div class="body"></div><div class="btns"></div>';c.firstChild.textContent=title;c.children[1].innerHTML=html;
+  btns.forEach(b=>c.lastChild.appendChild(button(b[0],()=>{hush();b[1]()},b[2])));if(canTalk()&&read)c.lastChild.appendChild(button('Read to me',()=>talk(read)));$('#veil').className='show';c.scrollTop=0}
+const closeCard=()=>{$('#veil').className='';hush()};
+let toastT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',ms||2600)}
+const stars=n=>[1,2,3].map(i=>'<svg viewBox="0 0 24 24" class="st'+(i<=n?' on':'')+'"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.500 5.700 21.500l1.700-7.200L2 9.600 9 9z"/></svg>').join('');
+
+/* ============ HOME MAP ============ */
+function area(){const s=$('#side').getBoundingClientRect();return W>H*1.05?{x:0,y:0,w:W-s.width,h:H}:{x:0,y:0,w:W,h:H-s.height}}
+function goHub(){LINK.send({type:'trip',id:null});scene='hub';ride=job=null;$('#hud').style.display='none';$('#ask').style.display='none';$('#side').style.display='';closeCard();panel()}
+function panel(){
+  const n=nextTrip(),d=GAME.trips.filter(t=>P.done[t.id]).length,s=$('#side');s.innerHTML='<h1></h1><p></p>';
+  s.children[0].textContent=GAME.title;s.children[1].textContent=n?(d?d+' of '+GAME.trips.length+' trips done. Next: '+n.title+'.':GAME.hello):GAME.finished;
+  if(n)s.appendChild(button('Go',()=>brief(n),'go'));
+  if(!LINK.on){const r=document.createElement('div');r.className='pair';[1,2].forEach(i=>r.appendChild(button('Player '+i,()=>{load(i);panel()},player===i?'on':'')));s.appendChild(r)}
+  const l=document.createElement('div');l.className='pair';['Explorer','Expert'].forEach((t,i)=>l.appendChild(button(t,()=>{P.level=i;save();panel();toast(i?'Expert: harder questions with more math.':'Explorer: easier questions.')},P.level===i?'on':'')));s.appendChild(l);
+  s.appendChild(button('Fact book',book));
+}
+function book(){const l=GAME.trips.filter(t=>P.done[t.id]);card('Fact book',l.length?l.map(t=>'<p><b>'+t.name+'</b> '+stars(P.done[t.id])+'<br>'+t.fact+'</p>').join(''):'<p>Finish a trip to put your first fact in here.</p>',[['Close',closeCard,'go']],l.length?l.map(t=>t.id+'-fact'):null)}
+function brief(t){card(t.title,'<p>'+t.brief+'</p><p class="how">'+GAME.how+'</p>',[['Start',()=>{closeCard();startRide(t)},'go'],['Not now',closeCard]],[t.id+'-brief','how'])}
+
+/* ============ THE RIDE ============ */
+const LEN=5600,PX=()=>W*.27;
+const mid=x=>{const r=ride;let bend=Math.sin(x/420)*H*.055+Math.sin(x/170+1)*H*.02;return H*.54+bend*(GAME.walls?1:0)};
+const half=()=>H*(GAME.walls?.3:.37);
+function startRide(t){
+  LINK.send({type:'trip',id:t.id});
+  scene='ride';$('#side').style.display='none';$('#hud').style.display='flex';$('#trip').textContent=t.title;
+  ride={t:t,x:0,y:H*.54,ty:H*.54,vy:0,sp:0,got:0,max:0,hit:0,items:[],pops:[],shield:0,forks:t.forks[P.level].map((f,i)=>{const flip=Math.random()<.5;return{say:t.id+'-q'+(P.level+1)+(i+1)+(flip?'a':'b'),x:1950+i*2100,q:f[0],top:flip?f[1]:f[2],bot:flip?f[2]:f[1],right:flip?'top':'bot',why:f[3],state:0}}),tries:0};
+  for(let x=750;x<LEN-250;x+=rand(270,350)){
+    if(ride.forks.some(f=>x>f.x-420&&x<f.x+880))continue;
+    const a=rand(-.7,.7),b=clamp(a+rand(-.5,.5),-.75,.75),n=4;for(let i=0;i<n;i++)ride.items.push({k:'good',x:x+i*52,o:mix(a,b,i/(n-1)),r:17});ride.max+=n;
+    if(x>1100)ride.items.push({k:'bad',x:x+rand(20,170),o:a>0?rand(-.8,-.25):rand(.25,.8),r:26,s:Math.random()});
+  }
+  ride.items.push({k:'help',x:3500,o:rand(-.4,.4),r:24});
+}
+function stepRide(dt){
+  const r=ride,hf=half(),base=clamp(W*.3,210,330);
+  let f=r.forks.find(q=>q.state<2),want=base*(1+(GAME.pulse?Math.pow(Math.max(0,Math.sin(now*4.6)),6)*.5:0));
+  if(r.hit>0){r.hit-=dt;want*=.45}
+  if(f){const gap=f.x-(r.x+PX())-90;if(f.state===0&&gap<220){want=Math.min(want,Math.max(0,gap*1.6));if(gap<14){want=0;r.sp=0;f.state=1;ask(f)}}else if(f.state===1)want=0}
+  r.sp+=(want-r.sp)*Math.min(1,dt*6);r.x+=r.sp*dt;r.shield=Math.max(0,r.shield-dt);
+  const wx=r.x+PX(),c=mid(wx),inFork=r.forks.find(q=>q.state===2&&wx>q.x-110&&wx<q.x+640);
+  if(inFork)r.ty=c+(inFork.right==='top'?-1:1)*hf*.55;
+  const ty=clamp(r.ty,c-hf+34,c+hf-34),oy=r.y;r.y+=(ty-r.y)*Math.min(1,dt*7);r.vy=(r.y-oy)/Math.max(dt,.001);
+  for(const it of r.items){if(it.gone)continue;const X=it.x-r.x,Y=mid(it.x)+it.o*hf*.8;if(X<-60){it.gone=1;continue}
+    if(Math.abs(X-PX())<it.r+26&&Math.hypot(X-PX(),Y-r.y)<it.r+26){
+      if(it.k==='good'){it.gone=1;r.got++;r.pops.push({x:it.x,y:Y,t:0,s:'+1'})}
+      else if(it.k==='help'){it.gone=1;r.shield=7;toast(GAME.helpText)}
+      else if(!it.hit){it.hit=1;if(r.shield>0){it.gone=1;r.pops.push({x:it.x,y:Y,t:0,s:'Blocked'})}else{r.hit=.8;r.got=Math.max(0,r.got-2);r.pops.push({x:it.x,y:Y,t:0,s:'-2'});if(!r.told){r.told=1;toast(GAME.badText,3200)}}}}}
+  r.pops=r.pops.filter(p=>(p.t+=dt)<.8);
+  $('#bar').style.width=clamp(r.x/LEN*100,0,100)+'%';$('#got').textContent=GAME.goodName+' '+r.got;
+  if(r.x>=LEN){r.pts=r.got/r.max;startJob(r.t)}
+}
+function ask(f){
+  const q=$('#ask');q.innerHTML='<div class="q"><span></span></div>';q.querySelector('span').textContent=f.q;if(canTalk())q.firstChild.appendChild(button('Read to me',()=>talk([f.say])));
+  const c=mid(f.x+240),go=s=>{hush();if(s===f.right){f.state=2;q.style.display='none';toast(f.tried?'That is the one.':'Right! '+f.why,3600);if(!f.tried)ride.got+=3,ride.max+=3;else ride.max+=3}else{if(!f.tried){f.tried=1;ride.tries++}q.querySelector('.q span').textContent=f.why+' So which way?'}};
+  [['top',f.top,c-half()*.55],['bot',f.bot,c+half()*.55]].forEach(a=>{const b=button(a[1],()=>go(a[0]),'lane');b.style.top=a[2]+'px';q.appendChild(b)});q.style.display='block';
+}
+function drawRide(){
+  const r=ride,hf=half();GAME.rideBack(r,mid,hf);
+  for(const f of r.forks){const sx=f.x-r.x;if(sx<W+100&&sx>-1000)GAME.drawFork(sx,x=>mid(x+r.x),hf,f)}
+  for(const it of r.items){if(it.gone)continue;const X=it.x-r.x;if(X>W+60)continue;GAME.item(it,X,mid(it.x)+it.o*hf*.8)}
+  G.save();G.translate(PX(),r.y);G.rotate(clamp(r.vy*.0009,-.4,.4));if(r.hit>0)G.translate(Math.sin(now*50)*4,0);GAME.hero(r);G.restore();
+  if(r.shield>0){G.beginPath();G.arc(PX(),r.y,48,0,TAU);G.lineWidth=5;G.strokeStyle='rgba(255,255,255,'+(r.shield<2?.3+.4*Math.abs(Math.sin(now*8)):.8)+')';G.stroke()}
+  for(const p of r.pops)words(p.s,p.x-r.x,p.y-p.t*60,22,p.s[0]==='-'?'#ffd9d0':'#fff');
+}
+
+/* ============ JOBS AT EACH STOP ============ */
+function startJob(t){
+  scene='job';const d=t.job;job={d:d,t:t,n:0,miss:0,items:[],lv:0,full:false,time:0,need:d.type==='spots'?d.prompts.length:d.need};
+  $('#trip').textContent=t.name;jobText();
+  if(d.type==='tap')for(let i=0;i<8;i++)spawn(true,i);
+  if(d.type==='jump'){job.h=0;job.v=0;job.best=0;job.items=[{x:W*.8,y:sampleY(d)}]}
+  card(d.title,'<p>'+d.intro+'</p>',[['Start',closeCard,'go']],[t.id+'-job']);
+}
+function jobText(){const d=job.d;$('#ask').style.display='block';$('#ask').innerHTML='<div class="q"><span></span></div>';$('#ask span').textContent=d.type==='spots'?d.prompts[Math.min(job.n,job.need-1)][0]:d.say;if(canTalk()){const id=job.t.id+(d.type==='spots'?'-p'+(Math.min(job.n,job.need-1)+1):'-say');$('#ask').firstChild.appendChild(button('Read to me',()=>talk([id])))}$('#got').textContent=job.n+' of '+job.need;$('#bar').style.width=job.n/job.need*100+'%'}
+function score(){job.n++;jobText();if(job.n>=job.need){job.over=1;setTimeout(()=>{if(job&&job.over)finish()},900)}}
+function spawn(first,n){const d=job.d,goods=job.items.filter(i=>i.good&&!i.out).length,g=first?n%2===0:goods<3||Math.random()<.45,k=pickOne(g?d.good:Object.keys(d.bad));job.items.push({k:k,good:g,x:first?W*(.14+.24*(n%4))+rand(-20,20):rand(70,W-70),y:first?H*(n<4?.42:.72)+rand(-40,40):H+50,vx:rand(-22,22),vy:first?rand(-22,22):-rand(40,70),p:rand(0,9),s:0})}
+const sampleY=d=>rand(1.42,1.2+jumpH(d)*.9);
+const V0=3.13,jumpH=d=>V0*V0/2/(9.8*d.g);      // V0 gives a half-metre jump on Earth
+function stepJob(dt){
+  const j=job,d=j.d;j.time+=dt;
+  if(d.type==='tap'){for(const i of j.items){i.x+=i.vx*dt;i.y+=i.vy*dt;i.s=Math.max(0,i.s-dt);if(i.x<50||i.x>W-50)i.vx=i.x<50?Math.abs(i.vx):-Math.abs(i.vx);if(i.y<H*.3)i.vy=Math.abs(i.vy);if(i.y>H-60&&!i.out)i.vy=-Math.abs(i.vy);if(i.out)i.out+=dt*3}
+    j.items=j.items.filter(i=>!(i.out>2));while(j.items.filter(i=>!i.out).length<8&&!j.over)spawn()}
+  if(d.type==='hold'){j.lv=clamp(j.lv+(j.down?dt/1.5:-dt/1.3),0,1);if(j.lv>.93)j.full=true;if(j.full&&j.lv<.1&&!j.over){j.full=false;score()}}
+  if(d.type==='jump'){if(j.h>0||j.v>0){j.v-=9.8*d.g*dt;j.h+=j.v*dt;if(j.h<=0){j.h=0;j.v=0}j.best=Math.max(j.best,j.h)}
+    for(const i of j.items){i.x-=W*.17*dt;if(Math.abs(i.x-W*.3)<44&&i.y>j.h&&i.y<j.h+1.35&&!j.over){i.gone=1;score()}else if(i.x<-40)i.gone=1}
+    j.items=j.items.filter(i=>!i.gone);if(!j.items.length||j.items[j.items.length-1].x<W*.55)j.items.push({x:W+30,y:sampleY(d)})}
+}
+const spotXY=(d,s)=>{const k=Math.min(W*.92/d.w,(H-190)/d.h);return{x:W/2+s[0]*k,y:(H+140)/2+s[1]*k,r:Math.max(26,s[2]*k),k:k}};
+function drawJob(){
+  const j=job,d=j.d;GAME.jobBack(j.t);
+  if(d.type==='tap'){for(const i of j.items){const q=i.out?Math.max(0,1-i.out/2):1,x=i.x+(i.s?Math.sin(now*50)*6:0),y=i.y+Math.sin(now*2+i.p)*5;G.globalAlpha=q;GAME.thing(i.k,x,y,34*(2-q));G.globalAlpha=1;if(!i.out)tag(i.k,x,y+50,15,'rgba(255,255,255,.92)','#1b2430')}}
+  if(d.type==='spots'){const k=spotXY(d,[0,0,0]).k;G.save();G.translate(W/2,(H+140)/2);G.scale(k,k);d.draw(j.n);G.restore();
+    const cur=d.prompts[Math.min(j.n,j.need-1)][1];for(const id in d.spots){const s=spotXY(d,d.spots[id]);if(j.hint===id&&id===cur&&!j.over){G.beginPath();G.arc(s.x,s.y,s.r+6+Math.sin(now*6)*4,0,TAU);G.lineWidth=5;G.strokeStyle='#ffd033';G.stroke()}if(j.flash&&j.flash.id===id&&j.time-j.flash.t<.7){G.beginPath();G.arc(s.x,s.y,s.r*(1+(j.time-j.flash.t)),0,TAU);G.lineWidth=6;G.strokeStyle='#fff';G.stroke()}tag(id,s.x,s.y+(d.under?s.r+16:0),clamp(W/62,13,18),'rgba(255,255,255,.94)','#1b2430')}}
+  if(d.type==='hold'){d.draw(W/2,(H+100)/2,Math.min(W,H-120)*.4,j.lv,j);tag(j.down?d.up:j.full?d.down:'Press and hold',W/2,H-56,22,'#ffd033','#1b2430')}
+  if(d.type==='jump'){const g=H*.84,m=(g-150)/4.5,X=W*.3;d.ground(g);
+    const line=(h,c,t)=>{const y=g-(1.2+h)*m;G.setLineDash([10,9]);G.lineWidth=3;G.strokeStyle=c;G.beginPath();G.moveTo(X-70,y);G.lineTo(X+95,y);G.stroke();G.setLineDash([]);words(t,X+103,y,16,c,'left')};
+    line(.5,'#fff','Best jump on Earth');if(j.best>.05&&Math.abs(j.best-.5)>.12)line(j.best,'#ffd033','You here');
+    for(const i of j.items)GAME.thing('Sample',i.x,g-i.y*m,22);
+    G.save();G.translate(X,g-j.h*m);GAME.walker(m,j.h>0);G.restore();if(j.h===0&&!j.over)tag('Tap to jump',X,g+40,20,'#ffd033','#1b2430')}
+}
+function tapJob(x,y){
+  const j=job,d=j.d;if(j.over)return;
+  if(d.type==='hold')j.down=true;
+  if(d.type==='jump'&&j.h===0){j.v=V0;j.h=.001}
+  if(d.type==='tap'){let b=null,bd=62;for(const i of j.items)if(!i.out){const q=Math.hypot(i.x-x,i.y-y);if(q<bd){bd=q;b=i}}if(!b)return;if(b.good){b.out=.01;score()}else{b.s=.5;j.miss++;toast(d.bad[b.k],3600)}}
+  if(d.type==='spots'){let b=null,bd=1e9;for(const id in d.spots){const s=spotXY(d,d.spots[id]),q=Math.hypot(s.x-x,s.y-y)-s.r;if(q<bd){bd=q;b=id}}if(bd>24)return;const p=d.prompts[j.n];if(b===p[1]){j.flash={id:b,t:j.time};j.hint=null;toast(p[2],3800);score()}else{j.miss++;j.hint=p[1];toast('Not the '+b.toLowerCase()+'. Look for the yellow ring.')}}
+}
+function finish(){
+  const t=job.t,s=clamp(1+(ride.pts>=.45?1:0)+(ride.tries+job.miss<=1?1:0),1,3),first=!P.done[t.id];P.done[t.id]=Math.max(P.done[t.id]||0,s);save();
+  LINK.send({type:'done',id:t.id,stars:s,first:first});const last=first&&!nextTrip();
+  card(t.name+' done','<div class="big">'+stars(s)+'</div><p>'+t.fact+'</p>'+(s<3?'<p class="how">'+(ride.pts<.45?'Pick up more '+GAME.goodName.toLowerCase()+' for another star.':'Miss no more than one question for another star.')+'</p>':'')+(last?'<p><b>'+GAME.finished+'</b></p>':''),[['Back to the map',goHub,'go'],['Do it again',()=>{closeCard();$('#ask').style.display='none';startRide(t)}]],[t.id+'-fact']);
+}
+
+/* ============ TOUCH, MOUSE, KEYS ============ */
+function down(x,y){if(scene==='hub'){const s=GAME.spots(area()).filter(q=>Math.hypot(q.x-x,q.y-y)<q.r).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!s)return;const t=GAME.trips.find(q=>q.id===s.id);if(t&&openTrip(t))brief(t);else card(s.name,'<p>'+(s.about||'')+(t?'</p><p>Finish '+nextTrip().title+' first, then keep going to get here.':'')+'</p>',[['Close',closeCard,'go']],s.about?[GAME.voice==='body'?'about-'+s.id:'about']:null)}else if(scene==='ride')ride.ty=y;else tapJob(x,y)}
+function move(x,y,on){if(scene==='ride'&&on)ride.ty=y}
+function up(){if(job)job.down=false}
+let held=false;
+cv.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];down(t.clientX,t.clientY)},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];move(t.clientX,t.clientY,true)},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();up()},{passive:false});cv.addEventListener('touchcancel',up);
+cv.addEventListener('mousedown',e=>{held=true;down(e.clientX,e.clientY)});window.addEventListener('mousemove',e=>move(e.clientX,e.clientY,held));window.addEventListener('mouseup',()=>{held=false;up()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(ride&&scene==='ride'){if(e.key==='ArrowUp')ride.ty=ride.y-H*.16;if(e.key==='ArrowDown')ride.ty=ride.y+H*.16}if(job&&e.key===' '&&!e.repeat&&!$('#veil').className)tapJob(-999,-999)});
+window.addEventListener('keyup',up);
+$('#quit').onclick=()=>card('Leave this trip?','<p>You will go back to the map. Finished trips stay finished.</p>',[['Keep going',()=>{closeCard()},'go'],['Leave',goHub]]);
+
+/* ============ LOOP ============ */
+function resize(){W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*quality);cv.height=Math.round(H*quality);if(GAME.resized)GAME.resized();if(ride&&scene==='ride')ride.forks.forEach(f=>{if(f.state===1){f.state=0;$('#ask').style.display='none';ride.x-=20}})}
+let last=0,frames=0,ft=0,slow=0,fps=0;
+function step(dt){if(!$('#veil').className){if(scene==='ride')stepRide(dt);else if(scene==='job')stepJob(dt)}}
+function frame(ts){requestAnimationFrame(frame);const real=(ts-last)/1000;last=ts;if(!(real>0))return;const dt=Math.min(real,.05);now+=dt;frames++;ft+=real;
+  if(ft>2){fps=frames/ft;frames=0;ft=0;if(fps<28&&quality>1&&!document.hidden){if(++slow>1){quality=Math.max(1,quality-.5);slow=0;resize()}}else slow=0}
+  step(dt);G.setTransform(quality,0,0,quality,0,0);if(scene==='hub')GAME.drawHub(area());else if(scene==='ride')drawRide();else drawJob()}
+window.addEventListener('resize',resize);
+LINK.start(()=>{load(!LINK.on&&store.get(GAME.key+'-current')==='2'?2:1);resize();goHub();requestAnimationFrame(frame)});
+window.gameTest={GAME:GAME,get P(){return P},get ride(){return ride},get job(){return job},get scene(){return scene},get fps(){return fps},step:step,startRide:startRide,startJob:startJob,goHub:goHub,closeCard:closeCard,tapJob:tapJob,spotXY:spotXY,up:up,save:save,panel:panel};
+
+}
+</script>
+</body>
+</html>

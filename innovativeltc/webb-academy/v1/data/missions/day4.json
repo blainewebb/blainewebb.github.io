@@ -1,0 +1,186 @@
+{
+  "id": "day4",
+  "day": 4,
+  "title": "Choose Your Pass: Chilkoot or White Pass?",
+  "subject": "reading",
+  "estMinutes": 20,
+  "story": {
+    "isFictional": true,
+    "text": "**Alaska coast, winter 1897.** Your ship has landed. Between you and the lakes that lead to the gold fields stand the Coast Mountains. There are two famous ways over them, and everyone in camp has an opinion.\n\nNugget sniffs the cold air. Your job today: read carefully, compare the two trails, and pick your route."
+  },
+  "sources": [
+    {
+      "id": "nps_chilkoot",
+      "title": "The Historic Chilkoot Trail",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://www.nps.gov/klgo/learn/historyculture/historic-chilkoot-trail.htm",
+      "citation": "National Park Service. \"The Historic Chilkoot Trail.\" https://www.nps.gov/klgo/learn/historyculture/historic-chilkoot-trail.htm"
+    },
+    {
+      "id": "nps_white",
+      "title": "White Pass History",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://www.nps.gov/klgo/learn/historyculture/white-pass-history.htm",
+      "citation": "National Park Service. \"White Pass History.\" https://www.nps.gov/klgo/learn/historyculture/white-pass-history.htm"
+    },
+    {
+      "id": "nps_ton",
+      "title": "Ton of Goods",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://home.nps.gov/klgo/learn/historyculture/tonofgoods.htm",
+      "citation": "National Park Service. \"Ton of Goods.\" Klondike Gold Rush National Historical Park. https://home.nps.gov/klgo/learn/historyculture/tonofgoods.htm"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "read",
+      "prompt": "Word Wizard box",
+      "text": "**Pass:** a low place between mountains where people can cross.\n\n**Summit:** the very top of a mountain or pass.\n\n**Steep:** rising sharply, hard to climb.\n\n**Tramway:** a system of cables that carries loads up a mountain.\n\n**Avalanche:** a huge mass of snow that suddenly slides down a mountain.\n\n**Estimate:** a careful guess when nobody knows the exact number."
+    },
+    {
+      "id": "s2",
+      "type": "read",
+      "prompt": "Route 1: The Chilkoot Trail",
+      "sourceId": "nps_chilkoot",
+      "text": "*Retold in easier words from the National Park Service.*\n\nThe Chilkoot Trail starts at the town of Dyea, Alaska, and runs about 33 miles to Lake Bennett. It is the shorter route, but it is **steep**. In early winter 1898, steps and resting ledges were cut into the snow near the top. People called them the \"Golden Stairs.\"\n\nMany stampeders hired Tlingit and Tagish packers, Native people who knew the mountains, to help move their gear. Several companies also built **tramways** to the summit. For a fee, a tramway would carry your supplies to the top.\n\nThe Chilkoot had a terrible danger, too. On April 3, 1898, an **avalanche** near the trail took more than 65 lives."
+    },
+    {
+      "id": "s3",
+      "type": "read",
+      "prompt": "Route 2: The White Pass Trail",
+      "sourceId": "nps_white",
+      "text": "*Retold in easier words from the National Park Service.*\n\nThe White Pass Trail starts at the town of Skagway. It is about 45 miles long. The Park Service says it \"lacked the steep slopes of the Chilkoot, but it was 10 miles longer and had its own obstacles.\"\n\nBecause it was less steep, many people tried to use horses on the White Pass. It went badly. Rocks, mud, and crowds made it brutal for the animals. Historians **estimate** that about 3,000 horses died on the trail in one year. People started calling it \"the Dead Horse Trail.\""
+    },
+    {
+      "id": "s4",
+      "type": "table",
+      "prompt": "Compare the two routes",
+      "columns": [
+        "",
+        "Chilkoot Trail",
+        "White Pass Trail"
+      ],
+      "rows": [
+        [
+          "Starts at",
+          "Dyea",
+          "Skagway"
+        ],
+        [
+          "Length",
+          "about 33 miles",
+          "about 45 miles"
+        ],
+        [
+          "Steepness",
+          "Very steep near the top (Golden Stairs)",
+          "Less steep"
+        ],
+        [
+          "Help you could get",
+          "Tlingit and Tagish packers, tramways (for a fee)",
+          "Pack horses"
+        ],
+        [
+          "Biggest danger",
+          "Avalanche (April 3, 1898)",
+          "Mud, rocks, crowds; very hard on horses"
+        ]
+      ],
+      "caption": "Facts from the National Park Service pages listed in today's sources."
+    },
+    {
+      "id": "s5",
+      "type": "numeric",
+      "prompt": "Use the table. How many miles longer is the White Pass Trail than the Chilkoot Trail?",
+      "answer": 12,
+      "unit": "miles",
+      "hint": "Subtract: 45 - 33.",
+      "explanation": "45 - 33 = 12 miles."
+    },
+    {
+      "id": "s6",
+      "type": "choice",
+      "prompt": "**Reading detective.** The Park Service says White Pass was \"10 miles longer.\" But the numbers 45 and 33 give a difference of 12. What's the best explanation?",
+      "options": [
+        "The Park Service made a mistake on purpose.",
+        "The trails may have been measured from different starting or ending points, or the numbers were rounded.",
+        "Miles were shorter in 1898.",
+        "One of the trails doesn't exist."
+      ],
+      "answer": 1,
+      "hint": "Notice that the words say \"about.\" Do both numbers start and end at exactly the same places?",
+      "explanation": "Good catch. Trail lengths often depend on where you start and stop measuring, and numbers get rounded. Careful readers notice when two numbers don't match and ask why."
+    },
+    {
+      "id": "s7",
+      "type": "choice",
+      "prompt": "Based on the reading, which route would work better if you had a pack horse?",
+      "options": [
+        "Chilkoot, because it's shorter",
+        "White Pass, because it's less steep",
+        "Neither trail allowed horses",
+        "It makes no difference"
+      ],
+      "answer": 1,
+      "hint": "Think about the Golden Stairs. Could a horse climb steps cut into snow?",
+      "explanation": "White Pass was less steep, so people brought horses there. But remember the cost: about 3,000 horses died on that trail. If you take a horse, you'll need to take good care of it."
+    },
+    {
+      "id": "s8",
+      "type": "choice",
+      "prompt": "Which is the main danger the reading names for the Chilkoot Trail?",
+      "options": [
+        "Getting lost in a desert",
+        "Avalanches",
+        "Wild horses",
+        "It was too long"
+      ],
+      "answer": 1,
+      "hint": "Look for what happened on April 3, 1898.",
+      "explanation": "An avalanche on April 3, 1898, took more than 65 lives."
+    },
+    {
+      "id": "s9",
+      "type": "read",
+      "prompt": "Before you decide",
+      "text": "On Day 1 your team decided: **{{decision:d1}}**.\n\nThink about how that fits each route. Packers and tramways help most on the steep Chilkoot. A horse only makes sense on White Pass. An emergency fund works on either one."
+    }
+  ],
+  "hint": "Make a quick list for each trail: one good thing and one bad thing. Then check which route matches your Day 1 money decision.",
+  "decision": {
+    "id": "d4",
+    "prompt": "Which route will your team take?",
+    "feedsPlanField": "route",
+    "options": [
+      {
+        "id": "chilkoot",
+        "label": "The Chilkoot Trail",
+        "consequence": "Shorter but steep. You'll climb the Golden Stairs. Packers or a tramway can help, and you'll keep an eye out for avalanche danger."
+      },
+      {
+        "id": "whitepass",
+        "label": "The White Pass Trail",
+        "consequence": "Longer and less steep, so a pack horse can come. Expect mud, rocks, and crowds, and take good care of your animals."
+      }
+    ]
+  },
+  "challenge": {
+    "type": "text",
+    "prompt": "**Something changes.** It's early April 1898. After days of heavy snow, people in camp are warning that the slopes above the Chilkoot could slide. Your team is ready to go today.\n\nDo you go anyway, wait, or switch to White Pass? Defend your choice with at least two facts from today's reading.",
+    "hint": "What happened on April 3, 1898? What would switching to White Pass cost you in miles and time?"
+  },
+  "shortResponse": {
+    "prompt": "Which pass did your team pick? Give two reasons from the reading.",
+    "sentenceStarters": [
+      "We chose the ... because ...",
+      "The reading says ...",
+      "Another reason is ..."
+    ],
+    "minWords": 15
+  }
+}

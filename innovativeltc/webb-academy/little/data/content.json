@@ -1,0 +1,502 @@
+{
+ "groups": [
+  "satpin",
+  "mdgock",
+  "erhbfl",
+  "ujwvxyzq"
+ ],
+ "anchors": {
+  "a": [
+   "apple",
+   "🍎"
+  ],
+  "b": [
+   "bus",
+   "🚌"
+  ],
+  "c": [
+   "cat",
+   "🐱"
+  ],
+  "d": [
+   "dog",
+   "🐶"
+  ],
+  "e": [
+   "egg",
+   "🥚"
+  ],
+  "f": [
+   "fish",
+   "🐟"
+  ],
+  "g": [
+   "goat",
+   "🐐"
+  ],
+  "h": [
+   "hat",
+   "🎩"
+  ],
+  "i": [
+   "igloo",
+   "🧊"
+  ],
+  "j": [
+   "jet",
+   "✈️"
+  ],
+  "k": [
+   "kite",
+   "🪁"
+  ],
+  "l": [
+   "lion",
+   "🦁"
+  ],
+  "m": [
+   "monkey",
+   "🐵"
+  ],
+  "n": [
+   "nut",
+   "🥜"
+  ],
+  "o": [
+   "octopus",
+   "🐙"
+  ],
+  "p": [
+   "pig",
+   "🐷"
+  ],
+  "q": [
+   "queen",
+   "👸"
+  ],
+  "r": [
+   "rocket",
+   "🚀"
+  ],
+  "s": [
+   "sun",
+   "☀️"
+  ],
+  "t": [
+   "tiger",
+   "🐯"
+  ],
+  "u": [
+   "umbrella",
+   "☂️"
+  ],
+  "v": [
+   "van",
+   "🚐"
+  ],
+  "w": [
+   "web",
+   "🕸️"
+  ],
+  "x": [
+   "fox",
+   "🦊"
+  ],
+  "y": [
+   "yo-yo",
+   "🪀"
+  ],
+  "z": [
+   "zebra",
+   "🦓"
+  ]
+ },
+ "words": [
+  "cat",
+  "dog",
+  "pig",
+  "sun",
+  "bus",
+  "hat",
+  "bed",
+  "cup",
+  "bug",
+  "fox",
+  "box",
+  "bat",
+  "map",
+  "pan",
+  "pen",
+  "jet",
+  "van",
+  "net",
+  "nut",
+  "web",
+  "leg",
+  "log",
+  "rat",
+  "cab",
+  "pin",
+  "tub",
+  "cap",
+  "can"
+ ],
+ "pictures": {
+  "apple": "🍎",
+  "bus": "🚌",
+  "cat": "🐱",
+  "dog": "🐶",
+  "egg": "🥚",
+  "fish": "🐟",
+  "goat": "🐐",
+  "hat": "🎩",
+  "igloo": "🧊",
+  "jet": "✈️",
+  "kite": "🪁",
+  "lion": "🦁",
+  "monkey": "🐵",
+  "nut": "🥜",
+  "octopus": "🐙",
+  "pig": "🐷",
+  "queen": "👸",
+  "rocket": "🚀",
+  "sun": "☀️",
+  "tiger": "🐯",
+  "umbrella": "☂️",
+  "van": "🚐",
+  "web": "🕸️",
+  "fox": "🦊",
+  "yo-yo": "🪀",
+  "zebra": "🦓",
+  "bed": "🛏️",
+  "cup": "🥤",
+  "bug": "🐛",
+  "box": "📦",
+  "bat": "🦇",
+  "map": "🗺️",
+  "pan": "🍳",
+  "pen": "🖊️",
+  "net": "🥅",
+  "leg": "🦵",
+  "log": "🪵",
+  "rat": "🐀",
+  "cab": "🚕",
+  "pin": "📌",
+  "tub": "🛁",
+  "cap": "🧢",
+  "can": "🥫"
+ },
+ "alike": [
+  [
+   "hat",
+   "cap"
+  ],
+  [
+   "van",
+   "bus",
+   "cab"
+  ],
+  [
+   "pan",
+   "can"
+  ],
+  [
+   "rat",
+   "bat"
+  ],
+  [
+   "web",
+   "net"
+  ],
+  [
+   "box",
+   "can"
+  ]
+ ],
+ "feel": {
+  "happy": "😀",
+  "sad": "😢",
+  "mad": "😠",
+  "scared": "😨",
+  "surprised": "😮",
+  "sleepy": "😴"
+ },
+ "stories": [
+  {
+   "id": "tower",
+   "pic": "🧱💥",
+   "answer": "mad",
+   "wrong": [
+    "happy",
+    "sleepy"
+   ]
+  },
+  {
+   "id": "dark",
+   "pic": "🌙👂",
+   "answer": "scared",
+   "wrong": [
+    "happy",
+    "sleepy"
+   ]
+  },
+  {
+   "id": "icecream",
+   "pic": "🍦⬇️",
+   "answer": "sad",
+   "wrong": [
+    "happy",
+    "sleepy"
+   ]
+  },
+  {
+   "id": "gift",
+   "pic": "🎁🐸",
+   "answer": "surprised",
+   "wrong": [
+    "sleepy",
+    "mad"
+   ]
+  },
+  {
+   "id": "late",
+   "pic": "🌃🥱",
+   "answer": "sleepy",
+   "wrong": [
+    "mad",
+    "surprised"
+   ]
+  },
+  {
+   "id": "bike",
+   "pic": "🚲🎉",
+   "answer": "happy",
+   "wrong": [
+    "sad",
+    "mad"
+   ]
+  },
+  {
+   "id": "friend",
+   "pic": "🏠👋",
+   "answer": "sad",
+   "wrong": [
+    "happy",
+    "surprised"
+   ]
+  },
+  {
+   "id": "turn",
+   "pic": "🛝😤",
+   "answer": "mad",
+   "wrong": [
+    "happy",
+    "sleepy"
+   ]
+  }
+ ],
+ "help": [
+  {
+   "id": "fall",
+   "pic": "🧒🩹",
+   "options": [
+    {
+     "e": "🙋",
+     "right": true
+    },
+    {
+     "e": "😂",
+     "right": false
+    },
+    {
+     "e": "🏃",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "share",
+   "pic": "🚚👧",
+   "options": [
+    {
+     "e": "🤝",
+     "right": true
+    },
+    {
+     "e": "🙈",
+     "right": false
+    },
+    {
+     "e": "😝",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "angry",
+   "pic": "😡🌋",
+   "options": [
+    {
+     "e": "🌬️",
+     "right": true
+    },
+    {
+     "e": "👊",
+     "right": false
+    },
+    {
+     "e": "🧸",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "alone",
+   "pic": "🧍🌳",
+   "options": [
+    {
+     "e": "👋",
+     "right": true
+    },
+    {
+     "e": "👉",
+     "right": false
+    },
+    {
+     "e": "🚪",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "spill",
+   "pic": "🥛💦",
+   "options": [
+    {
+     "e": "🧽",
+     "right": true
+    },
+    {
+     "e": "🤫",
+     "right": false
+    },
+    {
+     "e": "🐕",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "ball",
+   "pic": "⚽🚗",
+   "options": [
+    {
+     "e": "🧑",
+     "right": true
+    },
+    {
+     "e": "🏃",
+     "right": false
+    },
+    {
+     "e": "🚲",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "hard",
+   "pic": "🧩😖",
+   "options": [
+    {
+     "e": "💪",
+     "right": true
+    },
+    {
+     "e": "🗑️",
+     "right": false
+    },
+    {
+     "e": "😭",
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "lost",
+   "pic": "🏬👀",
+   "options": [
+    {
+     "e": "🧑‍💼",
+     "right": true
+    },
+    {
+     "e": "🚪",
+     "right": false
+    },
+    {
+     "e": "🛒",
+     "right": false
+    }
+   ]
+  }
+ ],
+ "order": [
+  {
+   "id": "egg",
+   "pics": [
+    "🥚",
+    "🐣",
+    "🐔"
+   ]
+  },
+  {
+   "id": "tree",
+   "pics": [
+    "🌰",
+    "🌱",
+    "🌳"
+   ]
+  },
+  {
+   "id": "person",
+   "pics": [
+    "👶",
+    "👦",
+    "👴"
+   ]
+  },
+  {
+   "id": "cake",
+   "pics": [
+    "🥣",
+    "🔥",
+    "🎂"
+   ]
+  },
+  {
+   "id": "shoes",
+   "pics": [
+    "🧦",
+    "👟",
+    "🏃"
+   ]
+  },
+  {
+   "id": "day",
+   "pics": [
+    "🌅",
+    "☀️",
+    "🌙"
+   ]
+  },
+  {
+   "id": "rain",
+   "pics": [
+    "☁️",
+    "🌧️",
+    "🌈"
+   ]
+  }
+ ]
+}

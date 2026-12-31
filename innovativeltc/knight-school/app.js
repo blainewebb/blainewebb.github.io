@@ -109,8 +109,8 @@
   }
 
   // ---------- routing ----------
-  const views = ['books', 'book', 'train', 'play', 'lessons', 'lesson'];
-  const TAB_OF = { books: 'books', book: 'books', train: 'books', play: 'play', lessons: 'lessons', lesson: 'lessons' };
+  const views = ['books', 'book', 'train', 'test', 'play', 'lessons', 'lesson'];
+  const TAB_OF = { books: 'books', book: 'books', train: 'books', test: 'books', play: 'play', lessons: 'lessons', lesson: 'lessons' };
   let curView = 'books';
   function show(v) {
     curView = v; views.forEach(n => { $('#v-' + n).hidden = n !== v; });
@@ -145,6 +145,10 @@
       book._items = [];
       book.sessions.forEach(s => s.items.forEach(it => { it.session = s; it.title = `Session ${s.n} · #${it.q}`; book._items.push(it); }));
     } else if (book.kind === 'items') book._items = book.items;
+    else if (book.kind === 'tests') {
+      book._items = [];
+      book.tests.forEach(t => testItems(t).forEach(it => { it.test = t; it.title = `${t.title} · #${it.q}`; book._items.push(it); }));
+    }
     else book._items = book.puzzles.map(p => puzzleItem(book, p));
     return book._items;
   }
@@ -180,6 +184,7 @@
   function renderBook() {
     const book = BOOKS[B.i];
     if (book.kind === 'course') return renderCourse(book);
+    if (book.kind === 'tests') return renderTests(book);
     const items = itemsOf(book);
     const chips = ['all', ...Object.keys(KS.THEMES).filter(t => items.some(it => themesOf(book, it).includes(t)))];
     $('#v-book').innerHTML = `<button class="back" type="button" id="bkBack">&larr; All books</button>
@@ -214,6 +219,117 @@
           <span class="num">${s.n}</span><span><strong>${esc(s.title)}</strong><br><span class="note">${d} of ${s.items.length} done</span></span></button>`; }).join('')}</div>`).join('')}`;
     $('#bkBack').addEventListener('click', () => { renderShelf(); show('books'); });
     $('#v-book').querySelectorAll('.session').forEach(b => b.addEventListener('click', () => { B.session = book.sessions.find(s => s.n === +b.dataset.n); renderBook(); }));
+  }
+
+  // ---------- UIL-style multiple-choice tests ----------
+  const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
+  // Show moves the way the printed test does: figurines instead of letters.
+  const figurine = s => /^([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?[+#]?|O-O(-O)?)$/.test(s)
+    ? s.replace(/^[KQRBN]/, p => FIG[p]).replace(/=([QRBN])/, (m, p) => '=' + FIG[p]).replace('x', '×') : s;
+  const LETTERS = ['a', 'b', 'c', 'd'];
+  function testItems(test) { return test.items.concat(test.tiebreaker || []); }
+  function mcFen(it) { return it.fen; }
+  // If the keyed option is a legal move, return it so the board can show it.
+  function optionMove(it, letter) {
+    const s = it.options && it.options[letter] && it.options[letter].replace(/[+#!?]/g, '').trim();
+    // Only full moves: chess.js can loop forever on fragments like "dxc".
+    if (!s || !/^([KQRBN][a-h]?[1-8]?x?[a-h][1-8](=?[QRBN])?|[a-h](x[a-h])?[1-8](=?[QRBN])?|O-O(-O)?)$/.test(s)) return null;
+    try { return new Chess(it.fen).move(s, { sloppy: true }); } catch (e) { return null; }
+  }
+  const testsProg = () => (prog().tests = prog().tests || {});
+
+  let TB = { grade: '4-5' };
+  function renderTests(book) {
+    const grades = ['2-3', '4-5', '6-8'];
+    const list = book.tests.filter(t => TB.grade === 'all' || t.grades === TB.grade);
+    const byYear = {}; list.forEach(t => (byYear[t.year] = byYear[t.year] || []).push(t));
+    $('#v-book').innerHTML = `<button class="back" type="button" id="bkBack">&larr; All books</button>
+      <div class="bookhead"><h2>${esc(book.title)}</h2><span class="note">${esc(book.about)}</span></div>
+      <div class="filters">${grades.map(g => `<button class="chip" type="button" data-g="${g}" aria-pressed="${TB.grade === g}">Grades ${g}</button>`).join('')}<button class="chip" type="button" data-g="all" aria-pressed="${TB.grade === 'all'}">All grades</button></div>
+      ${Object.keys(byYear).sort().reverse().map(y => `<h3 class="volhead">${esc(y)}</h3><div class="sessions">${byYear[y].map(t => {
+        const r = testsProg()[t.id];
+        return `<div class="testcard"><div><strong>${esc(t.event)}</strong> <span class="note">Grades ${esc(t.grades)}</span><br>
+          <span class="note">${t.items.length} questions · ${t.minutes} minutes${t.tiebreaker && t.tiebreaker.length ? ` · ${t.tiebreaker.length}-question tiebreaker` : ''}${t.noKey ? ' · answers checked by the Coach' : ''}</span></div>
+          <div class="score">${r ? `Best <b>${r.best}/${t.items.length}</b>` : '<span class="note">Not taken yet</span>'}</div>
+          <div class="btns"><button class="btn primary" type="button" data-take="${esc(t.id)}">Take the test</button><button class="btn" type="button" data-practice="${esc(t.id)}">Practice</button>${t.tiebreaker && t.tiebreaker.length ? `<button class="btn" type="button" data-tb="${esc(t.id)}">Tiebreaker</button>` : ''}</div></div>`;
+      }).join('')}</div>`).join('') || '<p class="note">No tests for this grade yet.</p>'}`;
+    $('#bkBack').addEventListener('click', () => { renderShelf(); show('books'); });
+    $('#v-book').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { TB.grade = c.dataset.g; renderTests(book); }));
+    const byId = id => book.tests.find(t => t.id === id);
+    $('#v-book').querySelectorAll('[data-take]').forEach(b => b.addEventListener('click', () => startTest(book, byId(b.dataset.take), 'test')));
+    $('#v-book').querySelectorAll('[data-tb]').forEach(b => b.addEventListener('click', () => startTest(book, byId(b.dataset.tb), 'tiebreaker')));
+    $('#v-book').querySelectorAll('[data-practice]').forEach(b => b.addEventListener('click', () => { const t = byId(b.dataset.practice); startItem(book, 0, t.items.map(it => Object.assign(it, { test: t }))); }));
+  }
+
+  // --- test mode: timer, answer sheet, no feedback until the end ---
+  let X = null, xBoard = null;
+  function startTest(book, test, part) {
+    const items = part === 'tiebreaker' ? test.tiebreaker : test.items;
+    X = { book, test, part, items, i: 0, picks: {}, left: (part === 'tiebreaker' ? 15 : test.minutes) * 60, done: false };
+    $('#v-test').innerHTML = `<div class="testbar"><button class="back" type="button" id="tsQuit">&larr; Leave test</button>
+        <h2>${esc(test.title)}${part === 'tiebreaker' ? ' · Tiebreaker' : ''}</h2><span class="timer" id="tsTimer"></span></div>
+      <div class="sheet" id="tsSheet" aria-label="Answer sheet"></div>
+      <div class="bench"><div class="boardbox"><div id="tsBoard"></div></div>
+      <div class="panel"><div class="ptitle"><h2 id="tsQ"></h2><span class="turn" id="tsTurn"><i></i><span></span></span></div>
+        <p class="question" id="tsText"></p><div class="mc" id="tsOpts"></div>
+        <div class="btns"><button class="btn" type="button" id="tsPrev">&larr; Back</button><button class="btn primary" type="button" id="tsNext">Next &rarr;</button></div>
+        <div class="btns"><button class="btn go" type="button" id="tsTurnIn">Turn in my test</button></div>
+        <p class="note" id="tsNote">Like the real test: no hints and no checking until you turn it in. Use all your time!</p></div></div>`;
+    xBoard = new Board($('#tsBoard'), { canMove: () => false });
+    $('#tsQuit').addEventListener('click', () => { clearInterval(X.timer); X = null; renderBook(); show('book'); });
+    $('#tsPrev').addEventListener('click', () => testGo(X.i - 1));
+    $('#tsNext').addEventListener('click', () => testGo(X.i + 1));
+    $('#tsTurnIn').addEventListener('click', () => turnIn(false));
+    X.timer = setInterval(() => { if (!X || X.done) return; X.left--; drawTimer(); if (X.left <= 0) { turnIn(true); } }, 1000);
+    drawTimer(); testGo(0); show('test');
+  }
+  function drawTimer() { const m = Math.max(0, X.left); $('#tsTimer').textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; $('#tsTimer').classList.toggle('low', m < 300); }
+  function drawSheet() {
+    $('#tsSheet').innerHTML = X.items.map((it, i) => {
+      const p = X.picks[i], cls = ['bub'];
+      if (i === X.i) cls.push('cur'); if (p) cls.push('picked');
+      if (X.done) cls.push(p === it.answer ? 'right' : 'wrong');
+      return `<button class="${cls.join(' ')}" type="button" data-i="${i}" aria-label="Question ${i + 1}${p ? ', answered ' + p : ''}">${i + 1}<small>${p || ''}</small></button>`;
+    }).join('');
+    $('#tsSheet').querySelectorAll('.bub').forEach(b => b.addEventListener('click', () => testGo(+b.dataset.i)));
+  }
+  function testGo(i) {
+    if (i < 0 || i >= X.items.length) return;
+    X.i = i; const it = X.items[i];
+    const g = new Chess(); if (!g.load(it.fen)) { g.clear(); }
+    xBoard.flipped = false; xBoard.last = null; xBoard.rings = {}; xBoard.arrows = []; xBoard.setGame(g);
+    if (X.done && it.answer) { const m = optionMove(it, it.answer); if (m) { xBoard.arrows = [{ from: m.from, to: m.to }]; xBoard.render(); } }
+    $('#tsQ').textContent = `#${it.q}`;
+    const side = it.fen.split(' ')[1];
+    $('#tsTurn').hidden = !it.toMove; $('#tsTurn').className = 'turn ' + side; $('#tsTurn span').textContent = it.toMove ? KS.COLOR[side] + ' to move' : '';
+    $('#tsText').textContent = it.question;
+    $('#tsOpts').innerHTML = LETTERS.filter(l => it.options[l]).map(l => {
+      const cls = ['opt']; if (X.picks[i] === l) cls.push('picked');
+      if (X.done) { if (l === it.answer) cls.push('right'); else if (X.picks[i] === l) cls.push('wrong'); }
+      return `<button class="${cls.join(' ')}" type="button" data-l="${l}" ${X.done ? 'disabled' : ''}><b>${l})</b> ${esc(figurine(it.options[l]))}</button>`;
+    }).join('');
+    $('#tsOpts').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { X.picks[X.i] = b.dataset.l; testGo(X.i); }));
+    $('#tsPrev').disabled = i === 0; $('#tsNext').disabled = i === X.items.length - 1;
+    if (X.done) $('#tsNote').innerHTML = it.answer ? `Answer: <b>${it.answer}) ${esc(figurine(it.options[it.answer]))}</b>${X.picks[i] === it.answer ? ' — you got it!' : X.picks[i] ? ` — you picked ${X.picks[i]})` : ' — you left this blank'}` : 'No answer key for this one.';
+    drawSheet();
+  }
+  function turnIn(timeUp) {
+    if (!X || X.done) return;
+    const blank = X.items.length - Object.keys(X.picks).length;
+    if (!timeUp && blank && !X.confirm) { X.confirm = true; $('#tsTurnIn').textContent = `${blank} left blank. Turn in anyway?`; return; }
+    X.done = true; clearInterval(X.timer);
+    const score = X.items.filter((it, i) => X.picks[i] && X.picks[i] === it.answer).length;
+    X.items.forEach((it, i) => { const k = X.book.id + ':' + it.id; const ok = X.picks[i] === it.answer; prog().stars[k] = Math.max(prog().stars[k] == null ? 0 : prog().stars[k], ok ? 3 : 0); });
+    if (X.part === 'test') { const r = testsProg()[X.test.id] || { best: 0, tries: 0 }; r.best = Math.max(r.best, score); r.tries++; r.last = score; r.date = new Date().toISOString().slice(0, 10); testsProg()[X.test.id] = r; }
+    save(); renderPlayers();
+    $('#tsTurnIn').hidden = true; $('#tsTimer').textContent = timeUp ? "Time's up!" : 'Done';
+    const pct = score / X.items.length;
+    $('#tsNote').innerHTML = '';
+    $('#tsSheet').insertAdjacentHTML('beforebegin', `<div class="coach result"><div class="face" aria-hidden="true">&#9822;</div><div class="bubble ${pct >= .7 ? 'good' : ''}"><p><b>You scored ${score} out of ${X.items.length}.</b> ${pct >= .9 ? 'Outstanding!' : pct >= .7 ? 'Great work!' : pct >= .5 ? 'Good effort. Review the red ones below.' : 'Keep practicing. Look at each red question to see the answer.'}</p><p class="note">Tap any question number to see the right answer on the board.</p></div></div>`);
+    if (pct >= .7) { sfx.win(); confetti(); }
+    speak(`You scored ${score} out of ${X.items.length}.`);
+    const first = X.items.findIndex((it, i) => X.picks[i] !== it.answer);
+    testGo(first < 0 ? 0 : first);
   }
 
   // ---------- exercise trainer ----------
@@ -283,6 +399,7 @@
       case 'quest': h = `<p>Move your ${esc(it.pieceName || 'piece')} to capture ${it.all ? '<b>all</b> the enemy pieces' : 'the ' + esc(it.targetName || 'enemy piece')} in <b>${it.limit} moves</b>. The other side doesn't move.</p>`; break;
       case 'escape': h = `<p>${C}'s King is in check. Get out of check by <b>${{ move: 'moving the King', block: 'blocking the check', capture: 'capturing the attacker' }[it.method]}</b>.</p>`; break;
       case 'choice': h = `<p>${esc(it.ask)}</p>`; break;
+      case 'mc': h = `<p>${esc(it.question)}</p>`; break;
       case 'check': h = `<p>${C} to move. Find a move with your <b>${esc(it.pieceName || 'pieces')}</b> that gives <b>check</b>.</p>`; break;
       case 'checkq': h = `<p>Look at the King. Is it in <b>check</b>, or is it <b>checkmate</b>?</p>`; break;
       case 'playout': h = `<p>${C} to move. ${it.goal === 'win' ? '<b>Win this position</b>: make a new Queen or checkmate.' : it.goal === 'draw' ? '<b>Save the game</b>: hold the draw for 15 moves.' : '<b>Checkmate the King.</b> The Coach will defend as well as it can.'}</p>`; break;
@@ -296,6 +413,7 @@
     }
     coach($('#trCoach'), h + p);
     if (it.type === 'choice') $('#trAnswer').innerHTML = (it.options || ['Yes', 'No']).map(o => `<button class="btn" type="button" data-a="${o.toLowerCase()}">${esc(o)}</button>`).join('');
+    if (it.type === 'mc') $('#trAnswer').innerHTML = '<div class="mc">' + LETTERS.filter(l => it.options[l]).map(l => `<button class="opt" type="button" data-a="${l}"><b>${l})</b> ${esc(figurine(it.options[l]))}</button>`).join('') + '</div>';
     if (it.type === 'checkq') $('#trAnswer').innerHTML = '<button class="btn" type="button" data-a="check">Check</button><button class="btn" type="button" data-a="mate">Checkmate</button>';
     if (it.type === 'squares' || it.type === 'captures') $('#trAnswer').innerHTML = '<button class="btn go" type="button" id="trCheck">Check</button>';
     $('#trAnswer').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => answerChoice(b.dataset.a)));
@@ -330,10 +448,34 @@
     wrong.forEach(s => picks.delete(s));
   }
   function answerChoice(a) {
-    if (!T || T.over) return;
+    if (!T || T.over || T.busy) return;
+    if (T.it.type === 'mc') return answerMC(a);
     if (a === T.it.answer) return solved();
     T.misses++; sfx.oops();
     coach($('#trCoach'), `<p><b>Look again.</b> ${T.it.type === 'checkq' ? 'Can the King move, block, or capture its way out?' : 'Trace how the piece moves, one square at a time.'}</p>`, 'bad');
+  }
+  async function answerMC(a) {
+    const it = T.it, btn = $(`#trAnswer [data-a="${a}"]`);
+    if (!it.answer) { coach($('#trCoach'), '<p>This one has no answer key.</p>'); return; }
+    if (a === it.answer) {
+      if (btn) btn.classList.add('right');
+      const m = optionMove(it, a); if (m) { tBoard.arrows = [{ from: m.from, to: m.to }]; tBoard.render(); }
+      return solved();
+    }
+    T.misses++; sfx.oops(); if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
+    const m = optionMove(it, a);
+    let why = '';
+    if (m && KS.Stockfish.ok && !T.g.game_over()) {
+      T.busy = true;
+      const mv = T.g.move(m.san); tBoard.last = mv; tBoard.render();
+      const res = await KS.Stockfish.analyse(T.g.fen(), { movetime: 400 });
+      const reply = uciToMove(T.g.fen(), res.lines[0] && res.lines[0].pv[0]);
+      if (reply) { why = `If you play ${KS.sayMove(mv).replace(/[,!].*$/, '')}, ${KS.COLOR[reply.color]} can answer ${KS.sayMove(reply)}`; tBoard.arrows = [{ from: reply.from, to: reply.to, kind: 'bad' }]; tBoard.render(); }
+      coach($('#trCoach'), `<p><b>Not that one.</b> ${esc(why)}${why && !/[!.]$/.test(why) ? '.' : ''} Try another choice.</p>`, 'bad');
+      await sleep(2200); T.g.undo(); tBoard.last = null; tBoard.arrows = []; tBoard.render(); T.busy = false;
+      return;
+    }
+    coach($('#trCoach'), `<p><b>Not that one.</b> Look at the board again, then try another choice.</p>`, 'bad');
   }
   // move a piece N times with the other side passing
   function questTap(s) {
@@ -481,6 +623,7 @@
     else if (it.type === 'check' && m) body = `<p>${esc(KS.sayMove(m))} — that's check.</p>`;
     else if (it.type === 'playout') body = it.goal === 'win' ? '<p>You turned the advantage into a win!</p>' : it.goal === 'draw' ? '<p>You held the draw. That takes real defense!</p>' : `<p>Checkmate in ${T.moves + 1} moves. Practice it until you can do it fast!</p>`;
     else if (it.type === 'choice' && it.why) body = `<p>${esc(it.why)}</p>`;
+    else if (it.type === 'mc' && it.answer) body = `<p>The answer is <b>${it.answer}) ${esc(figurine(it.options[it.answer]).replace(/\.$/, ''))}</b>.</p>${it.why ? `<p class="note">${esc(it.why)}</p>` : ''}`;
     if (it.lesson && it.type !== 'choice') body += `<p class="note">${esc(it.lesson)}</p>`;
     coach($('#trCoach'), `<p><b>${praise}</b> ${stars ? '<span style="color:var(--accent)">' + starStr(stars) + '</span>' : ''}</p>${body}`, stars ? 'good' : '', praise.replace(/<[^>]+>/g, '') + ' ' + $('#trCoach').textContent);
     const lb = $('#trLesson'); if (lb) lb.addEventListener('click', () => openLesson(LESSONS.indexOf(T._lesson)));
@@ -492,6 +635,12 @@
   function trainHint() {
     if (!T || T.over || T.busy) return;
     const it = T.it; T.hints++;
+    if (it.type === 'mc') { // cross out one wrong choice, like a good test-taker would
+      const wrong = LETTERS.filter(l => it.options[l] && l !== it.answer).map(l => $(`#trAnswer [data-a="${l}"]`)).filter(b => b && !b.disabled);
+      if (wrong.length > 1) { wrong[0].disabled = true; wrong[0].classList.add('crossed'); coach($('#trCoach'), `<p><b>Hint:</b> It's not ${wrong[0].dataset.a}). Now it's one of ${wrong.length} choices.</p>`); }
+      else coach($('#trCoach'), '<p><b>Hint:</b> Only two choices are left. Check each one on the board.</p>');
+      return;
+    }
     if (it.type === 'squares' || it.type === 'captures') {
       const miss = it.targets.filter(s => !T.picks.has(s));
       coach($('#trCoach'), `<p><b>Hint:</b> ${it.type === 'captures' ? `There ${it.targets.length === 1 ? 'is 1 piece' : 'are ' + it.targets.length + ' pieces'} to find.` : `There are ${it.targets.length} squares in all.`}${miss[0] ? ` One of them is ${miss[0]}.` : ''}</p>`); return;
@@ -518,6 +667,7 @@
   async function trainShow() {
     if (!T || T.over || T.busy) return;
     const it = T.it; T.shown = true;
+    if (it.type === 'mc') { const b = $(`#trAnswer [data-a="${it.answer}"]`); if (b) b.classList.add('right'); const m = optionMove(it, it.answer); if (m) { tBoard.arrows = [{ from: m.from, to: m.to }]; tBoard.render(); } return solved(); }
     if (it.targets) { tBoard.rings = {}; it.targets.forEach(s => { tBoard.rings[s] = 'ok'; }); tBoard.render(); return solved(); }
     if (it.type === 'choice' || it.type === 'checkq') { coach($('#trCoach'), `<p>The answer is <b>${esc(it.answer === 'mate' ? 'checkmate' : it.answer)}</b>.</p>`); T.over = true; return; }
     if (it.type === 'check' || it.type === 'escape' || it.type === 'playout' || it.type === 'quest') { T.hints = 9; trainHint(); return; }

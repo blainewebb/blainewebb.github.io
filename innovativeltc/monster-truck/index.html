@@ -330,10 +330,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid 
       <legend>Voice and sound</legend>
       <label for="quietMode"><input type="checkbox" id="quietMode"> Quiet mode (no talking, no sound — questions he can do by looking)</label>
       <label for="sfxOn"><input type="checkbox" id="sfxOn"> Sound effects (crunches, honks)</label>
-      <label for="recVoice"><input type="checkbox" id="recVoice"> Recorded voice (Emma). Turn off to use this device's voice instead.</label>
-      <div class="vrow"><label for="voiceSel" style="flex:1">Voice <select id="voiceSel"></select></label></div>
-      <div class="vrow"><label for="voiceRate" style="flex:1">Speed <input type="range" id="voiceRate" min="0.6" max="1.15" step="0.05"></label><button class="btn small" id="testVoice" type="button">Test voice</button></div>
-      <p class="tip" id="voiceTip">The voice and speed above are for this device's voice, used when the recorded voice is off or a line has no recording (like a name that wasn't recorded). The device voices come from this device. Voices marked "Natural", "Premium" or "Enhanced" sound the most human. On an iPad or iPhone, go to Settings › Accessibility › Spoken Content › Voices › English, download "Ava (Premium)" or "Samantha (Enhanced)", then reload this page. On a Windows PC, the Microsoft Edge browser has the most natural voices.</p>
+      <button class="btn small" id="testVoice" type="button">Test voice</button>
+      <p class="tip">The voice is Emma, recorded with ElevenLabs. A name shows in cheers but is only spoken if it was recorded.</p>
     </fieldset>
     <fieldset>
       <legend>What to practice</legend>
@@ -386,7 +384,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('mts:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('mts:' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { skills: { count: true, add: true, big: true, words: true }, countMax: 10, addMax: 4, bigMax: 20, wordLevel: 1, name: '', sfx: true, quiet: false, voiceName: '', rate: 0.9, recVoice: true, autoRead: true, raceEvery: 3 };
+const DEFAULTS = { skills: { count: true, add: true, big: true, words: true }, countMax: 10, addMax: 4, bigMax: 20, wordLevel: 1, name: '', sfx: true, quiet: false, autoRead: true, raceEvery: 3 };
 const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
 settings.skills = Object.assign({}, DEFAULTS.skills, settings.skills || {});
 const blankStats = () => ({ count: [0, 0], add: [0, 0], big: [0, 0], letters: [0, 0], words: [0, 0] });
@@ -396,11 +394,9 @@ const saveSettings = () => store.set('settings', settings);
 const saveProgress = () => store.set('progress', progress);
 
 /* ---------- content (content.js) ---------- */
-const { WORDS, PIC_WORDS, ANIMALS, LETTER, TRUCKS, PRAISE, NAMES, ORD, LINE } = MTS;
+const { WORDS, PIC_WORDS, ANIMALS, TRUCKS, PRAISE, NAMES, ORD, LINE } = MTS;
 const wordPool = () => WORDS.slice(0, settings.wordLevel).flat();
 // Speech engines misread tiny words said on their own ("the" as "thee", "I" as "one", "in" as "inches").
-const PRON = { the: 'thuh', a: 'uh', I: 'eye', in: 'inn', said: 'sed', to: 'too', is: 'iz', no: 'no.' };
-const sw = w => PRON[w] || w;
 const CAR_COLORS = ['#E23B2E', '#2F6FE0', '#FFC61A', '#34A853', '#FF8A1F', '#8A4FD8', '#16B5B0', '#F26DB0'];
 
 /* ---------- audio ---------- */
@@ -465,40 +461,12 @@ const SFX = {
 };
 
 /* ---------- speech ---------- */
-const synth = window.speechSynthesis || null;
-let voice = null;
 const soundOn = () => settings.sfx && !settings.quiet;
-// Rank voices so the most human-sounding one on this device wins.
-const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|eSpeak/i;
-function voiceScore(v) {
-  let s = 0; const n = v.name;
-  if (/natural|neural/i.test(n)) s += 120;
-  if (/premium/i.test(n)) s += 110;
-  if (/enhanced/i.test(n)) s += 90;
-  if (/online/i.test(n)) s += 40;
-  if (/Google US English/i.test(n)) s += 70;
-  if (/Ava|Samantha|Aria|Jenny|Emma|Michelle|Allison|Susan|Nicky|Joelle|Zoe/i.test(n)) s += 30;
-  if (/Zira|David|Mark|Hazel|George/i.test(n) && !/natural/i.test(n)) s -= 40;
-  if (NOVELTY.test(n)) s -= 300;
-  if (/^en[-_]US/i.test(v.lang)) s += 20; else if (/^en[-_](GB|AU|CA|IE)/i.test(v.lang)) s += 8;
-  return s;
-}
-function englishVoices() {
-  if (!synth) return [];
-  return synth.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
-}
-function pickVoice() {
-  const vs = englishVoices();
-  voice = (settings.voiceName && vs.find(v => v.name === settings.voiceName)) || vs[0] || null;
-  if (!$('parentOv').hidden) fillVoices();
-}
-if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { synth.onvoiceschanged = pickVoice; } }
 // Recorded voice: clips listed in voice/manifest.json (Emma, recorded with ElevenLabs).
-// say() takes a line or a list of lines (from LINE in content.js). When every one has a clip they
-// play back to back; otherwise the device voice reads opt.device (or the lines joined).
+// say() takes a line or a list of lines (from LINE in content.js) and plays their clips back to back.
+// A line with no clip is skipped: the device's own voice is never used.
 let CLIPS = {};
-fetch('voice/manifest.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
-const hasClips = () => settings.recVoice && Object.keys(CLIPS).length > 0;
+const clipsReady = fetch('voice/manifest.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
 const clipBufs = new Map();
 function loadClip(key) {
   let p = clipBufs.get(key);
@@ -531,35 +499,27 @@ function pumpVoice() {
     src.onended = end; src.start();
   }, () => {
     if (gen !== vGen) return;
-    const rest = [key, ...vq]; vq = []; vBusy = false;
-    deviceSay(rest.join(' '));
+    vBusy = false; pumpVoice(); // this clip would not load: go on to the next one
   });
 }
 function stopClips() { vGen++; vq = []; vBusy = false; if (vSrc) { try { vSrc.stop(); } catch (e) {} vSrc = null; } }
-function hush() { stopClips(); if (synth) synth.cancel(); }
-function deviceSay(text, opt = {}) {
-  if (!synth) return;
-  const u = new SpeechSynthesisUtterance(text);
-  if (voice) u.voice = voice;
-  u.lang = (voice && voice.lang) || 'en-US';
-  u.rate = clamp(settings.rate * (opt.rate || 0.9) / 0.9, 0.5, 1.4); u.pitch = opt.pitch || 1.05;
-  synth.speak(u);
-}
+const hush = stopClips;
 function say(lines, opt = {}) {
   if (settings.quiet) return;
-  lines = [].concat(lines);
   if (opt.interrupt) hush();
-  if (ac && hasClips() && lines.every(k => CLIPS[k])) {
-    lines.forEach(loadClip);
-    vq.push(...lines); pumpVoice();
-  } else deviceSay(opt.device || lines.join(' '), opt);
+  const gen = vGen;
+  clipsReady.then(() => {
+    if (gen !== vGen || !ac) return;
+    const have = [].concat(lines).filter(k => CLIPS[k]);
+    have.forEach(k => loadClip(k).catch(() => {}));
+    vq.push(...have); pumpVoice();
+  });
 }
-const speaking = () => !settings.quiet && (vBusy || vq.length > 0 || !!(synth && (synth.speaking || synth.pending)));
-const spell = w => w.toLowerCase().split('').map(ch => LETTER[ch] || ch).join(', ');
+const speaking = () => !settings.quiet && (vBusy || vq.length > 0);
 // The kid's name as recorded (any capitalization), if it was recorded.
 const nameKey = () => NAMES.find(n => n.toLowerCase() === settings.name.trim().toLowerCase()) || settings.name;
-// A cheer with the name only when it can be said in the voice in use.
-const nameSayable = line => !hasClips() || !!CLIPS[line];
+// A cheer with the name only when that name was recorded.
+const nameSayable = line => !!CLIPS[line];
 function praise() {
   if (settings.name && Math.random() < 0.4) { const k = LINE.nameCheer(nameKey()); if (nameSayable(k)) return k; }
   return LINE.praise(Math.floor(Math.random() * PRAISE.length));
@@ -692,7 +652,7 @@ function letterQ() {
   const fromAnimals = shuffle([...new Set(ANIMALS.map(p => p[0][0]))].filter(l => !banned.has(l)));
   const extra = shuffle(ALPHA.filter(l => !banned.has(l)));
   const opts = shuffle([ans, ...[...new Set([...fromAnimals, ...extra])].slice(0, 2)]).map(l => l.toUpperCase());
-  return { kind: 'words', mode: 'letter', stat: 'letters', word, pic, key: 'l' + word, answer: ans.toUpperCase(), options: opts, line: LINE.letterQ(word), speech: `What letter does... ${word}... start with?` };
+  return { kind: 'words', mode: 'letter', stat: 'letters', word, pic, key: 'l' + word, answer: ans.toUpperCase(), options: opts, line: LINE.letterQ(word) };
 }
 function picQ(hard) {
   const [w, pic] = draw('pic', PIC_WORDS, p => p[0]);
@@ -700,28 +660,28 @@ function picQ(hard) {
   if (hard) others.sort((p, q) => (q[0][0] === w[0]) - (p[0][0] === w[0]));
   else { const seen = new Set([w[0]]); others = others.filter(p => !seen.has(p[0][0]) && seen.add(p[0][0])); }
   const opts = shuffle([w, ...(hard ? shuffle(others.slice(0, 3)) : others).slice(0, 2).map(p => p[0])]);
-  return { kind: 'words', mode: 'pic', pic, key: 'p' + w, answer: w, options: opts, line: LINE.picQ(w), speech: `Which word says... ${w}?` };
+  return { kind: 'words', mode: 'pic', pic, key: 'p' + w, answer: w, options: opts, line: LINE.picQ(w) };
 }
 function sightQ() {
   const pool = wordPool(), w = draw('sight', pool);
   const rest = shuffle(pool.filter(x => x !== w)).sort((p, q) => Math.abs(p.length - w.length) - Math.abs(q.length - w.length));
   const opts = shuffle([w, ...shuffle(rest.slice(0, 4)).slice(0, 2)]);
-  return { kind: 'words', mode: settings.quiet ? 'match' : 'hear', key: 'w' + w, answer: w, options: opts, line: LINE.findWord(w), speech: `Find the word... ${sw(w)}!` };
+  return { kind: 'words', mode: settings.quiet ? 'match' : 'hear', key: 'w' + w, answer: w, options: opts, line: LINE.findWord(w) };
 }
 const GEN = {
   count() {
     const n = draw('count', range(2, settings.countMax));
-    return { kind: 'count', key: 'c' + n, answer: n, groups: [n], options: numOptions(n, 1, 10), line: LINE.howMany(), speech: 'How many cars?' };
+    return { kind: 'count', key: 'c' + n, answer: n, groups: [n], options: numOptions(n, 1, 10), line: LINE.howMany() };
   },
   add() {
     const [a, b] = draw('add', addPairs(settings.addMax), p => p.join('+'));
     const s = a + b;
-    return { kind: 'add', key: `a${a}+${b}`, a, b, answer: s, groups: [a, b], options: numOptions(s, 1, Math.max(s + 2, settings.addMax)), line: LINE.addQ(a, b), speech: `What is ${a} plus ${b}?` };
+    return { kind: 'add', key: `a${a}+${b}`, a, b, answer: s, groups: [a, b], options: numOptions(s, 1, Math.max(s + 2, settings.addMax)), line: LINE.addQ(a, b) };
   },
   big() {
     const n = draw('big', range(11, settings.bigMax));
     // Quiet mode: the number is shown, and he finds the one that matches (14 vs 41 is the real test).
-    return { kind: 'big', mode: settings.quiet ? 'match' : 'hear', key: 'b' + n, answer: n, options: bigOptions(n, settings.bigMax), line: LINE.bigQ(n), speech: `Find the number ${n}!` };
+    return { kind: 'big', mode: settings.quiet ? 'match' : 'hear', key: 'b' + n, answer: n, options: bigOptions(n, settings.bigMax), line: LINE.bigQ(n) };
   },
   words() {
     const st = progress.readStage;
@@ -824,7 +784,7 @@ function startQuestion() {
   truck.targetSpeed = 0; truck.speed = 0;
   if (Q.groups) { anchorTarget = QA; placeCars(Q); }
   showQuestion(Q);
-  after(Q.groups ? 0.9 : 0.2, () => { if (state === 'question') say(Q.line, { interrupt: true, device: Q.speech }); }, true, 4);
+  after(Q.groups ? 0.9 : 0.2, () => { if (state === 'question') say(Q.line, { interrupt: true }); }, true, 4);
 }
 function showQuestion(q) {
   setView('question');
@@ -864,15 +824,15 @@ function onAnswer(btn, v) {
   } else {
     wrongCount++; btn.disabled = true; btn.classList.add('wrong'); SFX.oops();
     if (Q.groups) {
-      say([LINE.thatsNum(v), LINE.countTogether()], { interrupt: true, device: `That's ${v}. Let's count them together!` });
+      say([LINE.thatsNum(v), LINE.countTogether()], { interrupt: true });
       countAlong = { i: 0, t: 0, order: countOrder(), started: false };
       cars.forEach(c => { c.label = null; });
     } else if (Q.kind === 'big') {
-      say([LINE.thatsNum(v), LINE.bigQ(Q.answer)], { interrupt: true, device: `That's ${v}. Find ${Q.answer}!` });
+      say([LINE.thatsNum(v), LINE.bigQ(Q.answer)], { interrupt: true });
     } else if (Q.mode === 'letter') {
-      say([LINE.thatsLetter(v), LINE.letterQ(Q.word)], { interrupt: true, device: `That's ${LETTER[v.toLowerCase()]}. Listen... ${Q.word}. What letter does ${Q.word} start with?` });
+      say([LINE.thatsLetter(v), LINE.letterQ(Q.word)], { interrupt: true });
     } else {
-      say([LINE.thatSays(v), LINE.findWord(Q.answer)], { interrupt: true, device: `That says... ${sw(v)}. Find the word... ${sw(Q.answer)}!` });
+      say([LINE.thatSays(v), LINE.findWord(Q.answer)], { interrupt: true });
     }
     if (wrongCount >= 2 || ((Q.groups || settings.quiet) && wrongCount >= 1)) {
       [...box.children].forEach(x => { if (String(x.textContent) === String(Q.answer)) x.classList.add('hint'); });
@@ -907,11 +867,10 @@ function finishCelebrate() {
 }
 function sayParts(q) {
   if (q.mode === 'letter') {
-    const n = LETTER[q.answer.toLowerCase()];
-    say(LINE.letterFor(q.word), { rate: 0.85, device: `${n}! ${n} is for ${q.word}!` });
+    say(LINE.letterFor(q.word));
   } else if (q.kind === 'words') {
     const w = q.answer;
-    say(LINE.spellWord(w), { rate: 0.8, device: w.length > 1 ? `${spell(w)}... ${sw(w)}!` : `${sw(w)}!` });
+    say(LINE.spellWord(w));
   } else {
     say(LINE.digits(q.answer));
   }
@@ -1015,7 +974,7 @@ function startRace() {
     if (state !== 'raceIntro') return;
     const c = count[i];
     banner(c); tone(c === 'GO!' ? 880 : 440, c === 'GO!' ? 0.5 : 0.2, 'square', 0.08);
-    say(c === 'GO!' ? LINE.go() : LINE.num(c), { interrupt: true, rate: 1 });
+    say(c === 'GO!' ? LINE.go() : LINE.num(c), { interrupt: true });
     if (c === 'GO!') state = 'race'; else after(0.95, () => step(i + 1));
   };
   after(0.4, () => step(0), true, 4);
@@ -1090,7 +1049,7 @@ function showReward(kind) {
   clearInterval(rewardTimer);
   const finish = () => {
     clearInterval(rewardTimer);
-    say(LINE.trophy(), { device: n === 0 ? 'You won a trophy!' : `${n} ${n === 1 ? 'star' : 'stars'}! You won a trophy!` });
+    say(LINE.trophy());
     if (raceNext) say(LINE.raceNext());
     if (unlocked >= 0) {
       const t = TRUCKS[unlocked];
@@ -1108,7 +1067,7 @@ function showReward(kind) {
     i++;
     $('rwCount').textContent = i;
     if (i <= 30) $('rwStars').insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>');
-    SFX.star(); say(LINE.num(i), { rate: 1.05 });
+    SFX.star(); say(LINE.num(i));
     if (i >= n) finish();
   }, 450);
 }
@@ -1190,7 +1149,7 @@ function crushCar(car) {
   truck.susV += 40;
   if (state === 'celebrate' && Q && Q.groups) {
     crushCount++; car.label = crushCount;
-    say(LINE.num(crushCount), { rate: 1.0 });
+    say(LINE.num(crushCount));
   }
 }
 
@@ -1204,7 +1163,7 @@ function update(dt) {
 
   if (state === 'question') {
     idleT += dt;
-    if (!idleSaid && idleT > 14 && !speaking() && !countAlong) { idleSaid = true; say(Q.line, { device: Q.speech }); }
+    if (!idleSaid && idleT > 14 && !speaking() && !countAlong) { idleSaid = true; say(Q.line); }
     if (countAlong) {
       if (!countAlong.started) { if (!speaking()) { countAlong.started = true; countAlong.t = 0.5; } }
       else {
@@ -1212,7 +1171,7 @@ function update(dt) {
         if (countAlong.t >= 0.75) {
           countAlong.t = 0;
           const o = countAlong.order;
-          if (countAlong.i < o.length) { const n = ++countAlong.i; o[n - 1].label = n; SFX.tick(); say(LINE.num(n), { rate: 1.0 }); }
+          if (countAlong.i < o.length) { const n = ++countAlong.i; o[n - 1].label = n; SFX.tick(); say(LINE.num(n)); }
           else { countAlong = null; idleT = 0; say(Q.kind === 'add' ? LINE.soAdd(Q.a, Q.b) : LINE.soCount()); }
         }
       }
@@ -1643,7 +1602,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
 $('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
 $('jumpBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); } });
 document.addEventListener('keydown', e => { if (e.key === ' ' && (state === 'stunt' || state === 'stuntIntro' || state === 'race' || state === 'raceIntro') && document.activeElement !== $('jumpBtn')) { e.preventDefault(); jump(); } });
-$('replay').addEventListener('click', () => { initAudio(); if (Q) { idleT = 0; say(Q.line, { interrupt: true, device: Q.speech }); } });
+$('replay').addEventListener('click', () => { initAudio(); if (Q) { idleT = 0; say(Q.line, { interrupt: true }); } });
 function setQuiet(q) {
   settings.quiet = q; saveSettings(); initAudio();
   if (q) hush();
@@ -1686,28 +1645,16 @@ function openParent() {
   SK.forEach(k => { $('sk-' + k).checked = !!settings.skills[k]; });
   $('countMax').value = String(settings.countMax); $('addMax').value = String(settings.addMax);
   $('bigMax').value = String(settings.bigMax); $('wordLevel').value = String(settings.wordLevel);
-  $('quietMode').checked = settings.quiet; $('sfxOn').checked = settings.sfx; $('recVoice').checked = settings.recVoice; $('voiceRate').value = String(settings.rate);
+  $('quietMode').checked = settings.quiet; $('sfxOn').checked = settings.sfx;
   $('readStage').value = String(progress.readStage); $('autoRead').checked = settings.autoRead;
   $('raceEvery').value = String(settings.raceEvery);
   renderWordList(); renderStats();
   $('parentOv').hidden = false;
-  fillVoices();
 }
-function fillVoices() {
-  const sel = $('voiceSel'), vs = englishVoices();
-  if (!vs.length) { sel.innerHTML = '<option value="">No voices on this device</option>'; sel.disabled = true; return; }
-  sel.disabled = false;
-  sel.innerHTML = vs.map((v, i) => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name.replace(/</g, '&lt;')}${i === 0 ? ' (best match)' : ''}</option>`).join('');
-  sel.value = voice ? voice.name : vs[0].name;
-}
-$('voiceSel').addEventListener('change', e => {
-  e.stopPropagation();
-  settings.voiceName = $('voiceSel').value; saveSettings(); pickVoice(); testVoice();
-});
 function testVoice() {
   const was = settings.quiet; settings.quiet = false;
   initAudio();
-  say([LINE.findWord('the'), LINE.spellWord('the'), LINE.praise(3)], { interrupt: true, device: `Find the word... ${sw('the')}! ${spell('the')}... ${sw('the')}! Great job!` });
+  say([LINE.findWord('the'), LINE.spellWord('the'), LINE.praise(3)], { interrupt: true });
   settings.quiet = was;
 }
 $('testVoice').addEventListener('click', testVoice);
@@ -1719,9 +1666,8 @@ function renderStats() {
     `<tr><td>Trophies won</td><td>${progress.trophies}</td></tr>`;
 }
 $('parentForm').addEventListener('input', e => {
-  if (e.target.id === 'voiceSel') return;
   settings.name = $('kidName').value.trim().slice(0, 20);
-  settings.rate = +$('voiceRate').value; settings.sfx = $('sfxOn').checked; settings.recVoice = $('recVoice').checked;
+  settings.sfx = $('sfxOn').checked;
   if ($('quietMode').checked !== settings.quiet) setQuiet($('quietMode').checked); else syncSfx();
   SK.forEach(k => { settings.skills[k] = $('sk-' + k).checked; });
   if (!SK.some(k => settings.skills[k])) { settings.skills.count = true; $('sk-count').checked = true; }

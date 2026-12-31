@@ -14,6 +14,7 @@
       el.addEventListener('pointerdown', e => this.down(e));
       window.addEventListener('pointermove', e => this.move(e));
       window.addEventListener('pointerup', e => this.up(e));
+      window.addEventListener('pointercancel', () => this.cancel());
     }
     setGame(g) { this.game = g; this.sel = null; this.render(); }
     order() { const s = []; for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) s.push(FILES[f] + (r + 1)); return this.flipped ? s.reverse() : s; }
@@ -23,6 +24,7 @@
       const targets = new Map(legal.map(m => [m.to, m]));
       const myKing = KS.pieces(g, g.turn()).find(p => p.type === 'k');
       const checkSq = myKing && g.in_check() ? myKing.sq : null;
+      const tap = this.opts.tapMode && this.opts.tapMode();
       this.sqEl.innerHTML = this.order().map((s, i) => {
         const f = FILES.indexOf(s[0]), r = +s[1] - 1, light = (f + r) % 2 === 1;
         const p = g.get(s), cls = ['sq', light ? 'l' : 'd'];
@@ -34,7 +36,8 @@
         const row = i % 8 === 0, col = i >= 56;
         const coordR = row ? `<span class="cr">${s[1]}</span>` : '';
         const coordF = col ? `<span class="cf">${s[0]}</span>` : '';
-        const piece = p ? `<span class="pc ${p.color}" data-sq="${s}"><i>${GLYPH[p.type]}</i>${p.color === 'w' ? `<b>${OUTLINE[p.type]}</b>` : ''}</span>` : '';
+        const grab = p && !this.locked && !tap && this.mine(s);
+        const piece = p ? `<span class="pc ${p.color}${grab ? ' grab' : ''}" data-sq="${s}"><i>${GLYPH[p.type]}</i>${p.color === 'w' ? `<b>${OUTLINE[p.type]}</b>` : ''}</span>` : '';
         return `<div class="${cls.join(' ')}" data-sq="${s}">${coordR}${coordF}${piece}</div>`;
       }).join('');
       this.drawArrows();
@@ -60,9 +63,11 @@
     down(e) {
       if (this.locked || !this.game) return;
       const s = this.sqAt(e.clientX, e.clientY); if (!s) return;
-      if (this.opts.tapMode && this.opts.tapMode()) { e.preventDefault(); this.opts.onTap(s); return; }
-      if (this.sel && s !== this.sel && !this.mine(s)) { this.tryMove(this.sel, s); return; }
-      if (!this.mine(s)) { this.sel = null; this.render(); return; }
+      // Taps on squares act when the finger lifts, so a swipe that scrolls the page doesn't count as a tap.
+      const later = act => { this.pend = { act, x: e.clientX, y: e.clientY }; };
+      if (this.opts.tapMode && this.opts.tapMode()) { later(() => this.opts.onTap(s)); return; }
+      if (this.sel && s !== this.sel && !this.mine(s)) { const from = this.sel; later(() => this.tryMove(from, s)); return; }
+      if (!this.mine(s)) { later(() => { this.sel = null; this.render(); }); return; }
       this.sel = s; this.render();
       const pc = this.el.querySelector(`.pc[data-sq="${s}"]`);
       if (pc) {
@@ -83,10 +88,19 @@
       if (d.moved) { d.ghost.style.left = (e.clientX - d.w / 2) + 'px'; d.ghost.style.top = (e.clientY - d.w / 2) + 'px'; }
     }
     up(e) {
+      const p = this.pend; this.pend = null;
+      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) p.act();
       const d = this.drag; if (!d) return; this.drag = null;
       if (!d.moved) return; d.ghost.remove();
       const s = this.sqAt(e.clientX, e.clientY);
       if (s && s !== d.s) this.tryMove(d.s, s); else this.render();
+    }
+    // The browser took the touch over (the page scrolled): drop any pending tap or drag.
+    cancel() {
+      this.pend = null;
+      const d = this.drag; if (!d) return; this.drag = null;
+      if (d.moved) d.ghost.remove();
+      this.render();
     }
     tryMove(from, to) {
       const legal = this.game.moves({ square: from, verbose: true }).filter(m => m.to === to);

@@ -1,0 +1,1167 @@
+{
+ "week": 1,
+ "title": "Week 1",
+ "days": [
+  {
+   "day": 1,
+   "theme": "animals",
+   "title": "Wild Animals Day",
+   "emoji": "🐾",
+   "color": "#2e9d5b",
+   "intro": "It's Wild Animals Day! Today you'll help a frog jump, race a cheetah, read about a creature with three hearts, and draw an owl. Pick any stop to start.",
+   "math": {
+    "title": "Animal Math Arcade",
+    "games": [
+     {
+      "type": "numberline",
+      "name": "Frog Jump",
+      "icon": "🐸"
+     },
+     {
+      "type": "facts",
+      "name": "Cheetah Sprint",
+      "icon": "🐆"
+     }
+    ]
+   },
+   "words": {
+    "title": "Animal Word Lab",
+    "spelling": [
+     {
+      "word": "nest",
+      "sentence": "The bird built a nest in the tree."
+     },
+     {
+      "word": "shadow",
+      "sentence": "The owl's shadow crossed the snow."
+     },
+     {
+      "word": "habitat",
+      "sentence": "A desert is a hot, dry habitat."
+     },
+     {
+      "word": "predator",
+      "sentence": "A hawk is a predator that hunts mice."
+     },
+     {
+      "word": "survive",
+      "sentence": "Camels can survive a long time without water."
+     },
+     {
+      "word": "camouflage",
+      "sentence": "The octopus uses camouflage to hide."
+     }
+    ],
+    "fix": [
+     {
+      "s": "The fox ran to it's den.",
+      "bad": "it's",
+      "opts": [
+       "its",
+       "it's",
+       "its'"
+      ],
+      "ans": "its",
+      "why": "Its means belonging to it. It's means it is."
+     },
+     {
+      "s": "Owls can see good in the dark.",
+      "bad": "good",
+      "opts": [
+       "well",
+       "goodly",
+       "more good"
+      ],
+      "ans": "well",
+      "why": "Use well to tell how something is done."
+     },
+     {
+      "s": "Two mouses hid under the log.",
+      "bad": "mouses",
+      "opts": [
+       "mice",
+       "mouse",
+       "mices"
+      ],
+      "ans": "mice",
+      "why": "More than one mouse is mice."
+     }
+    ],
+    "sort": {
+     "prompt": "Is it a noun, a verb, or an adjective?",
+     "buckets": [
+      "Noun (thing)",
+      "Verb (action)",
+      "Adjective (describes)"
+     ],
+     "items": [
+      {
+       "w": "octopus",
+       "b": 0
+      },
+      {
+       "w": "swim",
+       "b": 1
+      },
+      {
+       "w": "slippery",
+       "b": 2
+      },
+      {
+       "w": "forest",
+       "b": 0
+      },
+      {
+       "w": "hunt",
+       "b": 1
+      },
+      {
+       "w": "fierce",
+       "b": 2
+      },
+      {
+       "w": "claw",
+       "b": 0
+      },
+      {
+       "w": "hide",
+       "b": 1
+      }
+     ]
+    }
+   },
+   "story": {
+    "title": "Three Hearts and Blue Blood",
+    "kind": "true",
+    "sources": [
+     {
+      "label": "Smithsonian Magazine: Ten Wild Facts About Octopuses",
+      "url": "https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/"
+     }
+    ],
+    "sentences": [
+     "Meet one of the strangest animals in the sea: the octopus.",
+     "An octopus has eight arms, but that is just the start.",
+     "It also has three hearts!",
+     "Two of the hearts pump blood past the gills, where the octopus gets oxygen from the water.",
+     "The third heart pumps blood to the rest of its body.",
+     "Here is a funny fact.",
+     "That third heart stops beating when the octopus swims.",
+     "Swimming tires it out, so an octopus would rather crawl.",
+     "Its blood is not red like yours.",
+     "It is blue!",
+     "Octopus blood uses copper to carry oxygen, and the copper makes it look blue.",
+     "An octopus is clever, too.",
+     "About two thirds of its nerve cells are in its arms, not its head.",
+     "That means each arm can almost think for itself.",
+     "When danger comes, an octopus squirts a cloud of ink and shoots away."
+    ],
+    "questions": [
+     {
+      "type": "mc",
+      "q": "Why would an octopus rather crawl than swim?",
+      "opts": [
+       "Swimming stops one heart and tires it out",
+       "It has no arms for swimming",
+       "Its blood turns red in the water"
+      ],
+      "ans": 0
+     },
+     {
+      "type": "evidence",
+      "q": "Tap the sentence that tells why octopus blood is blue.",
+      "ans": 10
+     },
+     {
+      "type": "mc",
+      "q": "In the story, what does clever mean?",
+      "opts": [
+       "Smart",
+       "Slow",
+       "Slippery"
+      ],
+      "ans": 0
+     }
+    ]
+   },
+   "draw": {
+    "title": "Draw an Owl",
+    "steps": [
+     {
+      "say": "Draw a big egg shape for the owl's body.",
+      "paths": [
+       "M200,90 C290,90 310,190 310,240 C310,320 260,370 200,370 C140,370 90,320 90,240 C90,190 110,90 200,90 Z"
+      ]
+     },
+     {
+      "say": "Add two pointy ear tufts on top.",
+      "paths": [
+       "M128,135 L112,78 L165,112",
+       "M272,135 L288,78 L235,112"
+      ]
+     },
+     {
+      "say": "Draw two big circles for the eyes.",
+      "paths": [
+       "M120,190 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0",
+       "M200,190 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0"
+      ]
+     },
+     {
+      "say": "Put a small circle inside each eye for the pupils.",
+      "paths": [
+       "M151,195 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0",
+       "M221,195 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"
+      ]
+     },
+     {
+      "say": "Draw a little triangle beak between the eyes.",
+      "paths": [
+       "M188,228 L212,228 L200,252 Z"
+      ]
+     },
+     {
+      "say": "Add a curved wing on each side.",
+      "paths": [
+       "M98,225 C62,270 80,330 132,342",
+       "M302,225 C338,270 320,330 268,342"
+      ]
+     },
+     {
+      "say": "Finish with feathers on the belly and two little feet.",
+      "paths": [
+       "M165,285 l12,12 l12,-12 M211,285 l12,12 l12,-12 M188,315 l12,12 l12,-12",
+       "M168,368 l-10,16 M180,370 l0,18 M192,368 l10,16 M208,368 l-10,16 M220,370 l0,18 M232,368 l10,16"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "theme": "soccer",
+   "title": "Soccer Day",
+   "emoji": "⚽",
+   "color": "#2a6fdb",
+   "intro": "It's Soccer Day! Win a penalty shootout with math, build a soccer field, read about a goalie who stopped guessing, and draw a soccer ball.",
+   "math": {
+    "title": "Soccer Math Arcade",
+    "games": [
+     {
+      "type": "facts",
+      "name": "Penalty Shootout",
+      "icon": "🥅"
+     },
+     {
+      "type": "area",
+      "name": "Build the Field",
+      "icon": "🏟️"
+     }
+    ]
+   },
+   "words": {
+    "title": "Soccer Word Lab",
+    "spelling": [
+     {
+      "word": "kick",
+      "sentence": "Kick the ball to your teammate."
+     },
+     {
+      "word": "goalie",
+      "sentence": "The goalie stopped the shot."
+     },
+     {
+      "word": "score",
+      "sentence": "Can you score a goal in the last minute?"
+     },
+     {
+      "word": "defense",
+      "sentence": "Our defense kept the ball away."
+     },
+     {
+      "word": "referee",
+      "sentence": "The referee blew the whistle."
+     },
+     {
+      "word": "tournament",
+      "sentence": "Our team won the tournament."
+     }
+    ],
+    "fix": [
+     {
+      "s": "Their going to win the game.",
+      "bad": "Their",
+      "opts": [
+       "They're",
+       "There",
+       "Their"
+      ],
+      "ans": "They're",
+      "why": "They're is short for they are."
+     },
+     {
+      "s": "He runned to the goal.",
+      "bad": "runned",
+      "opts": [
+       "ran",
+       "runed",
+       "running"
+      ],
+      "ans": "ran",
+      "why": "The past of run is ran."
+     },
+     {
+      "s": "The players was tired after the game.",
+      "bad": "was",
+      "opts": [
+       "were",
+       "is",
+       "be"
+      ],
+      "ans": "were",
+      "why": "More than one player, so use were."
+     }
+    ],
+    "sort": {
+     "prompt": "Does the word mean fast or slow?",
+     "buckets": [
+      "Means fast",
+      "Means slow"
+     ],
+     "items": [
+      {
+       "w": "quick",
+       "b": 0
+      },
+      {
+       "w": "sluggish",
+       "b": 1
+      },
+      {
+       "w": "rapid",
+       "b": 0
+      },
+      {
+       "w": "poky",
+       "b": 1
+      },
+      {
+       "w": "speedy",
+       "b": 0
+      },
+      {
+       "w": "unhurried",
+       "b": 1
+      },
+      {
+       "w": "swift",
+       "b": 0
+      },
+      {
+       "w": "crawling",
+       "b": 1
+      }
+     ]
+    }
+   },
+   "story": {
+    "title": "The Keeper Who Stopped Guessing",
+    "kind": "made-up",
+    "sources": [],
+    "sentences": [
+     "Maya hated penalty kicks.",
+     "Every time a striker ran at her, she guessed.",
+     "Left or right?",
+     "Usually, she guessed wrong.",
+     "One day, her coach pulled her aside.",
+     "\"Stop guessing,\" Coach Reyes said.",
+     "\"Watch the kicker's hips and the foot that stays on the ground.\"",
+     "\"Where they point is where the ball usually goes.\"",
+     "Maya practiced all week.",
+     "She still missed some, but she started to see clues.",
+     "On Saturday, the score was tied, and the other team got a penalty.",
+     "The striker ran up.",
+     "Maya saw his planted foot point to her right.",
+     "She dove right and slapped the ball away!",
+     "Her teammates piled on top of her.",
+     "\"I didn't guess,\" Maya said, grinning.",
+     "\"I read the clues.\""
+    ],
+    "questions": [
+     {
+      "type": "mc",
+      "q": "What was Maya's problem at the start?",
+      "opts": [
+       "She guessed and often guessed wrong",
+       "She was too short to be a goalie",
+       "She didn't like her coach"
+      ],
+      "ans": 0
+     },
+     {
+      "type": "evidence",
+      "q": "Tap the sentence where the coach tells Maya what to watch.",
+      "ans": 6
+     },
+     {
+      "type": "mc",
+      "q": "What lesson does the story teach?",
+      "opts": [
+       "Looking for clues beats guessing",
+       "Always dive to the right",
+       "Goalies should never practice"
+      ],
+      "ans": 0
+     }
+    ]
+   },
+   "draw": {
+    "title": "Draw a Soccer Ball",
+    "steps": [
+     {
+      "say": "Draw a big circle for the ball.",
+      "paths": [
+       "M50,200 a150,150 0 1,0 300,0 a150,150 0 1,0 -300,0"
+      ]
+     },
+     {
+      "say": "Draw a pentagon in the middle. That's a shape with five sides.",
+      "paths": [
+       "M200.0,152.0 L245.7,185.2 L228.2,238.8 L171.8,238.8 L154.3,185.2 Z"
+      ]
+     },
+     {
+      "say": "Draw a short line out from each corner of the pentagon.",
+      "paths": [
+       "M200.0,152.0 L200.0,100.0 M245.7,185.2 L295.1,169.1 M228.2,238.8 L258.8,280.9 M171.8,238.8 L141.2,280.9 M154.3,185.2 L104.9,169.1"
+      ]
+     },
+     {
+      "say": "At the end of each line, draw a V that reaches the edge of the ball.",
+      "paths": [
+       "M139.0,63.0 L200.0,100.0 L261.0,63.0 M311.5,99.6 L295.1,169.1 L349.2,215.7 M329.9,275.0 L258.8,280.9 L231.2,346.7 M168.8,346.7 L141.2,280.9 L70.1,275.0 M50.8,215.7 L104.9,169.1 L88.5,99.6"
+      ]
+     },
+     {
+      "say": "Add speed lines on the left so it looks like it's flying.",
+      "paths": [
+       "M20,150 L40,150 M10,200 L40,200 M20,250 L40,250"
+      ]
+     },
+     {
+      "say": "Draw a flat oval shadow under the ball.",
+      "paths": [
+       "M110,375 a90,12 0 1,0 180,0 a90,12 0 1,0 -180,0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "theme": "wizard",
+   "title": "Wizard School Day",
+   "emoji": "🪄",
+   "color": "#7b4fd8",
+   "intro": "Welcome to Wizard School Day! Crack the potion machine's secret rule, slice a magic pie, read about a potion that wouldn't fizz, and draw a wizard cat.",
+   "math": {
+    "title": "Wizard Math Arcade",
+    "games": [
+     {
+      "type": "pattern",
+      "name": "Potion Machine",
+      "icon": "🧪"
+     },
+     {
+      "type": "pizza",
+      "name": "Magic Pie",
+      "icon": "🥧"
+     }
+    ]
+   },
+   "words": {
+    "title": "Spell Book Word Lab",
+    "spelling": [
+     {
+      "word": "wand",
+      "sentence": "She waved her wand."
+     },
+     {
+      "word": "magic",
+      "sentence": "The magic trick amazed everyone."
+     },
+     {
+      "word": "potion",
+      "sentence": "Finn stirred the potion."
+     },
+     {
+      "word": "mystery",
+      "sentence": "Who took the spell book is a mystery."
+     },
+     {
+      "word": "whisper",
+      "sentence": "Please whisper in the library."
+     },
+     {
+      "word": "cauldron",
+      "sentence": "The cauldron bubbled over the fire."
+     }
+    ],
+    "fix": [
+     {
+      "s": "The wizard waved her wand quick.",
+      "bad": "quick",
+      "opts": [
+       "quickly",
+       "quicker",
+       "quickest"
+      ],
+      "ans": "quickly",
+      "why": "Quickly tells how she waved it."
+     },
+     {
+      "s": "Finn and Ada is best friends.",
+      "bad": "is",
+      "opts": [
+       "are",
+       "am",
+       "be"
+      ],
+      "ans": "are",
+      "why": "Two people, so use are."
+     },
+     {
+      "s": "The potion tasted badder than mud.",
+      "bad": "badder",
+      "opts": [
+       "worse",
+       "worst",
+       "more bad"
+      ],
+      "ans": "worse",
+      "why": "Bad, worse, worst. Badder is not a word."
+     }
+    ],
+    "sort": {
+     "prompt": "Did it already happen, or is it happening now?",
+     "buckets": [
+      "Already happened",
+      "Happening now"
+     ],
+     "items": [
+      {
+       "w": "waved",
+       "b": 0
+      },
+      {
+       "w": "wave",
+       "b": 1
+      },
+      {
+       "w": "mixed",
+       "b": 0
+      },
+      {
+       "w": "mix",
+       "b": 1
+      },
+      {
+       "w": "flew",
+       "b": 0
+      },
+      {
+       "w": "fly",
+       "b": 1
+      },
+      {
+       "w": "spoke",
+       "b": 0
+      },
+      {
+       "w": "speak",
+       "b": 1
+      }
+     ]
+    }
+   },
+   "story": {
+    "title": "The Potion That Wouldn't Fizz",
+    "kind": "made-up",
+    "sources": [],
+    "sentences": [
+     "At Thornhollow School of Magic, first-years had one job on Friday: make Fizzwhistle Potion.",
+     "Finn followed the recipe exactly.",
+     "Two scoops of moonsalt.",
+     "Three drops of dragon dew.",
+     "Stir five times.",
+     "Nothing happened.",
+     "His potion just sat there, flat and gray.",
+     "Next to him, his friend Ada's potion bubbled like a soda.",
+     "\"What did you do differently?\" Finn asked.",
+     "Ada shrugged.",
+     "\"I warmed my cauldron first.\"",
+     "Finn checked the recipe again.",
+     "At the very top, in tiny letters, it said: Begin with a warm cauldron.",
+     "He had skipped the first step!",
+     "Finn lit the flame, waited, and tried again.",
+     "This time, his potion fizzed so hard it shot a purple bubble to the ceiling.",
+     "Professor Quill laughed.",
+     "\"Lesson learned,\" she said.",
+     "\"Read every step, even the small ones.\""
+    ],
+    "questions": [
+     {
+      "type": "mc",
+      "q": "Why didn't Finn's first potion fizz?",
+      "opts": [
+       "He skipped warming the cauldron",
+       "He used too much moonsalt",
+       "Ada took his dragon dew"
+      ],
+      "ans": 0
+     },
+     {
+      "type": "evidence",
+      "q": "Tap the sentence that shows the step Finn missed.",
+      "ans": 12
+     },
+     {
+      "type": "mc",
+      "q": "Finn followed the recipe exactly. What does exactly mean?",
+      "opts": [
+       "In just the right way, with no changes",
+       "Very, very fast",
+       "With a friend"
+      ],
+      "ans": 0
+     }
+    ]
+   },
+   "draw": {
+    "title": "Draw a Wizard Cat",
+    "steps": [
+     {
+      "say": "Draw a big circle for the cat's head.",
+      "paths": [
+       "M100,255 a100,100 0 1,0 200,0 a100,100 0 1,0 -200,0"
+      ]
+     },
+     {
+      "say": "Add two pointy ears on the sides.",
+      "paths": [
+       "M115,215 L98,145 L158,178",
+       "M285,215 L302,145 L242,178"
+      ]
+     },
+     {
+      "say": "Draw a tall triangle hat on top, with a wide brim.",
+      "paths": [
+       "M152,168 L200,30 L248,168",
+       "M120,172 Q200,142 280,172 Q200,198 120,172 Z"
+      ]
+     },
+     {
+      "say": "Draw two oval eyes.",
+      "paths": [
+       "M151,250 a14,20 0 1,0 28,0 a14,20 0 1,0 -28,0",
+       "M221,250 a14,20 0 1,0 28,0 a14,20 0 1,0 -28,0"
+      ]
+     },
+     {
+      "say": "Add a little triangle nose and a smile.",
+      "paths": [
+       "M192,282 L208,282 L200,292 Z",
+       "M200,292 q-12,15 -25,5 M200,292 q12,15 25,5"
+      ]
+     },
+     {
+      "say": "Draw three whiskers on each side.",
+      "paths": [
+       "M150,285 L95,275 M150,293 L92,295 M150,301 L95,315",
+       "M250,285 L305,275 M250,293 L308,295 M250,301 L305,315"
+      ]
+     },
+     {
+      "say": "Put two stars on the hat. Magic!",
+      "paths": [
+       "M195.0,81.0 L198.7,89.9 L208.3,90.7 L201.0,96.9 L203.2,106.3 L195.0,101.3 L186.8,106.3 L189.0,96.9 L181.7,90.7 L191.3,89.9 Z",
+       "M213.0,124.0 L215.9,131.0 L223.5,131.6 L217.7,136.5 L219.5,143.9 L213.0,139.9 L206.5,143.9 L208.3,136.5 L202.5,131.6 L210.1,131.0 Z"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "day": 4,
+   "theme": "build",
+   "title": "Build Lab Day",
+   "emoji": "🔧",
+   "color": "#e07b1f",
+   "intro": "It's Build Lab Day! Design robot bases, crack the gear machine, read about an egg drop that took three tries, and draw your own robot.",
+   "math": {
+    "title": "Build Lab Math Arcade",
+    "games": [
+     {
+      "type": "area",
+      "name": "Robot Base",
+      "icon": "🤖"
+     },
+     {
+      "type": "pattern",
+      "name": "Gear Machine",
+      "icon": "⚙️"
+     }
+    ]
+   },
+   "words": {
+    "title": "Inventor Word Lab",
+    "spelling": [
+     {
+      "word": "build",
+      "sentence": "Let's build a tower of blocks."
+     },
+     {
+      "word": "test",
+      "sentence": "We will test the bridge with weights."
+     },
+     {
+      "word": "measure",
+      "sentence": "Measure the board before you cut it."
+     },
+     {
+      "word": "machine",
+      "sentence": "The machine sorts the coins."
+     },
+     {
+      "word": "design",
+      "sentence": "Draw your design before you build."
+     },
+     {
+      "word": "engineer",
+      "sentence": "An engineer solves problems."
+     }
+    ],
+    "fix": [
+     {
+      "s": "We builded a tall tower.",
+      "bad": "builded",
+      "opts": [
+       "built",
+       "build",
+       "builted"
+      ],
+      "ans": "built",
+      "why": "The past of build is built."
+     },
+     {
+      "s": "The egg didn't brake.",
+      "bad": "brake",
+      "opts": [
+       "break",
+       "brakes",
+       "broke"
+      ],
+      "ans": "break",
+      "why": "A brake stops a car. Break means to crack."
+     },
+     {
+      "s": "There are to many blocks on the table.",
+      "bad": "to",
+      "opts": [
+       "too",
+       "two",
+       "toe"
+      ],
+      "ans": "too",
+      "why": "Too means more than enough."
+     }
+    ],
+    "sort": {
+     "prompt": "Is it a noun, a verb, or an adjective?",
+     "buckets": [
+      "Noun (thing)",
+      "Verb (action)",
+      "Adjective (describes)"
+     ],
+     "items": [
+      {
+       "w": "robot",
+       "b": 0
+      },
+      {
+       "w": "spin",
+       "b": 1
+      },
+      {
+       "w": "shiny",
+       "b": 2
+      },
+      {
+       "w": "motor",
+       "b": 0
+      },
+      {
+       "w": "invent",
+       "b": 1
+      },
+      {
+       "w": "heavy",
+       "b": 2
+      },
+      {
+       "w": "bridge",
+       "b": 0
+      },
+      {
+       "w": "tighten",
+       "b": 1
+      }
+     ]
+    }
+   },
+   "story": {
+    "title": "The Great Egg Drop",
+    "kind": "made-up",
+    "sources": [],
+    "sentences": [
+     "Leo and his sister Priya had one goal: drop an egg from the top of the slide without breaking it.",
+     "Their first try was a plain cardboard box.",
+     "Splat!",
+     "The egg cracked.",
+     "\"The box stopped too fast,\" Priya said.",
+     "\"The egg needs more time to slow down.\"",
+     "Engineers call this the design process.",
+     "You build, you test, you learn, and you build again.",
+     "For try number two, they wrapped the egg in bubble wrap.",
+     "Crack!",
+     "Better, but still broken.",
+     "For try number three, they added a parachute made from a plastic bag and string.",
+     "The parachute made the box fall slower, and the bubble wrap cushioned the landing.",
+     "Leo let go.",
+     "The box floated down and landed with a soft bump.",
+     "They opened it.",
+     "The egg was perfect!",
+     "\"Three tries,\" Leo said.",
+     "\"Every fail taught us something.\""
+    ],
+    "questions": [
+     {
+      "type": "mc",
+      "q": "What did the parachute do?",
+      "opts": [
+       "It made the box fall slower",
+       "It made the egg heavier",
+       "It kept the egg warm"
+      ],
+      "ans": 0
+     },
+     {
+      "type": "evidence",
+      "q": "Tap the sentence that explains what engineers do.",
+      "ans": 7
+     },
+     {
+      "type": "mc",
+      "q": "Why did the first box fail?",
+      "opts": [
+       "It stopped too fast",
+       "It was too big",
+       "It was the wrong color"
+      ],
+      "ans": 0
+     }
+    ]
+   },
+   "draw": {
+    "title": "Draw a Robot",
+    "steps": [
+     {
+      "say": "Draw a square head.",
+      "paths": [
+       "M140,70 L260,70 L260,160 L140,160 Z"
+      ]
+     },
+     {
+      "say": "Add an antenna with a ball on top.",
+      "paths": [
+       "M200,70 L200,40",
+       "M190,30 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0"
+      ]
+     },
+     {
+      "say": "Draw two round eyes and a rectangle mouth.",
+      "paths": [
+       "M155,108 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0",
+       "M215,108 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0",
+       "M170,133 L230,133 L230,146 L170,146 Z"
+      ]
+     },
+     {
+      "say": "Draw a short neck and a big rectangle body.",
+      "paths": [
+       "M185,160 L215,160 L215,175 L185,175 Z",
+       "M120,175 L280,175 L280,320 L120,320 Z"
+      ]
+     },
+     {
+      "say": "Add bendy arms on both sides.",
+      "paths": [
+       "M120,200 L70,255 L85,300",
+       "M280,200 L330,255 L315,300"
+      ]
+     },
+     {
+      "say": "Draw two legs.",
+      "paths": [
+       "M145,320 L180,320 L180,380 L145,380 Z",
+       "M220,320 L255,320 L255,380 L220,380 Z"
+      ]
+     },
+     {
+      "say": "Add a control panel with three buttons.",
+      "paths": [
+       "M150,200 L250,200 L250,250 L150,250 Z",
+       "M165,285 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0",
+       "M190,285 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0",
+       "M215,285 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "day": 5,
+   "theme": "alaska",
+   "title": "Alaska Expedition Day",
+   "emoji": "🏔️",
+   "color": "#0f8a9d",
+   "intro": "It's Alaska Expedition Day! Pack fractions on the sled, mark the trail, read about the real sled dogs who saved a town, and draw a husky pup.",
+   "math": {
+    "title": "Expedition Math Arcade",
+    "games": [
+     {
+      "type": "pizza",
+      "name": "Sled Snacks",
+      "icon": "🛷"
+     },
+     {
+      "type": "numberline",
+      "name": "Trail Markers",
+      "icon": "🚩"
+     }
+    ]
+   },
+   "words": {
+    "title": "Expedition Word Lab",
+    "spelling": [
+     {
+      "word": "snow",
+      "sentence": "The snow was deep."
+     },
+     {
+      "word": "sled",
+      "sentence": "The dogs pulled the sled."
+     },
+     {
+      "word": "frozen",
+      "sentence": "The river was frozen solid."
+     },
+     {
+      "word": "mountain",
+      "sentence": "Denali is the tallest mountain in North America."
+     },
+     {
+      "word": "journey",
+      "sentence": "The journey took six days."
+     },
+     {
+      "word": "blizzard",
+      "sentence": "A blizzard made it hard to see."
+     }
+    ],
+    "fix": [
+     {
+      "s": "The dogs pulled the sled threw the snow.",
+      "bad": "threw",
+      "opts": [
+       "through",
+       "thru",
+       "throw"
+      ],
+      "ans": "through",
+      "why": "Threw means tossed. Through means from one side to the other."
+     },
+     {
+      "s": "The mushers was very cold.",
+      "bad": "was",
+      "opts": [
+       "were",
+       "is",
+       "be"
+      ],
+      "ans": "were",
+      "why": "More than one musher, so use were."
+     },
+     {
+      "s": "Balto become famous.",
+      "bad": "become",
+      "opts": [
+       "became",
+       "becomed",
+       "becoming"
+      ],
+      "ans": "became",
+      "why": "The past of become is became."
+     }
+    ],
+    "sort": {
+     "prompt": "Does the word mean cold or hot?",
+     "buckets": [
+      "Means cold",
+      "Means hot"
+     ],
+     "items": [
+      {
+       "w": "freezing",
+       "b": 0
+      },
+      {
+       "w": "boiling",
+       "b": 1
+      },
+      {
+       "w": "icy",
+       "b": 0
+      },
+      {
+       "w": "scorching",
+       "b": 1
+      },
+      {
+       "w": "frosty",
+       "b": 0
+      },
+      {
+       "w": "steamy",
+       "b": 1
+      },
+      {
+       "w": "chilly",
+       "b": 0
+      },
+      {
+       "w": "toasty",
+       "b": 1
+      }
+     ]
+    }
+   },
+   "story": {
+    "title": "The Race to Nome",
+    "kind": "true",
+    "sources": [
+     {
+      "label": "Smithsonian Magazine: Togo and the 1925 serum run",
+      "url": "https://www.smithsonianmag.com/history/this-heroic-dog-raced-across-the-frozen-alaskan-wilderness-to-deliver-life-saving-medicine-but-his-contributions-were-long-overlooked-180985905/"
+     },
+     {
+      "label": "National Endowment for the Humanities: Dog vs. Airplane",
+      "url": "https://www.neh.gov/humanities/2013/novemberdecember/feature/dog-vs-airplane"
+     }
+    ],
+    "sentences": [
+     "In January 1925, a terrible sickness called diphtheria broke out in the town of Nome, Alaska.",
+     "Doctors needed medicine fast.",
+     "The medicine could come by train only as far as Nenana, 674 miles away.",
+     "No road went to Nome, and flying a plane in that winter cold was too risky.",
+     "So Alaskans turned to sled dogs.",
+     "Twenty mushers and more than 150 dogs formed a relay.",
+     "Each team raced the medicine to the next team, day and night.",
+     "They pushed through blizzards and wind chills as low as 85 degrees below zero.",
+     "A dog named Togo ran the longest and most dangerous part, about 261 miles in all.",
+     "A dog named Balto led the last team into Nome.",
+     "The medicine arrived on February 2, about six days after the relay began.",
+     "People still remember the brave dogs of the serum run."
+    ],
+    "questions": [
+     {
+      "type": "mc",
+      "q": "Why did Alaskans use sled dogs?",
+      "opts": [
+       "No road went to Nome and flying was too risky",
+       "Sled dogs were faster than trains",
+       "The doctors owned the dogs"
+      ],
+      "ans": 0
+     },
+     {
+      "type": "evidence",
+      "q": "Tap the sentence that tells how far Togo ran.",
+      "ans": 8
+     },
+     {
+      "type": "mc",
+      "q": "What is a relay?",
+      "opts": [
+       "A race where each team passes it to the next",
+       "A race with only one runner",
+       "A kind of medicine"
+      ],
+      "ans": 0
+     }
+    ]
+   },
+   "draw": {
+    "title": "Draw a Husky Pup",
+    "steps": [
+     {
+      "say": "Draw a big round head.",
+      "paths": [
+       "M75,220 a125,115 0 1,0 250,0 a125,115 0 1,0 -250,0"
+      ]
+     },
+     {
+      "say": "Add two pointy ears on top.",
+      "paths": [
+       "M112,150 L122,52 L182,116",
+       "M288,150 L278,52 L218,116"
+      ]
+     },
+     {
+      "say": "Draw a heart shape in the middle of the face. That's the husky's white mask.",
+      "paths": [
+       "M200,200 C180,165 120,175 125,225 C130,270 180,300 200,330 C220,300 270,270 275,225 C280,175 220,165 200,200 Z"
+      ]
+     },
+     {
+      "say": "Draw two round eyes.",
+      "paths": [
+       "M148,215 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0",
+       "M224,215 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"
+      ]
+     },
+     {
+      "say": "Add an oval nose and a mouth like the letter W.",
+      "paths": [
+       "M178,262 a22,15 0 1,0 44,0 a22,15 0 1,0 -44,0",
+       "M200,277 L200,292 M200,292 q-18,15 -35,0 M200,292 q18,15 35,0"
+      ]
+     },
+     {
+      "say": "Give the pup a little tongue.",
+      "paths": [
+       "M190,302 q10,32 20,0"
+      ]
+     },
+     {
+      "say": "Finish with a collar and a round tag.",
+      "paths": [
+       "M118,318 Q200,372 282,318",
+       "M188,357 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

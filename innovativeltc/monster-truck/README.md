@@ -15,8 +15,8 @@ the same voice as Word Punch and Word Kick. The clips are in `voice/` and listed
 `voice/manifest.json`. The first time the game opens online it saves all of them on the device
 (about 5 MB), so the voice works offline after that.
 
-A line with no clip (for example a kid's name that wasn't recorded) is read by the device voice
-instead. Grown-up settings has a switch to use the device voice for everything.
+The device's own voice is never used. A line with no clip (for example a kid's name that wasn't
+recorded) is skipped, and cheers fall back to one without the name.
 
 Every spoken line comes from `content.js`. After changing a line or adding one (a new kid's name goes
 in `NAMES`), record the missing clips:

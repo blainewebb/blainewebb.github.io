@@ -1,0 +1,173 @@
+{
+  "id": "day5",
+  "day": 5,
+  "title": "The Final Plan: Ready to Go?",
+  "subject": "mixed",
+  "subjects": [
+    "math",
+    "science",
+    "history"
+  ],
+  "estMinutes": 20,
+  "story": {
+    "isFictional": true,
+    "text": "**Your camp, the night before the climb.** The lantern flickers. Nugget is asleep on your boots. Your partner spreads out everything you've figured out this week.\n\nTonight you'll check the numbers one more time, put your whole plan together, and make the final call."
+  },
+  "sources": [
+    {
+      "id": "nps_ton",
+      "title": "Ton of Goods",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://home.nps.gov/klgo/learn/historyculture/tonofgoods.htm",
+      "citation": "National Park Service. \"Ton of Goods.\" Klondike Gold Rush National Historical Park. https://home.nps.gov/klgo/learn/historyculture/tonofgoods.htm"
+    },
+    {
+      "id": "natt",
+      "title": "Weight and Approximate Cost of an Outfit",
+      "author": "North American Transportation and Trading Company, Gold Fields of Alaska",
+      "year": "1897 (approx.)",
+      "url": "https://www.washington.edu/uwired/outreach/cspn/Website/Classroom%20Materials/Curriculum%20Packets/Klondike/Documents/101.html",
+      "citation": "\"Weight and Approximate Cost of an Outfit,\" in Gold Fields of Alaska: Klondike Gold Fields and Northwest Territory (Chicago: North American Transportation and Trading Company, 1897?), p. 78. Reproduced as Document 101 by the Center for the Study of the Pacific Northwest, University of Washington."
+    },
+    {
+      "id": "nps_rush",
+      "title": "What Was the Klondike Gold Rush?",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://www.nps.gov/klgo/learn/goldrush.htm",
+      "citation": "National Park Service. \"What Was the Klondike Gold Rush?\" https://www.nps.gov/klgo/learn/goldrush.htm"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "read",
+      "prompt": "Your plan so far",
+      "text": "**Money (Day 1):** {{decision:d1}}\n\n**Keeping water from freezing (Day 2):** {{decision:d2}}\n\n**Lesson from history (Day 3):** {{decision:d3}}\n\n**Route (Day 4):** {{decision:d4}}"
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "**Math check.** Canada requires 3 pounds of food per day for 365 days, for EACH person. How many pounds of food does your team of 2 need in all?",
+      "answer": 2190,
+      "unit": "pounds",
+      "sourceId": "nps_ton",
+      "hint": "You found 1,095 pounds for one person on Day 1. Double it.",
+      "explanation": "1,095 x 2 = 2,190 pounds of food. More than a ton, just in food!",
+      "variants": {
+        "3": {
+          "prompt": "One person needs 3 pounds of food a day. How many pounds do 2 people need in one day?",
+          "answer": 6,
+          "hint": "3 + 3.",
+          "explanation": "3 + 3 = 6 pounds a day for your team."
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "type": "numeric",
+      "prompt": "**Hauling math.** One full outfit weighs 1,621 pounds (Day 1). Suppose you can carry 50 pounds on each trip up the mountain. How many trips does it take to carry one whole outfit?",
+      "answer": 33,
+      "unit": "trips",
+      "sourceId": "natt",
+      "hint": "Divide 1,621 by 50. If there's a little left over, you still need one more trip for it!",
+      "explanation": "1,621 / 50 = 32 with 21 pounds left over. Those 21 pounds need one more trip, so it's 33 trips. When you're carrying things, you round UP.",
+      "variants": {
+        "4": {
+          "prompt": "Round the outfit to 1,600 pounds. If you carry 50 pounds per trip, how many trips is that?",
+          "answer": 32,
+          "hint": "How many 50s are in 100? Then how many hundreds are in 1,600?",
+          "explanation": "There are 2 fifties in every 100, and 16 hundreds in 1,600. 16 x 2 = 32 trips."
+        },
+        "3": {
+          "prompt": "If you carry 50 pounds per trip, how many trips does it take to carry 200 pounds?",
+          "answer": 4,
+          "hint": "Count by 50s: 50, 100, 150, 200.",
+          "explanation": "4 trips of 50 pounds = 200 pounds."
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "type": "numeric",
+      "prompt": "Suppose packers or a tramway carry 500 pounds of your outfit for you. If each of your trips is 50 pounds, how many trips does that save you?",
+      "answer": 10,
+      "unit": "trips",
+      "hint": "500 / 50.",
+      "explanation": "500 / 50 = 10 trips saved. That's why people paid for help."
+    },
+    {
+      "id": "s5",
+      "type": "choice",
+      "prompt": "**Science check.** Your water froze at night. From Day 2, what is the main job of an insulator?",
+      "options": [
+        "To make heat",
+        "To slow down heat leaving",
+        "To make water heavier",
+        "To speed up cooling"
+      ],
+      "answer": 1,
+      "hint": "Think about the trapped air in the wool sock.",
+      "explanation": "An insulator doesn't make heat. It slows heat from escaping, so warm things stay warm longer."
+    },
+    {
+      "id": "s6",
+      "type": "choice",
+      "prompt": "**History check.** Based on Day 3, what happened to most stampeders?",
+      "sourceId": "nps_rush",
+      "options": [
+        "They all got rich.",
+        "Most started for home broke.",
+        "They all stayed in Dawson forever.",
+        "They never left Seattle."
+      ],
+      "answer": 1,
+      "hint": "Look back at what the National Park Service said.",
+      "explanation": "The Park Service says that by August 1898, many stampeders had started for home, \"most of them broke.\""
+    },
+    {
+      "id": "s7",
+      "type": "text",
+      "prompt": "**Write your expedition plan.** In 3 to 5 sentences, explain your money plan, how you'll keep your water from freezing, which route you'll take, and the lesson from history you'll remember. Use at least one number.",
+      "minWords": 30
+    }
+  ],
+  "hint": "Look at your plan so far. Every choice should connect: your money plan should fit your route, and your lesson from history should help you decide whether to go.",
+  "decision": {
+    "id": "d5",
+    "prompt": "Final call: what will your team do?",
+    "feedsPlanField": "final",
+    "options": [
+      {
+        "id": "go",
+        "label": "Go! We're ready.",
+        "consequence": "You've got your supplies, your route, and your plan. Into the mountains you go."
+      },
+      {
+        "id": "gobackup",
+        "label": "Go, with a backup plan to come home",
+        "consequence": "You'll head out, but you'll set a turn-back date and save enough for the trip home. Many stampeders wished they had."
+      },
+      {
+        "id": "stay",
+        "label": "Don't go. The risk is too big.",
+        "consequence": "Most stampeders went home broke. Choosing not to go, after looking at the evidence, is a real decision too."
+      }
+    ]
+  },
+  "challenge": {
+    "type": "text",
+    "prompt": "**Something changes.** Your partner gets sick and has to stay home. Now you're going alone, and your money is cut in half. Revise your plan:\n\n1. What happens to the number of trips you have to make?\n2. Would you keep the same route? Why?\n3. Would you change your final call?\n\nUse at least one number from this week.",
+    "hint": "Going alone means one outfit, but no one to share the carrying. Look at your trip math and your Day 1 money decision."
+  },
+  "shortResponse": {
+    "prompt": "Defend your final call. Use evidence from at least two different days this week.",
+    "sentenceStarters": [
+      "Our final call is ... because ...",
+      "On Day ..., we learned ...",
+      "The most important number was ..."
+    ],
+    "minWords": 20
+  }
+}

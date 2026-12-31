@@ -1,0 +1,38 @@
+{
+ "pets": [
+  {"id":"fox","name":"Fox","e":"🦊","cost":10},
+  {"id":"owl","name":"Owl","e":"🦉","cost":10},
+  {"id":"penguin","name":"Penguin","e":"🐧","cost":10},
+  {"id":"turtle","name":"Turtle","e":"🐢","cost":10},
+  {"id":"octopus","name":"Octopus","e":"🐙","cost":12},
+  {"id":"wolf","name":"Husky","e":"🐺","cost":12},
+  {"id":"sloth","name":"Sloth","e":"🦥","cost":12},
+  {"id":"dragon","name":"Dragon","e":"🐉","cost":20},
+  {"id":"unicorn","name":"Unicorn","e":"🦄","cost":20},
+  {"id":"trex","name":"T. rex","e":"🦖","cost":25}
+ ],
+ "characters": [
+  {"id":"wizard","name":"Wizard","e":"🧙","cost":8},
+  {"id":"astro","name":"Astronaut","e":"🧑‍🚀","cost":8},
+  {"id":"ninja","name":"Ninja","e":"🥷","cost":8},
+  {"id":"hero","name":"Superhero","e":"🦸","cost":8},
+  {"id":"detective","name":"Detective","e":"🕵️","cost":8},
+  {"id":"robot","name":"Robot","e":"🤖","cost":8},
+  {"id":"climber","name":"Explorer","e":"🧗","cost":8},
+  {"id":"keeper","name":"Soccer Star","e":"⚽","cost":8},
+  {"id":"alien","name":"Alien","e":"👽","cost":10},
+  {"id":"goat","name":"Legend","e":"🐐","cost":15}
+ ],
+ "bonuses": [
+  {"id":"meteor","name":"Meteor Math game","e":"☄️","cost":15,"about":"A bonus arcade game. Earns medals too (up to 3 a day)."},
+  {"id":"rainbow","name":"Rainbow brush","e":"🌈","cost":12,"about":"Paint in rainbow colors in Draw It."},
+  {"id":"sparkle","name":"Sparkle brush","e":"✨","cost":12,"about":"Paint with sparkles in Draw It."},
+  {"id":"bg_space","name":"Space theme","e":"🌌","cost":6,"about":"Turns the app dark and spacey."},
+  {"id":"bg_jungle","name":"Jungle theme","e":"🌴","cost":6,"about":"A green jungle look."},
+  {"id":"bg_ocean","name":"Ocean theme","e":"🌊","cost":6,"about":"A cool ocean look."}
+ ],
+ "freeAvatars": ["😀","😎","🤠","🤓","🦁","🐯"],
+ "defaultRewards": [
+  {"id":"screen15","title":"15 minutes of extra screen time","cost":20}
+ ]
+}

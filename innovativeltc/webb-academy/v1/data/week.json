@@ -1,0 +1,39 @@
+{
+  "id": "alaska-week-1",
+  "title": "Plan an Alaska Expedition",
+  "intro": "It's 1897. Gold has been found in the Klondike, in Canada's Yukon, and about 100,000 people are rushing north through Alaska to get there. This week you and your partner get ready to join them.\n\nEvery day you'll make one big decision. Watch your expedition plan fill in as you go. By Day 5 you'll decide: is your team ready to go?\n\nThe history is real, and every fact has a source you can tap. Anything with a **Made-up story** badge (like your pack dog, Nugget) is pretend.",
+  "planFields": [
+    {
+      "id": "budget",
+      "label": "How we'll use our money",
+      "day": 1
+    },
+    {
+      "id": "insulation",
+      "label": "How we'll keep our water from freezing",
+      "day": 2
+    },
+    {
+      "id": "lesson",
+      "label": "Our lesson from history",
+      "day": 3
+    },
+    {
+      "id": "route",
+      "label": "Our route over the mountains",
+      "day": 4
+    },
+    {
+      "id": "final",
+      "label": "Our final call",
+      "day": 5
+    }
+  ],
+  "days": [
+    "missions/day1.json",
+    "missions/day2.json",
+    "missions/day3.json",
+    "missions/day4.json",
+    "missions/day5.json"
+  ]
+}
