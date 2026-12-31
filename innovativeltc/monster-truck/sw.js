@@ -2,7 +2,7 @@
 // The page and the voice list are fetched fresh when online, so updates show up.
 // Bump VERSION when fonts, icons or content.js change. Voice clips live in their own cache, which a
 // version bump keeps; new clips are downloaded and unused ones removed whenever the game opens online.
-const VERSION = 'monster-truck-v2';
+const VERSION = 'monster-truck-v4';
 const VOICE = 'monster-truck-voice';
 const FILES = [
   "./",

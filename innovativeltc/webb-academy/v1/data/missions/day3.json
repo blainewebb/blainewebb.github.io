@@ -1,0 +1,156 @@
+{
+  "id": "day3",
+  "day": 3,
+  "title": "Gold Fever: Can You Trust the Headlines?",
+  "subject": "history",
+  "estMinutes": 20,
+  "story": {
+    "isFictional": true,
+    "text": "**Seattle, July 1897.** A newsboy runs down the street waving a newspaper. Everyone is grabbing copies. Nugget barks at all the noise.\n\nBefore you risk everything on this trip, you want to know: is the news true? Today you'll read a real newspaper story from 1897 and check it against what historians know now."
+  },
+  "sources": [
+    {
+      "id": "colonist",
+      "title": "El Dorado at Last (gold arrives on the steamer Portland)",
+      "author": "The Daily Colonist, Victoria, B.C., reprinting the Seattle Post-Intelligencer",
+      "year": "July 18, 1897",
+      "url": "https://explorenorth.com/klondike/klondike-18970718.html",
+      "citation": "The Daily Colonist (Victoria, British Columbia), Sunday, July 18, 1897, reprinting a Seattle Post-Intelligencer report. Text as transcribed by ExploreNorth."
+    },
+    {
+      "id": "nps_rush",
+      "title": "What Was the Klondike Gold Rush?",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://www.nps.gov/klgo/learn/goldrush.htm",
+      "citation": "National Park Service. \"What Was the Klondike Gold Rush?\" https://www.nps.gov/klgo/learn/goldrush.htm"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "read",
+      "prompt": "How the gold rush started",
+      "sourceId": "nps_rush",
+      "text": "In August 1896, Skookum Jim and his family found gold near the Klondike River in Canada's Yukon Territory. Almost nobody outside the far north heard about it for months. There were no phones or internet, and the rivers froze all winter.\n\nThen, in July 1897, a steamship called the *Portland* sailed into Seattle carrying miners coming home from the Klondike. The newspapers went wild."
+    },
+    {
+      "id": "s2",
+      "type": "read",
+      "prompt": "The real newspaper excerpt (1897)",
+      "sourceId": "colonist",
+      "text": "These are the exact words from the newspaper, about the steamer *Portland*:\n\n\"...passed up Sound with more than a ton of solid gold on board and 68 passengers.\"\n\n\"In the captain's cabin are three chests and a large safe filled with the precious nuggets.\"\n\n\"Of the 68 miners aboard hardly a man has less than $7,000 and one or two have more than $100,000 in yellow nuggets.\""
+    },
+    {
+      "id": "s3",
+      "type": "read",
+      "prompt": "Word Wizard box",
+      "text": "**Sound:** a long, wide arm of the ocean. Seattle sits on Puget Sound.\n\n**Chest:** a big, strong box with a lid.\n\n**Safe:** a heavy metal box with a lock, for keeping valuable things.\n\n**Precious:** worth a lot of money.\n\n**Nugget:** a lump of gold found in nature.\n\n**Hardly:** almost not. \"Hardly a man\" means almost no one."
+    },
+    {
+      "id": "s4",
+      "type": "read",
+      "prompt": "Easier version",
+      "sourceId": "colonist",
+      "text": "*This is a retelling in easier words, not the exact newspaper text.*\n\nThe steamship *Portland* sailed up Puget Sound carrying more than a ton of solid gold and 68 passengers. In the captain's cabin sat three chests and a large safe, all filled with precious gold nuggets. Of the 68 miners on board, almost every one had at least $7,000 in gold, and one or two had more than $100,000."
+    },
+    {
+      "id": "s5",
+      "type": "choice",
+      "prompt": "What does \"hardly a man has less than $7,000\" mean?",
+      "options": [
+        "Every miner had exactly $7,000.",
+        "Almost every miner had $7,000 or more.",
+        "Almost no miners had any gold.",
+        "Only one miner had $7,000."
+      ],
+      "answer": 1,
+      "hint": "Check the Word Wizard box for \"hardly.\"",
+      "explanation": "\"Hardly a man has less\" means almost nobody had less. So almost every miner had $7,000 or more. That was a huge amount of money in 1897."
+    },
+    {
+      "id": "s6",
+      "type": "read",
+      "prompt": "What historians know now",
+      "sourceId": "nps_rush",
+      "text": "The National Park Service studies the gold rush today. Here is what it says happened next, in its exact words:\n\n\"100,000 hopeful miners sprinted toward Alaska and the Yukon with their eyes on riches.\"\n\n\"By midsummer of 1898 there were 18,000 people at Dawson, with more than 5,000 working the diggings.\"\n\n\"By August many of the stampeders had started for home, most of them broke.\"\n\n(**Diggings** means the places where people dug for gold. **Broke** means out of money.)"
+    },
+    {
+      "id": "s7",
+      "type": "numeric",
+      "prompt": "About 100,000 people set out. By midsummer 1898, 18,000 people were in Dawson. How many of the people who set out were NOT in Dawson by then?",
+      "answer": 82000,
+      "unit": "people",
+      "hint": "Subtract: 100,000 - 18,000.",
+      "explanation": "100,000 - 18,000 = 82,000. Most people who set out never made it to Dawson by summer 1898. Many turned back. (Some of the 18,000 in Dawson were already living there, so the real number who made it from the rush was even smaller.)",
+      "variants": {
+        "3": {
+          "prompt": "Suppose 10 friends set out for the gold fields and 2 of them made it to Dawson. How many did NOT make it?",
+          "answer": 8,
+          "hint": "10 - 2.",
+          "explanation": "10 - 2 = 8. That's close to what really happened: most people who set out didn't get there."
+        }
+      }
+    },
+    {
+      "id": "s8",
+      "type": "numeric",
+      "prompt": "More than 5,000 people were working the diggings, out of the 100,000 who set out. Out of every 100 people who set out, about how many were digging for gold in Dawson?",
+      "answer": 5,
+      "unit": "out of 100",
+      "hint": "100,000 is 1,000 groups of 100. Divide 5,000 by 1,000.",
+      "explanation": "5,000 out of 100,000 is about 5 out of every 100, or 5 percent. And not everyone digging found gold."
+    },
+    {
+      "id": "s9",
+      "type": "choice",
+      "prompt": "Which sentence about the 1897 newspaper story is most accurate?",
+      "options": [
+        "It was totally made up.",
+        "It reported real gold on a real ship, but it didn't show how hard it would be for most people.",
+        "It promised every reader would get rich.",
+        "It said most stampeders would go home broke."
+      ],
+      "answer": 1,
+      "hint": "The gold was real. What did the story leave out?",
+      "explanation": "The gold really was there. But the story only showed the winners. Historians know most stampeders came home broke. A true story can still leave out important facts."
+    }
+  ],
+  "hint": "Compare two kinds of sources: the newspaper from 1897 (written right when it happened) and the Park Service (historians looking back with all the facts). Ask: what does each one tell me, and what does it leave out?",
+  "decision": {
+    "id": "d3",
+    "prompt": "Which lesson from history will your team put in its plan?",
+    "feedsPlanField": "lesson",
+    "options": [
+      {
+        "id": "facts",
+        "label": "Check the facts before we rush",
+        "consequence": "You won't believe a headline until you've checked it. Most stampeders who rushed in came home broke."
+      },
+      {
+        "id": "ready",
+        "label": "Be ready: bring everything we need",
+        "consequence": "Many people turned back because they weren't prepared. Your team will carry its full year of supplies."
+      },
+      {
+        "id": "home",
+        "label": "Have a plan to get home",
+        "consequence": "Most stampeders went home broke. Your team will save money and a way back, just in case."
+      }
+    ]
+  },
+  "challenge": {
+    "type": "text",
+    "prompt": "**Defend it with evidence.** Your friend says: \"Everyone who went to the Klondike got rich! It said so in the newspaper.\"\n\nWrite a reply. Use at least one piece of evidence from the 1897 newspaper AND at least one from the National Park Service. Explain why your friend's idea is only partly right.",
+    "hint": "The newspaper shows that some miners really did come home rich. The Park Service tells you what happened to most people."
+  },
+  "shortResponse": {
+    "prompt": "Was the 1897 newspaper story true, misleading, or both? Point to one piece of evidence.",
+    "sentenceStarters": [
+      "I think the story was ... because ...",
+      "The newspaper said ...",
+      "But the Park Service says ..."
+    ],
+    "minWords": 15
+  }
+}

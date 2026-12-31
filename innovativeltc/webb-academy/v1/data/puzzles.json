@@ -1,0 +1,112 @@
+{
+  "puzzles": [
+    {
+      "id": "p1",
+      "day": 1,
+      "title": "Queen With a Bodyguard",
+      "fen": "1k4r1/2p2p1p/Qpn5/8/7q/2N1B3/1P3PPP/R4RK1 w - - 0 1",
+      "goal": "White to move. Checkmate in 1.",
+      "solution": [
+        "a6a8"
+      ],
+      "acceptAnyMate": true,
+      "hint": "Your Queen wants to get right next to the black King. Which of your pieces could protect her there?",
+      "explanation": "Qa8 is check, and the King cannot take the Queen because your Rook on a1 guards her. Every other square near the King is covered by the Queen or blocked by his own pawn, so it is checkmate.",
+      "themes": [
+        "mate in 1",
+        "queen and rook",
+        "protected queen"
+      ],
+      "difficulty": 1,
+      "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #78). Re-verified with python-chess: legal position, only winning first move, every defense checked."
+    },
+    {
+      "id": "p2",
+      "day": 2,
+      "title": "Black's Secret Battery",
+      "fen": "1r1r2k1/Qb3ppp/6q1/8/8/2B5/1P2RPPP/4R1K1 b - - 0 1",
+      "goal": "Black to move. Checkmate in 1.",
+      "solution": [
+        "g6g2"
+      ],
+      "acceptAnyMate": true,
+      "hint": "Your Bishop on b7 is aiming down a long diagonal. What square near the white King does it point at?",
+      "explanation": "The Bishop on b7 backs up the Queen along the long diagonal. When the Queen takes on g2, the white King cannot take her back because the Bishop guards g2, and he has no safe square to run to.",
+      "themes": [
+        "mate in 1",
+        "battery",
+        "queen and bishop"
+      ],
+      "difficulty": 2,
+      "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #24). Re-verified with python-chess: legal position, only winning first move, every defense checked."
+    },
+    {
+      "id": "p3",
+      "day": 3,
+      "title": "The Queen Says Goodbye",
+      "fen": "5k2/pb1r2p1/1p5p/6N1/P7/1QPq3P/1P4P1/4R2K w - - 0 1",
+      "goal": "White to move. Checkmate in 2.",
+      "solution": [
+        "b3g8",
+        "f8g8",
+        "e1e8"
+      ],
+      "acceptAnyMate": true,
+      "hint": "Sometimes you give away your best piece on purpose. Look for a check that drags the King onto the back row.",
+      "explanation": "Qg8+ gives up the Queen, but the King has to take her because your Rook covers e7. Now the King is stuck on the back row: Re8 is checkmate because the Knight guards f7 and h7 and his own pawn blocks g7.",
+      "themes": [
+        "mate in 2",
+        "sacrifice",
+        "back rank"
+      ],
+      "difficulty": 3,
+      "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #47). Re-verified with python-chess: legal position, only winning first move, every defense checked."
+    },
+    {
+      "id": "p4",
+      "day": 4,
+      "title": "Smothered by His Own Army",
+      "fen": "3r2rk/1p4pp/p1n3q1/5nN1/8/2B4Q/PP3P1P/1K1R2R1 w - - 0 1",
+      "goal": "White to move. Checkmate in 2.",
+      "solution": [
+        "h3h7",
+        "g6h7",
+        "g5f7"
+      ],
+      "acceptAnyMate": true,
+      "hint": "The black King is boxed in by his own pieces. Can your Queen pull the black Queen out of the way so your Knight can jump in?",
+      "explanation": "Qxh7+ is check, and the King cannot take because your Knight guards h7, so the black Queen must take. Now Nf7 is check from a Knight, and the King is surrounded by his own pieces with nowhere to go. That is called a smothered mate.",
+      "themes": [
+        "mate in 2",
+        "sacrifice",
+        "smothered mate",
+        "knight"
+      ],
+      "difficulty": 4,
+      "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #13). Re-verified with python-chess: legal position, only winning first move, every defense checked."
+    },
+    {
+      "id": "p5",
+      "day": 5,
+      "title": "Little Pawn, Big Finish",
+      "fen": "2kr2r1/pppq4/3b4/8/1PR5/P4Q2/1B3Pp1/2R1N1K1 b - - 0 1",
+      "goal": "Black to move. Checkmate in 2.",
+      "solution": [
+        "d6h2",
+        "g1h2",
+        "g2g1q"
+      ],
+      "acceptAnyMate": true,
+      "hint": "Your pawn on g2 is one step from becoming a Queen, but the white King is in the way of its square. Can you get the King to move with check?",
+      "explanation": "Bh2+ gives up the Bishop to pull the King away from g1, and taking it is White's only move. Now the pawn steps to g1 and becomes a Queen with check, and your Rook on g8 backs her up, so the King cannot take her and has no safe square.",
+      "themes": [
+        "mate in 2",
+        "sacrifice",
+        "promotion",
+        "decoy"
+      ],
+      "difficulty": 4,
+      "source": "Jeff Coakley, Winning Chess Strategy for Kids, via Blaine's Knight School puzzle book (book data #31). Re-verified with python-chess: legal position, only winning first move, every defense checked."
+    }
+  ]
+}

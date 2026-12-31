@@ -1,0 +1,325 @@
+{
+  "id": "day1",
+  "day": 1,
+  "title": "Pack Smart: The Supply Budget",
+  "subject": "math",
+  "estMinutes": 20,
+  "story": {
+    "isFictional": true,
+    "text": "**Seattle, July 1897.** The docks are packed with people shouting one word: *gold!* You and your partner have $500 saved up, a pack dog named Nugget, and one big problem. Canada won't let you cross the border unless you bring enough supplies to last a whole year.\n\nYour job today: figure out what a year of supplies costs, and decide what to do with any money left over."
+  },
+  "sources": [
+    {
+      "id": "nps_ton",
+      "title": "Ton of Goods",
+      "author": "National Park Service, Klondike Gold Rush National Historical Park",
+      "year": "accessed 2026",
+      "url": "https://home.nps.gov/klgo/learn/historyculture/tonofgoods.htm",
+      "citation": "National Park Service. \"Ton of Goods.\" Klondike Gold Rush National Historical Park. https://home.nps.gov/klgo/learn/historyculture/tonofgoods.htm"
+    },
+    {
+      "id": "ifab",
+      "title": "Law 2: The Ball",
+      "author": "The International Football Association Board (IFAB)",
+      "year": "current Laws of the Game",
+      "url": "https://www.theifab.com/laws/latest/the-ball/",
+      "citation": "IFAB, Laws of the Game, Law 2.1: a ball must weigh between 410 g (14 oz) and 450 g (16 oz) at the start of the match."
+    },
+    {
+      "id": "natt",
+      "title": "Weight and Approximate Cost of an Outfit",
+      "author": "North American Transportation and Trading Company, Gold Fields of Alaska",
+      "year": "1897 (approx.)",
+      "url": "https://www.washington.edu/uwired/outreach/cspn/Website/Classroom%20Materials/Curriculum%20Packets/Klondike/Documents/101.html",
+      "citation": "\"Weight and Approximate Cost of an Outfit,\" in Gold Fields of Alaska: Klondike Gold Fields and Northwest Territory (Chicago: North American Transportation and Trading Company, 1897?), p. 78. Reproduced as Document 101 by the Center for the Study of the Pacific Northwest, University of Washington."
+    },
+    {
+      "id": "johnson",
+      "title": "O. S. Johnson's Alaska Outfit Statement",
+      "author": "O. S. Johnson (document courtesy of Kathryn Utter)",
+      "year": "c. 1897-1898",
+      "url": "https://www.washington.edu/uwired/outreach/cspn/Website/Classroom%20Materials/Curriculum%20Packets/Klondike/Documents/100.html",
+      "citation": "\"O. S. Johnson's Alaska Outfit Statement.\" Document 100, Center for the Study of the Pacific Northwest, University of Washington. Undated receipt from the gold rush years."
+    },
+    {
+      "id": "ladue",
+      "title": "What They Brought Along (prices from Joseph Ladue, Klondyke Facts)",
+      "author": "PBS American Experience",
+      "year": "Ladue's prices are from June 1897",
+      "url": "https://www.pbs.org/wgbh/americanexperience/features/gold-what-they-brought-along",
+      "citation": "PBS American Experience, \"What They Brought Along,\" listing Dawson City prices for June 1897 from Joseph Ladue, Klondyke Facts (1897)."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "type": "read",
+      "prompt": "The Rule at the Border",
+      "sourceId": "nps_ton",
+      "text": "During the gold rush, the Canadian government required every stampeder (a person rushing to the gold fields) to bring a year's supply of goods. The North-West Mounted Police, sometimes called the Mounties, enforced the rule at the border.\n\nThe food rule was **three pounds of food per day, for a whole year.** On top of the food, people needed clothing, tools, and a tent. That's why the whole load was called a \"ton of goods.\" A ton is 2,000 pounds."
+    },
+    {
+      "id": "s2",
+      "type": "numeric",
+      "prompt": "Canada said 3 pounds of food per day, for 365 days. How many pounds of food is that for one person?",
+      "answer": 1095,
+      "unit": "pounds",
+      "hint": "Multiply 3 by 365. Try 3 x 300, then 3 x 65, and add them.",
+      "explanation": "3 x 365 = 1,095 pounds of food. That's more than half a ton, and it's just the food!",
+      "variants": {
+        "4": {
+          "prompt": "Canada said 3 pounds of food per day. How many pounds is that for 30 days (about one month)?",
+          "answer": 90,
+          "hint": "Multiply 3 by 30. Think 3 x 3, then add a zero.",
+          "explanation": "3 x 30 = 90 pounds for one month. For a whole year it was 1,095 pounds!"
+        },
+        "3": {
+          "prompt": "Canada said 3 pounds of food per day. How many pounds is that for 10 days?",
+          "answer": 30,
+          "hint": "Count by 3s ten times, or think 3 x 10.",
+          "explanation": "3 x 10 = 30 pounds for 10 days. For a whole year it was 1,095 pounds!"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "type": "choice",
+      "prompt": "A ton is 2,000 pounds. A regular size 5 soccer ball weighs about 1 pound. About how many soccer balls would weigh the same as a ton of goods?",
+      "sourceId": "ifab",
+      "options": [
+        "About 20",
+        "About 200",
+        "About 2,000",
+        "About 20,000"
+      ],
+      "answer": 2,
+      "hint": "If each ball is about 1 pound, how many balls make 2,000 pounds?",
+      "explanation": "About 2,000 soccer balls! Picture carrying that over a mountain."
+    },
+    {
+      "id": "s4",
+      "type": "table",
+      "prompt": "Real 1897 price list: a complete outfit",
+      "sourceId": "natt",
+      "caption": "From a guidebook printed by a trading company in 1897. \"Groceries\" means food. \"Hardware\" means tools like a stove, axe, and gold pan. The grocery price was a range: somewhere from $75 to $90.",
+      "columns": [
+        "Part of the outfit",
+        "Weight (pounds)",
+        "Cost"
+      ],
+      "rows": [
+        [
+          "Clothing",
+          "112",
+          "$75.00"
+        ],
+        [
+          "Groceries (food)",
+          "1,249",
+          "$75.00 to $90.00"
+        ],
+        [
+          "Footwear",
+          "35",
+          "$25.00"
+        ],
+        [
+          "Hardware (tools)",
+          "225",
+          "$40.00"
+        ],
+        [
+          "Total",
+          "1,621",
+          "?"
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "numeric",
+      "prompt": "Plan for the worst case. Use the HIGHEST grocery price ($90). What is the total cost of the outfit?",
+      "answer": 230,
+      "unit": "dollars",
+      "hint": "Add 75 + 90 + 25 + 40.",
+      "explanation": "75 + 90 + 25 + 40 = $230. The guidebook said $215 to $230, so you planned for the top of the range. Smart.",
+      "variants": {
+        "3": {
+          "prompt": "Add the costs of clothing ($75), footwear ($25), and hardware ($40). What do they cost together?",
+          "answer": 140,
+          "hint": "75 + 25 = 100. Then add 40.",
+          "explanation": "75 + 25 + 40 = $140. Add up to $90 of food and the whole outfit was about $230."
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "type": "numeric",
+      "prompt": "Canada required 1,095 pounds of food. The outfit has 1,249 pounds of groceries. How many EXTRA pounds of food does the outfit have?",
+      "answer": 154,
+      "unit": "pounds",
+      "hint": "Subtract: 1,249 - 1,095.",
+      "explanation": "1,249 - 1,095 = 154 extra pounds. That's a little safety cushion."
+    },
+    {
+      "id": "s7",
+      "type": "table",
+      "prompt": "Real travel costs one stampeder paid",
+      "sourceId": "johnson",
+      "caption": "From a real receipt kept by a stampeder named O. S. Johnson. A duty is a tax you pay to bring goods into another country. Freight means paying to ship your heavy load.",
+      "columns": [
+        "Cost",
+        "Amount"
+      ],
+      "rows": [
+        [
+          "Steamship ticket to Dyea, Alaska",
+          "$35.00"
+        ],
+        [
+          "Duty (tax at the Canadian border)",
+          "$50.00"
+        ],
+        [
+          "Freight (shipping your load)",
+          "$30.60"
+        ],
+        [
+          "License",
+          "$10.00"
+        ]
+      ]
+    },
+    {
+      "id": "s8",
+      "type": "numeric",
+      "prompt": "You started with $500. Take away the outfit ($230) and all four travel costs. How much money is left?",
+      "answer": 144.4,
+      "tolerance": 0.001,
+      "unit": "dollars",
+      "hint": "First add the travel costs: 35 + 50 + 30.60 + 10. Then subtract the outfit and the travel costs from 500.",
+      "explanation": "Travel costs add up to $125.60. Then 500 - 230 - 125.60 = $144.40 left over.",
+      "variants": {
+        "4": {
+          "prompt": "Skip freight for now. You started with $500. Take away the outfit ($230), the ticket ($35), the duty ($50), and the license ($10). How much is left?",
+          "answer": 175,
+          "tolerance": 0,
+          "hint": "35 + 50 + 10 = 95. Then 500 - 230 - 95.",
+          "explanation": "500 - 230 - 95 = $175. (With freight, it would be $144.40.)"
+        },
+        "3": {
+          "prompt": "You started with $500. The outfit cost $230. How much is left?",
+          "answer": 270,
+          "tolerance": 0,
+          "hint": "500 - 200 = 300. Then take away 30 more.",
+          "explanation": "500 - 230 = $270. Travel costs will use up some of that too."
+        }
+      }
+    },
+    {
+      "id": "s9",
+      "type": "table",
+      "prompt": "Real prices in Dawson City, June 1897",
+      "sourceId": "ladue",
+      "caption": "Dawson City was the town next to the gold fields. These prices were written down by Joseph Ladue, the man who started the town.",
+      "columns": [
+        "Item",
+        "Price in Dawson"
+      ],
+      "rows": [
+        [
+          "Flour",
+          "$6.00 for a 50-pound bag"
+        ],
+        [
+          "Bacon",
+          "40 cents a pound"
+        ],
+        [
+          "Coffee",
+          "50 cents a pound"
+        ],
+        [
+          "Brown sugar",
+          "20 cents a pound"
+        ],
+        [
+          "Shovel",
+          "$2.00"
+        ],
+        [
+          "Pick axe",
+          "$6.00"
+        ]
+      ]
+    },
+    {
+      "id": "s10",
+      "type": "numeric",
+      "prompt": "Suppose you lost your flour in a river and had to buy 400 pounds of flour in Dawson. Flour comes in 50-pound bags for $6.00 each. How much would 400 pounds cost?",
+      "answer": 48,
+      "unit": "dollars",
+      "hint": "How many 50-pound bags make 400 pounds? Then multiply by $6.",
+      "explanation": "400 / 50 = 8 bags. 8 x $6 = $48 just for flour.",
+      "variants": {
+        "3": {
+          "prompt": "Flour comes in 50-pound bags for $6.00 each. How much would 2 bags (100 pounds) cost?",
+          "answer": 12,
+          "hint": "6 + 6.",
+          "explanation": "2 x $6 = $12."
+        }
+      }
+    },
+    {
+      "id": "s11",
+      "type": "choice",
+      "prompt": "Your friend says: \"Why carry all that food? Just bring money and buy everything in Dawson!\" What's the problem with that plan?",
+      "options": [
+        "Nothing. That's a great plan.",
+        "Canada wouldn't let you across the border without a year of supplies.",
+        "Dawson didn't sell food.",
+        "Money wasn't allowed in Canada."
+      ],
+      "answer": 1,
+      "hint": "Look back at the rule at the border.",
+      "explanation": "The Mounties enforced the rule: no year of supplies, no crossing. You had to carry it."
+    }
+  ],
+  "hint": "Take it one table at a time. For money with cents, line up the decimal points before you add or subtract.",
+  "decision": {
+    "id": "d1",
+    "prompt": "You have about $144 left. What will your team do with it?",
+    "feedsPlanField": "budget",
+    "options": [
+      {
+        "id": "packers",
+        "label": "Save it to hire packers",
+        "consequence": "Many stampeders paid Tlingit and Tagish packers, or paid to use a tramway, to help move their heavy loads up the mountain. This money can buy help on the steepest part of the trail."
+      },
+      {
+        "id": "horse",
+        "label": "Buy a pack horse",
+        "consequence": "A horse can carry much more than a person. But some trails are too steep for horses. You'll find out on Day 4 if your route works for a horse."
+      },
+      {
+        "id": "emergency",
+        "label": "Keep it as an emergency fund",
+        "consequence": "If something goes wrong, you can buy replacements in Dawson, even at high gold rush prices. But you'll have to carry every pound yourselves."
+      }
+    ]
+  },
+  "challenge": {
+    "type": "text",
+    "prompt": "**Something changes.** (This event is made up, but things like it really happened.) Snow closes the trail for 6 weeks (42 days) before you can start. You and your partner have to eat from your supplies while you wait.\n\n1. How many pounds of food do the two of you eat while you wait? Show your math.\n2. Each of you started with 1,249 pounds of groceries. Do you each still have at least 1,095 pounds for the border rule?\n3. Would you change your money decision? Why or why not?",
+    "hint": "Food for 2 people for 42 days: 3 x 42 x 2. Each person eats 3 x 42 pounds. Subtract that from 1,249."
+  },
+  "shortResponse": {
+    "prompt": "Explain your money decision. Use at least one number from today's tables to back it up.",
+    "sentenceStarters": [
+      "Our team chose to ... because ...",
+      "The numbers show ...",
+      "One risk we thought about was ..."
+    ],
+    "minWords": 15
+  }
+}

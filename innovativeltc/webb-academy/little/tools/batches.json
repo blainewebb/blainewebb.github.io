@@ -1,0 +1,1132 @@
+{
+ "b01": [
+  [
+   "hello",
+   "[excited] Hi, hero! Tap the big green button to start today's missions!"
+  ],
+  [
+   "hello2",
+   "[excited] Welcome back, hero! Your truck is ready!"
+  ],
+  [
+   "pick_game",
+   "[happy] Pick any game you want!"
+  ],
+  [
+   "g_sounds",
+   "[excited] Sound Smash! Listen for the sound, then smash the right car!"
+  ],
+  [
+   "g_load",
+   "[excited] Tire Loader! Let's load up the truck!"
+  ],
+  [
+   "g_ramp",
+   "[excited] Ramp Builder! Drag the shapes to fill in the ramp!"
+  ],
+  [
+   "g_blend",
+   "[excited] Word Rescue! Put the sounds together to save the day!"
+  ],
+  [
+   "g_trace",
+   "[excited] Power Writer! Write letters to charge up your hero!"
+  ],
+  [
+   "g_help",
+   "[excited] Hero Helper! Heroes use their brains and their hearts!"
+  ],
+  [
+   "yes1",
+   "[excited] Yes!"
+  ],
+  [
+   "yes2",
+   "[excited] You got it!"
+  ],
+  [
+   "yes3",
+   "[excited] Super job!"
+  ],
+  [
+   "yes4",
+   "[excited] Wow, you worked that out!"
+  ],
+  [
+   "yes5",
+   "[excited] That's hero thinking!"
+  ],
+  [
+   "yes6",
+   "[excited] Boom! Nice!"
+  ],
+  [
+   "try1",
+   "[warmly] Not that one. Listen again."
+  ],
+  [
+   "try2",
+   "[warmly] Good try! Let's look again."
+  ],
+  [
+   "try3",
+   "[warmly] Hmm, try another one."
+  ],
+  [
+   "glow",
+   "[warmly] I'll help. Tap the one that is glowing."
+  ],
+  [
+   "level_up",
+   "[excited] Level up! You're ready for something harder!"
+  ],
+  [
+   "round_done",
+   "[excited] Mission complete! You earned a power bolt!"
+  ],
+  [
+   "next_up",
+   "[excited] Here comes your next mission!"
+  ]
+ ],
+ "b02": [
+  [
+   "day_done",
+   "[excited] You finished all of today's missions! You are a real hero!"
+  ],
+  [
+   "unlock_truck",
+   "[excited] You unlocked a new monster truck!"
+  ],
+  [
+   "unlock_hero",
+   "[excited] You unlocked a new superhero!"
+  ],
+  [
+   "garage",
+   "[happy] Pick your truck, and pick your hero!"
+  ],
+  [
+   "locked",
+   "[warmly] Keep playing to unlock that one!"
+  ],
+  [
+   "smash",
+   "[happy] Smash the car that says..."
+  ],
+  [
+   "this_says",
+   "[warmly] This one says..."
+  ],
+  [
+   "that_says",
+   "[warmly] That one says..."
+  ],
+  [
+   "listen",
+   "[warmly] Listen for..."
+  ],
+  [
+   "starts",
+   "[happy] Which one starts with..."
+  ],
+  [
+   "ends",
+   "[happy] Which one ends with..."
+  ],
+  [
+   "as_a",
+   "[happy] like apple!"
+  ],
+  [
+   "as_b",
+   "[happy] like bus!"
+  ],
+  [
+   "as_c",
+   "[happy] like cat!"
+  ],
+  [
+   "as_d",
+   "[happy] like dog!"
+  ],
+  [
+   "as_e",
+   "[happy] like egg!"
+  ],
+  [
+   "as_f",
+   "[happy] like fish!"
+  ],
+  [
+   "as_g",
+   "[happy] like goat!"
+  ],
+  [
+   "as_h",
+   "[happy] like hat!"
+  ],
+  [
+   "as_i",
+   "[happy] like igloo!"
+  ],
+  [
+   "as_j",
+   "[happy] like jet!"
+  ],
+  [
+   "as_k",
+   "[happy] like kite!"
+  ]
+ ],
+ "b03": [
+  [
+   "as_l",
+   "[happy] like lion!"
+  ],
+  [
+   "as_m",
+   "[happy] like monkey!"
+  ],
+  [
+   "as_n",
+   "[happy] like nut!"
+  ],
+  [
+   "as_o",
+   "[happy] like octopus!"
+  ],
+  [
+   "as_p",
+   "[happy] like pig!"
+  ],
+  [
+   "as_q",
+   "[happy] like queen!"
+  ],
+  [
+   "as_r",
+   "[happy] like rocket!"
+  ],
+  [
+   "as_s",
+   "[happy] like sun!"
+  ],
+  [
+   "as_t",
+   "[happy] like tiger!"
+  ],
+  [
+   "as_u",
+   "[happy] like umbrella!"
+  ],
+  [
+   "as_v",
+   "[happy] like van!"
+  ],
+  [
+   "as_w",
+   "[happy] like web!"
+  ],
+  [
+   "as_x",
+   "[happy] like the end of fox!"
+  ],
+  [
+   "as_y",
+   "[happy] like yo-yo!"
+  ],
+  [
+   "as_z",
+   "[happy] like zebra!"
+  ],
+  [
+   "bl_listen",
+   "[happy] Listen. What word do these sounds make?"
+  ],
+  [
+   "bl_tap",
+   "[happy] Tap each letter to hear its sound. Then find the picture."
+  ],
+  [
+   "bl_build",
+   "[happy] Build this word..."
+  ],
+  [
+   "bl_first",
+   "[warmly] What sound comes first?"
+  ],
+  [
+   "bl_next",
+   "[warmly] What sound comes next?"
+  ],
+  [
+   "bl_read",
+   "[excited] Read this word all by yourself. Then find the picture."
+  ],
+  [
+   "bl_word",
+   "[warmly] The word is..."
+  ]
+ ],
+ "b04": [
+  [
+   "bl_saved",
+   "[excited] You saved the day!"
+  ],
+  [
+   "load_4",
+   "[happy] Load 4 tires! Then push the green button."
+  ],
+  [
+   "load_5",
+   "[happy] Load 5 tires! Then push the green button."
+  ],
+  [
+   "load_6",
+   "[happy] Load 6 tires! Then push the green button."
+  ],
+  [
+   "load_7",
+   "[happy] Load 7 tires! Then push the green button."
+  ],
+  [
+   "load_8",
+   "[happy] Load 8 tires! Then push the green button."
+  ],
+  [
+   "load_9",
+   "[happy] Load 9 tires! Then push the green button."
+  ],
+  [
+   "load_10",
+   "[happy] Load 10 tires! Then push the green button."
+  ],
+  [
+   "make_5",
+   "[happy] This truck needs 5 tires. Some are already on. Add more to make 5!"
+  ],
+  [
+   "make_6",
+   "[happy] This truck needs 6 tires. Some are already on. Add more to make 6!"
+  ],
+  [
+   "make_7",
+   "[happy] This truck needs 7 tires. Some are already on. Add more to make 7!"
+  ],
+  [
+   "make_8",
+   "[happy] This truck needs 8 tires. Some are already on. Add more to make 8!"
+  ],
+  [
+   "make_9",
+   "[happy] This truck needs 9 tires. Some are already on. Add more to make 9!"
+  ],
+  [
+   "make_10",
+   "[happy] This truck needs 10 tires. Some are already on. Add more to make 10!"
+  ],
+  [
+   "off_3",
+   "[happy] Too many tires! Take some off, so there are just 3."
+  ],
+  [
+   "off_4",
+   "[happy] Too many tires! Take some off, so there are just 4."
+  ],
+  [
+   "off_5",
+   "[happy] Too many tires! Take some off, so there are just 5."
+  ],
+  [
+   "off_6",
+   "[happy] Too many tires! Take some off, so there are just 6."
+  ],
+  [
+   "off_7",
+   "[happy] Too many tires! Take some off, so there are just 7."
+  ],
+  [
+   "off_8",
+   "[happy] Too many tires! Take some off, so there are just 8."
+  ]
+ ],
+ "b05": [
+  [
+   "teen_11",
+   "[happy] That crate has 10 tires. Add more to make 11!"
+  ],
+  [
+   "teen_12",
+   "[happy] That crate has 10 tires. Add more to make 12!"
+  ],
+  [
+   "teen_13",
+   "[happy] That crate has 10 tires. Add more to make 13!"
+  ],
+  [
+   "teen_14",
+   "[happy] That crate has 10 tires. Add more to make 14!"
+  ],
+  [
+   "teen_15",
+   "[happy] That crate has 10 tires. Add more to make 15!"
+  ],
+  [
+   "teen_16",
+   "[happy] That crate has 10 tires. Add more to make 16!"
+  ],
+  [
+   "teen_17",
+   "[happy] That crate has 10 tires. Add more to make 17!"
+  ],
+  [
+   "teen_18",
+   "[happy] That crate has 10 tires. Add more to make 18!"
+  ],
+  [
+   "teen_19",
+   "[happy] That crate has 10 tires. Add more to make 19!"
+  ],
+  [
+   "cmp_more",
+   "[happy] Which truck has more tires?"
+  ],
+  [
+   "cmp_fewer",
+   "[happy] Which truck has fewer tires? Fewer means not as many."
+  ],
+  [
+   "hide",
+   "[mischievously] Watch close! Tires are going under the cover. How many are there in all?"
+  ],
+  [
+   "count",
+   "[warmly] Let's count them together."
+  ],
+  [
+   "too_few",
+   "[warmly] We need more. Keep loading!"
+  ],
+  [
+   "too_many",
+   "[warmly] That's too many. Tap a tire to take it off."
+  ],
+  [
+   "ramp_turn",
+   "[happy] Tap a shape to turn it. Then drag it in."
+  ],
+  [
+   "ramp_nolines",
+   "[mischievously] No lines this time! Can you work out where the shapes go?"
+  ],
+  [
+   "ramp_extra",
+   "[mischievously] Watch out! You won't need all the shapes."
+  ],
+  [
+   "ramp_done",
+   "[excited] You built it! Watch the truck go!"
+  ],
+  [
+   "ramp_stuck",
+   "[warmly] Try turning it, or try a new spot."
+  ],
+  [
+   "tr_go",
+   "[happy] Start at the green dot, and follow the road."
+  ],
+  [
+   "tr_off",
+   "[warmly] Oops, off the road! Go back to the green dot."
+  ]
+ ],
+ "b06": [
+  [
+   "tr_name",
+   "[excited] Let's write your name!"
+  ],
+  [
+   "tr_hide",
+   "[excited] Now the road is hidden. You can do it from memory!"
+  ],
+  [
+   "tr_charge",
+   "[excited] Power charged!"
+  ],
+  [
+   "find_happy",
+   "[happy] Find the face that looks happy."
+  ],
+  [
+   "find_sad",
+   "[happy] Find the face that looks sad."
+  ],
+  [
+   "find_mad",
+   "[happy] Find the face that looks mad."
+  ],
+  [
+   "find_scared",
+   "[happy] Find the face that looks scared."
+  ],
+  [
+   "find_surprised",
+   "[happy] Find the face that looks surprised."
+  ],
+  [
+   "find_sleepy",
+   "[happy] Find the face that looks sleepy."
+  ],
+  [
+   "st_tower",
+   "[warmly] Max worked hard on a big block tower. Then somebody kicked it down on purpose. How does Max feel?"
+  ],
+  [
+   "st_tower_y",
+   "[warmly] Max feels mad. It is not fair when someone breaks your work."
+  ],
+  [
+   "st_dark",
+   "[warmly] It is dark. Zoe hears a loud, strange noise under her bed. How does Zoe feel?"
+  ],
+  [
+   "st_dark_y",
+   "[warmly] Zoe feels scared. Strange noises in the dark can be scary."
+  ],
+  [
+   "st_icecream",
+   "[warmly] Leo's ice cream fell on the ground before he got one bite. How does Leo feel?"
+  ],
+  [
+   "st_icecream_y",
+   "[warmly] Leo feels sad. He really wanted that ice cream."
+  ],
+  [
+   "st_gift",
+   "[warmly] Mia opened a box, and a frog jumped out! She did not know it was in there. How does Mia feel?"
+  ],
+  [
+   "st_gift_y",
+   "[warmly] Mia feels surprised. She did not know that was coming!"
+  ],
+  [
+   "st_late",
+   "[warmly] Sam played outside all day long. Now it is night, and his eyes keep closing. How does Sam feel?"
+  ],
+  [
+   "st_late_y",
+   "[warmly] Sam feels sleepy. His body needs rest."
+  ],
+  [
+   "st_bike",
+   "[warmly] Ruby tried and tried to ride her bike. Today, she did it! How does Ruby feel?"
+  ]
+ ],
+ "b07": [
+  [
+   "st_bike_y",
+   "[warmly] Ruby feels happy. She kept trying, and it worked!"
+  ],
+  [
+   "st_friend",
+   "[warmly] Ben's best friend is moving far away. How does Ben feel?"
+  ],
+  [
+   "st_friend_y",
+   "[warmly] Ben feels sad. He will miss his friend."
+  ],
+  [
+   "st_turn",
+   "[warmly] Ava waited a long time for her turn. Then a big kid cut in front of her. How does Ava feel?"
+  ],
+  [
+   "st_turn_y",
+   "[warmly] Ava feels mad. It was her turn."
+  ],
+  [
+   "hp_fall",
+   "[warmly] A boy fell down, and his knee hurts. What would a hero do?"
+  ],
+  [
+   "hp_fall_y",
+   "[excited] Yes! Heroes check on people and get help."
+  ],
+  [
+   "hp_fall_1",
+   "Ask, are you okay? Then get help."
+  ],
+  [
+   "hp_fall_2",
+   "Laugh at him."
+  ],
+  [
+   "hp_fall_3",
+   "Run away."
+  ],
+  [
+   "hp_share",
+   "[warmly] You have two trucks. Your friend has none. What would a hero do?"
+  ],
+  [
+   "hp_share_y",
+   "[excited] Yes! Sharing makes playing more fun for everybody."
+  ],
+  [
+   "hp_share_1",
+   "Share a truck."
+  ],
+  [
+   "hp_share_2",
+   "Hide the trucks."
+  ],
+  [
+   "hp_share_3",
+   "Say, ha ha, these are mine."
+  ],
+  [
+   "hp_angry",
+   "[warmly] You feel so mad that you want to hit. What would a hero do?"
+  ],
+  [
+   "hp_angry_y",
+   "[excited] Yes! Slow breaths help your body calm down. Try one with me. Breathe in, and breathe out."
+  ],
+  [
+   "hp_angry_1",
+   "Stop, and take three slow breaths."
+  ],
+  [
+   "hp_angry_2",
+   "Hit somebody."
+  ],
+  [
+   "hp_angry_3",
+   "Throw a toy."
+  ],
+  [
+   "hp_alone",
+   "[warmly] A new kid is standing all alone at the park. What would a hero do?"
+  ],
+  [
+   "hp_alone_y",
+   "[excited] Yes! One kind word can make a new friend."
+  ]
+ ],
+ "b08": [
+  [
+   "hp_alone_1",
+   "Say, hi! Do you want to play?"
+  ],
+  [
+   "hp_alone_2",
+   "Point at the new kid."
+  ],
+  [
+   "hp_alone_3",
+   "Tell the new kid to go home."
+  ],
+  [
+   "hp_spill",
+   "[warmly] Oops! You spilled your milk on the floor. What would a hero do?"
+  ],
+  [
+   "hp_spill_y",
+   "[excited] Yes! Everybody spills. Heroes tell the truth and help clean up."
+  ],
+  [
+   "hp_spill_1",
+   "Tell a grown-up, and help clean it up."
+  ],
+  [
+   "hp_spill_2",
+   "Hide, and keep it a secret."
+  ],
+  [
+   "hp_spill_3",
+   "Blame the dog."
+  ],
+  [
+   "hp_ball",
+   "[warmly] Your ball rolled into the street. What would a hero do?"
+  ],
+  [
+   "hp_ball_y",
+   "[excited] Yes! Heroes stay safe. Never run into the street."
+  ],
+  [
+   "hp_ball_1",
+   "Stop, and get a grown-up."
+  ],
+  [
+   "hp_ball_2",
+   "Run into the street to get it."
+  ],
+  [
+   "hp_ball_3",
+   "Ride a bike into the street."
+  ],
+  [
+   "hp_hard",
+   "[warmly] This puzzle is really hard. What would a hero do?"
+  ],
+  [
+   "hp_hard_y",
+   "[excited] Yes! Hard things make your brain stronger."
+  ],
+  [
+   "hp_hard_1",
+   "Try a new way, or ask for help."
+  ],
+  [
+   "hp_hard_2",
+   "Throw the puzzle away."
+  ],
+  [
+   "hp_hard_3",
+   "Quit, and never try again."
+  ],
+  [
+   "hp_lost",
+   "[warmly] You are at the store, and you can't see your grown-up. What would a hero do?"
+  ],
+  [
+   "hp_lost_y",
+   "[excited] Yes! Stay in the store and tell a worker. They can help find your grown-up."
+  ],
+  [
+   "hp_lost_1",
+   "Stay inside, and tell a store worker."
+  ],
+  [
+   "hp_lost_2",
+   "Walk outside alone."
+  ]
+ ],
+ "b09": [
+  [
+   "hp_lost_3",
+   "Hide, and don't tell anyone."
+  ],
+  [
+   "hp_no",
+   "[warmly] Hmm. Would that help? Try another one."
+  ],
+  [
+   "or_go",
+   "[happy] Put these in order. Tap what happens first."
+  ],
+  [
+   "or_next",
+   "[warmly] What happens next?"
+  ],
+  [
+   "or_egg",
+   "[happy] First an egg, then a baby chick, then a big chicken!"
+  ],
+  [
+   "or_tree",
+   "[happy] First a seed, then a little plant, then a big tree!"
+  ],
+  [
+   "or_person",
+   "[happy] First a baby, then a boy, then a grandpa!"
+  ],
+  [
+   "or_cake",
+   "[happy] First you mix it, then you bake it, then you eat cake!"
+  ],
+  [
+   "or_shoes",
+   "[happy] First socks, then shoes, then you run!"
+  ],
+  [
+   "or_day",
+   "[happy] First the sun comes up, then it is day, then it is night!"
+  ],
+  [
+   "or_rain",
+   "[happy] First a cloud, then the rain, then a rainbow!"
+  ]
+ ],
+ "b10": [
+  [
+   "w_apple",
+   "apple."
+  ],
+  [
+   "w_bat",
+   "bat."
+  ],
+  [
+   "w_bed",
+   "bed."
+  ],
+  [
+   "w_box",
+   "box."
+  ],
+  [
+   "w_bug",
+   "bug."
+  ],
+  [
+   "w_bus",
+   "bus."
+  ],
+  [
+   "w_cab",
+   "cab."
+  ],
+  [
+   "w_can",
+   "can."
+  ],
+  [
+   "w_cap",
+   "cap."
+  ],
+  [
+   "w_cat",
+   "cat."
+  ],
+  [
+   "w_cup",
+   "cup."
+  ],
+  [
+   "w_dog",
+   "dog."
+  ],
+  [
+   "w_egg",
+   "egg."
+  ],
+  [
+   "w_fish",
+   "fish."
+  ],
+  [
+   "w_fox",
+   "fox."
+  ],
+  [
+   "w_goat",
+   "goat."
+  ],
+  [
+   "w_hat",
+   "hat."
+  ],
+  [
+   "w_igloo",
+   "igloo."
+  ],
+  [
+   "w_jet",
+   "jet."
+  ],
+  [
+   "w_kite",
+   "kite."
+  ],
+  [
+   "w_leg",
+   "leg."
+  ],
+  [
+   "w_lion",
+   "lion."
+  ],
+  [
+   "w_log",
+   "log."
+  ],
+  [
+   "w_map",
+   "map."
+  ],
+  [
+   "w_monkey",
+   "monkey."
+  ],
+  [
+   "w_net",
+   "net."
+  ]
+ ],
+ "b11": [
+  [
+   "w_nut",
+   "nut."
+  ],
+  [
+   "w_octopus",
+   "octopus."
+  ],
+  [
+   "w_pan",
+   "pan."
+  ],
+  [
+   "w_pen",
+   "pen."
+  ],
+  [
+   "w_pig",
+   "pig."
+  ],
+  [
+   "w_pin",
+   "pin."
+  ],
+  [
+   "w_queen",
+   "queen."
+  ],
+  [
+   "w_rat",
+   "rat."
+  ],
+  [
+   "w_rocket",
+   "rocket."
+  ],
+  [
+   "w_sun",
+   "sun."
+  ],
+  [
+   "w_tiger",
+   "tiger."
+  ],
+  [
+   "w_tub",
+   "tub."
+  ],
+  [
+   "w_umbrella",
+   "umbrella."
+  ],
+  [
+   "w_van",
+   "van."
+  ],
+  [
+   "w_web",
+   "web."
+  ],
+  [
+   "w_yo-yo",
+   "yo-yo."
+  ],
+  [
+   "w_zebra",
+   "zebra."
+  ],
+  [
+   "n_1",
+   "1."
+  ],
+  [
+   "n_2",
+   "2."
+  ],
+  [
+   "n_3",
+   "3."
+  ],
+  [
+   "n_4",
+   "4."
+  ],
+  [
+   "n_5",
+   "5."
+  ],
+  [
+   "n_6",
+   "6."
+  ],
+  [
+   "n_7",
+   "7."
+  ],
+  [
+   "n_8",
+   "8."
+  ],
+  [
+   "n_9",
+   "9."
+  ]
+ ],
+ "b12": [
+  [
+   "n_10",
+   "10."
+  ],
+  [
+   "n_11",
+   "11."
+  ],
+  [
+   "n_12",
+   "12."
+  ],
+  [
+   "n_13",
+   "13."
+  ],
+  [
+   "n_14",
+   "14."
+  ],
+  [
+   "n_15",
+   "15."
+  ],
+  [
+   "n_16",
+   "16."
+  ],
+  [
+   "n_17",
+   "17."
+  ],
+  [
+   "n_18",
+   "18."
+  ],
+  [
+   "n_19",
+   "19."
+  ],
+  [
+   "n_20",
+   "20."
+  ],
+  [
+   "sh_sq",
+   "square."
+  ],
+  [
+   "sh_rect",
+   "rectangle."
+  ],
+  [
+   "sh_tri",
+   "triangle."
+  ],
+  [
+   "sh_big",
+   "big triangle."
+  ],
+  [
+   "l_a",
+   "Ay."
+  ],
+  [
+   "l_b",
+   "Bee."
+  ],
+  [
+   "l_c",
+   "See."
+  ],
+  [
+   "l_d",
+   "Dee."
+  ],
+  [
+   "l_e",
+   "Ee."
+  ],
+  [
+   "l_f",
+   "Eff."
+  ],
+  [
+   "l_g",
+   "Jee."
+  ],
+  [
+   "l_h",
+   "Aitch."
+  ],
+  [
+   "l_i",
+   "Eye."
+  ],
+  [
+   "l_j",
+   "Jay."
+  ],
+  [
+   "l_k",
+   "Kay."
+  ]
+ ],
+ "b13": [
+  [
+   "l_l",
+   "Ell."
+  ],
+  [
+   "l_m",
+   "Em."
+  ],
+  [
+   "l_n",
+   "En."
+  ],
+  [
+   "l_o",
+   "Oh."
+  ],
+  [
+   "l_p",
+   "Pee."
+  ],
+  [
+   "l_q",
+   "Cue."
+  ],
+  [
+   "l_r",
+   "Ar."
+  ],
+  [
+   "l_s",
+   "Ess."
+  ],
+  [
+   "l_t",
+   "Tee."
+  ],
+  [
+   "l_u",
+   "You."
+  ],
+  [
+   "l_v",
+   "Vee."
+  ],
+  [
+   "l_w",
+   "Double you."
+  ],
+  [
+   "l_x",
+   "Ex."
+  ],
+  [
+   "l_y",
+   "Why."
+  ],
+  [
+   "l_z",
+   "Zee."
+  ]
+ ]
+}

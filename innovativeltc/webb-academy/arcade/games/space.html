@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planet Hopper</title>
+<meta name="claude:search" content="A solar system science game for kids. You fly a small ship from Earth to the Moon and every planet, dodge space rocks, answer questions at glowing gates and do a job at each stop, such as jumping in real gravity. Easier and harder question sets, bright cartoon planets, made for tablets.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#17123f;--ink:#1b1b33;--deep:#2a2170;--soft:#e9e6fb;--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);color-scheme:light;font:17px/1.45 "Arial Rounded MT Bold",ui-rounded,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:var(--ink);border:0;min-height:48px;padding:8px 16px;border-radius:11px;background:var(--soft);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--sun)}button.on{background:var(--deep);color:#fff}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+#side{position:absolute;right:0;top:0;bottom:0;width:310px;background:#fff;padding:30px 22px 20px;overflow:auto}
+#side h1{font-size:33px;line-height:1.05;font-weight:400;margin:0 0 12px}#side p{margin:0 0 16px}
+#side button{width:100%;margin:0 0 10px}#side .go{min-height:66px;font-size:25px}
+.pair{display:flex}.pair button+button{margin-left:8px!important}
+#hud{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;padding:6px 10px;background:var(--deep);color:#fff;font-size:16px}
+#hud button{min-height:42px;margin-left:12px;padding:4px 14px}#track{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.22);margin:0 14px;overflow:hidden}#bar{height:100%;width:0;background:var(--sun)}
+#hud{display:none}#ask{display:none;position:absolute;left:0;right:0;top:0;height:0}
+.q{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:94%;max-width:780px;background:#fff;border-radius:12px;padding:10px 16px;font-size:20px;line-height:1.3;display:flex;align-items:center}
+.q span{flex:1}.q button{flex:none;margin-left:12px;font-size:14px;min-height:44px}
+.lane{position:absolute;right:7%;width:52%;max-width:520px;transform:translateY(-50%);min-height:72px;font-size:22px;line-height:1.2;background:var(--sun)}
+#toast{border:3px solid rgba(255,255,255,.85);position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-radius:11px;width:max-content;max-width:90%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+#veil{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(10,14,30,.55);display:none;align-items:center;justify-content:center;padding:14px}#veil.show{display:flex}
+#card{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:100%;overflow:auto;padding:22px 24px}
+#card h2{margin:0 0 10px;font-size:28px;line-height:1.1;font-weight:400}#card p{margin:0 0 12px}.how{color:#4b5563}
+.btns{display:flex;flex-wrap:wrap;margin:8px -4px -4px}.btns button{flex:1 1 auto;margin:4px}
+.st{width:22px;height:22px;vertical-align:-4px;fill:#d5dae1}.st.on{fill:#f5b400}.big .st{width:62px;height:62px;margin-right:6px}
+@media(max-aspect-ratio:21/20){#side{left:0;top:auto;width:auto;padding:16px 18px 10px;max-height:52%}#side h1{font-size:26px;margin-bottom:6px}#side p{margin-bottom:10px}#side .go{min-height:54px}}
+@media(max-width:600px){.q{font-size:16px;padding:8px 12px}.lane{right:4%;width:60%;font-size:17px}#hud{font-size:14px}#trip{max-width:32%;line-height:1.1}#track{margin:0 8px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game picture"></canvas>
+<div id="side"></div>
+<div id="hud"><span id="trip"></span><div id="track"><div id="bar"></div></div><span id="got"></span><button id="quit">Leave</button></div>
+<div id="ask"></div>
+<div id="toast" role="status"></div>
+<div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+'use strict';
+/* ============ WEBB ACADEMY LINK ============
+   Opened inside the Academy (games/x.html#academy), saves go to the explorer's profile. On its own, they stay in this browser. */
+const LINK={on:location.hash==='#academy'&&window.parent!==window,data:{},level:null,muted:false,ver:'',flush(){},stop(){},
+  send(m){if(LINK.on)window.parent.postMessage(Object.assign({academy:1},m),'*')},
+  start(boot){
+    if(!LINK.on)return boot();let up=false;
+    window.addEventListener('message',e=>{const m=e.data;if(e.source!==window.parent||!m||m.academy!==1)return;
+      if(m.type==='start'&&!up){up=true;LINK.data=m.save||{};LINK.level=m.level;LINK.muted=!!m.muted;LINK.ver=m.ver||'';boot()}
+      if(m.type==='flush'){LINK.flush();LINK.send({type:'flushed'})}
+      if(m.type==='stop')LINK.stop()});
+    let t=0;const ping=()=>{if(Date.now()-t>4000){t=Date.now();LINK.send({type:'touch'})}};
+    ['touchstart','touchmove','mousedown','mousemove','keydown'].forEach(n=>window.addEventListener(n,ping,{passive:true,capture:true}));
+    LINK.send({type:'ready'});
+  }};
+const store={get(k){if(LINK.on)return LINK.data[k]||null;try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){if(LINK.on){if(LINK.data[k]!==v){LINK.data[k]=v;LINK.send({type:'save',key:k,value:v})}return true}try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+
+/* ============ SOLAR SYSTEM GAME: trips, questions, facts, drawings ============
+   Each question is [question, right answer, wrong answer, why]. First list is Explorer, second is Expert. */
+const PL={mercury:['#b9a48f','#8f7b69'],venus:['#f2cf84','#d99a45'],earth:['#3f9be0','#2467ae'],moon:['#d9dbe2','#a9adba'],mars:['#e0693c','#a9432a'],jupiter:['#ecc79a','#c78a5a'],saturn:['#f0d79a','#cfa35c'],uranus:['#9fe3e3','#62b9c4'],neptune:['#4c7df0','#2c4fb8']};
+const NAMES={mercury:'Mercury',venus:'Venus',earth:'Earth',moon:'Moon',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune'};
+function planet(id,x,y,r){
+  const c=PL[id],ring=(a,b,front,rot,col)=>{G.save();G.translate(x,y);G.rotate(rot);G.beginPath();G.ellipse(0,0,a,b,0,front?0:Math.PI,front?Math.PI:TAU);G.lineWidth=r*(id==='saturn'?.34:.05);G.strokeStyle=col;G.stroke();if(id==='saturn'){G.beginPath();G.ellipse(0,0,a*1.02,b*1.02,0,front?0:Math.PI,front?Math.PI:TAU);G.lineWidth=r*.05;G.strokeStyle='#8d6f3c';G.stroke()}G.restore()};
+  if(id==='saturn')ring(r*1.85,r*.55,false,-.25,'#d8bd84');if(id==='uranus')ring(r*1.6,r*.4,false,1.4,'#d8f4f4');
+  G.save();G.beginPath();G.arc(x,y,r,0,TAU);G.fillStyle=c[0];G.fill();G.clip();const o=(a,b,w,h,k,t)=>oval(x+a*r,y+b*r,w*r,h*r,k,t),band=(b,h,k)=>{G.fillStyle=k;G.fillRect(x-r,y+b*r,r*2,h*r)};
+  if(id==='mercury'||id==='moon')for(const q of[[-.4,-.3,.24],[.3,-.5,.15],[.15,.2,.3],[-.5,.4,.16],[.6,.1,.12],[-.05,.7,.14]]){o(q[0],q[1],q[2],q[2],c[1]);o(q[0]+.03,q[1]+.04,q[2]*.8,q[2]*.8,id==='moon'?'#bfc2cd':'#a08b78')}
+  if(id==='venus'){for(let i=0;i<6;i++)o(-.2+(i%2)*.4,-.8+i*.32,.9,.09,i%2?'#e3ac58':'#fbe3ad',-.12)}
+  if(id==='earth'){o(-.35,-.3,.42,.34,'#54b35a',.3);o(-.12,.35,.2,.42,'#54b35a',-.3);o(.55,-.15,.36,.45,'#54b35a',.2);o(.5,.55,.2,.12,'#54b35a');o(0,-.98,.6,.17,'#fff');o(0,1,.55,.15,'#fff');o(-.1,-.05,.5,.06,'rgba(255,255,255,.8)',-.1);o(.4,.3,.4,.05,'rgba(255,255,255,.8)',.1)}
+  if(id==='mars'){o(.1,.1,.7,.16,c[1],.15);o(-.5,-.35,.3,.13,c[1],-.2);o(.5,.55,.35,.12,c[1]);o(-.2,.45,.14,.14,'#c9572f');o(0,-.98,.42,.14,'#fff')}
+  if(id==='jupiter'){band(-.72,.18,'#d49a6a');band(-.36,.24,'#b8734a');band(.1,.2,'#d49a6a');band(.42,.14,'#b8734a');band(.72,.16,'#d49a6a');o(.32,.3,.27,.16,'#fbe6cc');o(.32,.3,.22,.125,'#c8432e')}
+  if(id==='saturn'){band(-.6,.16,'#e2bf79');band(-.15,.2,'#dcb46a');band(.35,.16,'#e2bf79')}
+  if(id==='uranus')o(-.2,-.2,.5,.6,'rgba(255,255,255,.18)',.4);
+  if(id==='neptune'){o(-.2,.1,.3,.14,'#2747a8');o(.3,-.35,.4,.05,'#cfe0ff',-.1);o(-.1,.5,.45,.05,'#8fb0ff',.1);o(-.1,.27,.2,.03,'#fff')}
+  G.beginPath();G.arc(x-r*.45,y-r*.45,r*1.55,0,TAU);G.arc(x,y,r*1.3,0,TAU,true);G.fillStyle='rgba(12,8,45,.34)';G.fill('evenodd');G.restore();
+  if(id==='saturn')ring(r*1.85,r*.55,true,-.25,'#ead3a0');if(id==='uranus')ring(r*1.6,r*.4,true,1.4,'#d8f4f4');
+}
+const STARS=[];for(let i=0;i<130;i++)STARS.push([Math.random(),Math.random(),Math.random()]);
+function sky(off,top,bot,day){const g=G.createLinearGradient(0,0,0,H);g.addColorStop(0,top||'#17123f');g.addColorStop(1,bot||'#3a2473');G.fillStyle=g;G.fillRect(0,0,W,H);if(!day)for(const s of STARS){const X=((s[0]*W-(off||0)*(.05+s[2]*.2))%W+W)%W;circ(X,s[1]*H,.7+s[2]*1.5,'rgba(255,255,255,'+(.4+s[2]*.6)+')')}}
+const ROCKY={moon:['#0d0b26','#1d1a40','#c9ccd6','#a3a7b5'],mercury:['#0d0b26','#2a1f3d','#a8937f','#7f6c5b'],venus:['#d9822f','#f5c877','#b8652c','#8f4a20'],mars:['#d99a78','#f1c6a2','#c4552f','#97391f']};
+const ground=id=>g=>{const c=ROCKY[id];for(let i=0;i<7;i++){const X=i*W/6;G.beginPath();G.moveTo(X-W*.16,g);G.quadraticCurveTo(X,g-60-(i*37)%70,X+W*.16,g);G.fillStyle=c[3];G.globalAlpha=.55;G.fill();G.globalAlpha=1}G.fillStyle=c[2];G.fillRect(0,g,W,H-g);for(let i=0;i<12;i++){const X=((i*173-now*W*.17)%(W+100)+W+100)%(W+100)-50;oval(X,g+18+(i*29)%Math.max(30,H-g-20),18+(i*7)%16,5+(i%3)*2,c[3])}};
+const jump=(id,g,intro)=>({type:'jump',g:g,need:5,title:'Jump on '+(id==='moon'?'the Moon':NAMES[id]),intro:intro,say:'Tap to jump. Grab 5 samples and watch how high you go.',ground:ground(id)});
+const ORDER={Mercury:[42,-24,6],Venus:[-14,-27,9],Earth:[14,22,9],Mars:[-46,22,7],Jupiter:[-46,-15,13],Saturn:[44,14,10],Uranus:[16,-8,9],Neptune:[-15,6,9]};
+
+const GAME={
+  key:'planet-hopper',voice:'space',title:'Planet Hopper',walls:false,pulse:false,goodName:'Fuel',
+  hello:'Fly from Earth to the Moon and every planet, then find your way home.',
+  finished:'You visited every planet and made it home. Replay any trip to earn three stars.',
+  how:'Drag up and down to steer. Grab fuel cells. Stay away from the space rocks.',
+  helpText:'Shield on for a few seconds.',badText:'Space rocks cost you fuel. Real space is much emptier than this.',
+  trips:[
+   {id:'moon',name:'Moon',title:'Earth to the Moon',brief:'Our first stop is the closest one. The Moon goes around Earth, and it has almost no air. Its gravity, the pull that holds you down, is only one sixth as strong as Earth\'s.',
+    forks:[[['What does the Moon go around?','Earth','Mars','The Moon circles Earth about once a month.'],['Why does moonlight shine?','It reflects light from the Sun','It is on fire','The Moon makes no light. It bounces sunlight to us.']],
+           [['Moon gravity is one sixth of Earth\'s. A rock weighs 60 pounds on Earth. What does it weigh on the Moon?','10 pounds','54 pounds','60 ÷ 6 = 10 pounds.'],['Why do footprints on the Moon last so long?','There is no wind or rain','The dust is made of glue','With almost no air there is no weather to wash them away.']]],
+    job:jump('moon',.166,'Your legs push just as hard as they do on Earth, but the Moon pulls much less. Tap to jump and grab the samples.'),
+    fact:'On the Moon you could jump about six times as high as on Earth. Astronauts\' footprints are still there.'},
+   {id:'venus',name:'Venus',title:'Moon to Venus',brief:'Now we fly toward the Sun. Venus is close to Earth\'s size, but thick air traps heat like a blanket. It is the hottest planet, around 900 degrees Fahrenheit.',
+    forks:[[['Which planet is the hottest?','Venus','Neptune','Venus has thick air that traps heat.'],['Which way is Venus from Earth?','Toward the Sun','Away from the Sun','Venus is the second planet. Earth is the third.']],
+           [['Mercury is closer to the Sun. Why is Venus hotter?','Its thick air traps heat','It is made of fire','Thick carbon dioxide air holds the heat in, day and night.'],['A day on Venus is 243 Earth days. Its year is 225. Which is longer?','Its day','Its year','243 is more than 225, by 18 days.']]],
+    job:jump('venus',.907,'Your suit is heat-proof. A real one would not last here. Venus pulls almost as hard as Earth does, so see how high you get.'),
+    fact:'Venus spins so slowly that one of its days is longer than its whole year. It also spins backward from most planets.'},
+   {id:'mercury',name:'Mercury',title:'Venus to Mercury',brief:'Mercury is the smallest planet and the closest to the Sun. It zips all the way around the Sun in just 88 Earth days. With almost no air, it bakes in the day and freezes at night.',
+    forks:[[['Which planet is closest to the Sun?','Mercury','Saturn','Mercury is first in line.'],['Mercury is the ___ planet.','Smallest','Biggest','Mercury is only a little bigger than our Moon.']],
+           [['Mercury circles the Sun in 88 days. About how many trips in one Earth year?','4','12','88 × 4 = 352, which is close to 365.'],['Why does Mercury get so cold at night?','It has almost no air to hold heat','It moves far from the Sun every night','Air acts like a blanket. Mercury barely has any.']]],
+    job:jump('mercury',.378,'Mercury is small, so it does not pull very hard. Tap to jump and grab the samples.'),
+    fact:'A year on Mercury is just 88 Earth days. If you lived there, you would have a birthday about every three months.'},
+   {id:'mars',name:'Mars',title:'Mercury to Mars',brief:'Mars is red because its dust is full of rust. Rovers drive around up there right now. It has the tallest volcano we know of on any planet, called Olympus Mons.',
+    forks:[[['Why is Mars red?','Rusty dust','Red paint','The dust has iron in it, and it rusted.'],['What do we call robots that drive on Mars?','Rovers','Submarines','Rovers roll around, take pictures and study rocks.']],
+           [['A rock weighs 100 pounds on Earth. Mars pulls 38 percent as hard. What does it weigh there?','38 pounds','138 pounds','38 percent of 100 is 38.'],['Is Mars closer to the Sun than Earth, or farther?','Farther','Closer','Mars is fourth. Earth is third.']]],
+    job:jump('mars',.378,'Mars pulls a bit more than a third as hard as Earth. Tap to jump and grab the samples.'),
+    fact:'Olympus Mons on Mars is more than twice as tall as Mount Everest.'},
+   {id:'jupiter',name:'Jupiter',title:'Mars to Jupiter',brief:'We cross the asteroid belt to the biggest planet. Jupiter is a gas giant, which means there is no solid ground to stand on. Its Great Red Spot is a storm wider than Earth.',
+    forks:[[['Which planet is the biggest?','Jupiter','Mars','All the other planets could fit inside Jupiter.'],['Could you stand on Jupiter?','No, it is mostly gas','Yes, on the grass','A gas giant has no solid ground.']],
+           [['Jupiter spins once in about 10 hours. How many Jupiter days in 40 hours?','4','400','40 ÷ 10 = 4.'],['What is mostly between Mars and Jupiter?','Empty space, with asteroids far apart','A solid wall of rock','Movies crowd it. Real asteroids are usually very far apart.']]],
+    job:{type:'spots',title:'Tour of Jupiter',intro:'We cannot land, so we look. Tap what each clue describes.',w:140,h:105,draw(){planet('jupiter',-12,0,46);circ(52,-26,8,'#e9eef7');G.strokeStyle='#b0744e';G.lineWidth=1;G.beginPath();G.moveTo(46,-29);G.lineTo(58,-23);G.moveTo(48,-21);G.lineTo(55,-32);G.stroke();circ(54,24,9,'#f1d552');circ(51,21,2,'#c9662a');circ(57,27,1.600,'#c9662a')},spots:{'Great Red Spot':[3,14,11],'Dark belt':[-34,-11,9],'Bright zone':[-14,-21,9],'Europa':[52,-26,9],'Io':[54,24,10]},
+      prompts:[['A storm wider than Earth that has lasted for well over 100 years.','Great Red Spot','It has been watched for well over 100 years.'],['A dark brown stripe of clouds.','Dark belt','The dark stripes are called belts.'],['A light stripe of high, icy clouds.','Bright zone','The light stripes are called zones.'],['An icy moon with cracks. It may hide an ocean under the ice.','Europa','Scientists want to know if that ocean could support life.'],['A yellow moon covered in volcanoes.','Io','Io has more active volcanoes than anywhere else we know.']]},
+    fact:'Jupiter is so big that all the other planets could fit inside it.'},
+   {id:'saturn',name:'Saturn',title:'Jupiter to Saturn',brief:'Saturn\'s rings look solid, but they are billions of separate pieces, mostly water ice. Some are tiny like sand. Some are as big as a house.',
+    forks:[[['What are Saturn\'s rings mostly made of?','Ice','Gold','They are chunks of water ice, with some rock and dust.'],['Are the rings one solid piece?','No, billions of pieces','Yes, like a plate','They look solid only because we are far away.']],
+           [['Saturn takes about 29 Earth years to circle the Sun. How long for 2 trips?','58 years','31 years','29 × 2 = 58.'],['Saturn is less dense than water. In a giant bathtub it would','Float','Sink','Things less dense than water float.']]],
+    job:{type:'tap',title:'Sample the rings',need:9,intro:'Fly through the rings and tap the ice chunks to collect them. Leave the rocks and the little moons.',say:'Tap the ice chunks.',good:['Ice chunk'],bad:{'Dusty rock':'That is rock. The rings have a little, but we want ice.','Tiny moon':'Leave that one. Little moons help keep the rings in shape.'}},
+    fact:'Saturn\'s rings are mostly ice. Saturn is so light for its size that it would float in water.'},
+   {id:'uranus',name:'Uranus',title:'Saturn to Uranus',brief:'Uranus is an ice giant, and it rolls around the Sun on its side. A gas called methane makes it blue-green. Methane soaks up red light and lets blue-green light bounce back.',
+    forks:[[['What is strange about how Uranus spins?','It is tipped on its side','It does not spin at all','It is tipped so far over that it seems to roll.'],['What color is Uranus?','Blue-green','Purple stripes','Methane gas gives it that color.']],
+           [['Uranus takes 84 years to circle the Sun. It has 4 seasons. How long is each one?','21 years','42 years','84 ÷ 4 = 21.'],['Methane makes Uranus blue-green by soaking up which light?','Red','Blue','With red light gone, blue-green is what is left to see.']]],
+    job:{type:'tap',title:'Catch the color',need:9,intro:'Most of the air here is hydrogen and helium, which you cannot see. Tap the methane. That is the gas that makes the color.',say:'Tap the methane.',good:['Methane'],bad:{'Hydrogen':'Hydrogen is most of the air here, but it has no color.','Helium':'Helium fills balloons. It has no color.'}},
+    fact:'Uranus is tipped on its side. Near its poles, winter night can last about 21 years, and so can summer day.'},
+   {id:'neptune',name:'Neptune',title:'Uranus to Neptune',brief:'This is the last planet, and it is dark, cold and windy. Its winds can blow faster than 1,200 miles an hour. That is faster than sound travels on Earth.',
+    forks:[[['Which planet is farthest from the Sun?','Neptune','Venus','Neptune is number eight, the last planet.'],['What is Neptune famous for?','Super fast winds','Warm beaches','It has the fastest winds of any planet.']],
+           [['Neptune was found in 1846. It takes 165 years to circle the Sun. When did it finish its first trip since then?','2011','1981','1846 + 165 = 2011.'],['Neptune is about 30 times as far from the Sun as Earth. What does the Sun look like from there?','Small, like a very bright star','Bigger than from Earth','The farther you are, the smaller it looks.']]],
+    job:{type:'hold',title:'Drop a probe',need:4,intro:'Press and hold to send the probe down into the wind. When it gets deep enough, let go to bring it back up. Do that 4 times.',say:'Take 4 wind readings.',up:'Going down',down:'Now let go',
+      draw(x,y,s,lv,j){for(let i=0;i<22;i++){const Y=y-s*.7+i*s*.085,X=((i*331+now*(300+i%5*140))%(W+300))-150;G.fillStyle=i%2?'rgba(255,255,255,.35)':'rgba(180,210,255,.3)';G.fillRect(X,Y,90+i%4*50,4)}const Y=y-s*.6+lv*s*1.350,X=x+Math.sin(now*9)*lv*12;G.strokeStyle='#fff';G.lineWidth=2;G.beginPath();G.moveTo(x,y-s*.95);G.lineTo(X,Y);G.stroke();circ(X,Y,s*.11,'#ffc93c');G.fillStyle='#e9e6fb';G.fillRect(X-s*.14,Y-s*.02,s*.28,s*.05);circ(X,Y-s*.03,s*.045,'#2a2170');for(let i=0;i<4;i++)star(x+(i-1.500)*s*.25,y-s*.98,s*.09,i<j.n?'#ffc93c':'rgba(255,255,255,.3)');words('Wind '+Math.round(200+lv*1000)+' miles an hour',x,y+s*.95,20,'#fff')}},
+    fact:'Neptune takes 165 Earth years to go around the Sun once. Nobody has ever lived a whole Neptune year.'},
+   {id:'earth',name:'Earth',title:'Neptune to home',brief:'Time to go home. Earth is the third planet, and the only place we know of with living things. It has air to breathe and water in oceans, lakes and rain.',
+    forks:[[['Which number planet is home?','Third','Eighth','Mercury, Venus, Earth. We are third.'],['What does Earth have that we need to live?','Air and liquid water','Rings and moons','Earth is just right for both.']],
+           [['Sunlight takes about 8 minutes and 20 seconds to reach Earth. How many seconds is that?','500','820','8 × 60 = 480, and 480 + 20 = 500.'],['What causes day and night?','Earth spinning','The Sun turning off','Earth spins once a day, so your side turns toward the Sun and away again.']]],
+    job:{type:'spots',title:'Put the planets in order',under:true,intro:'The planets are all mixed up. Tap them in order, starting closest to the Sun. The sizes and distances here are not real.',w:130,h:88,draw(n){Object.keys(ORDER).forEach(k=>{const o=ORDER[k];planet(k.toLowerCase(),o[0],o[1],o[2]*(k==='Saturn'?.72:.95))})},spots:ORDER,
+      prompts:['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'].map((n,i)=>[i?'What comes after '+['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus'][i-1]+'?':'Which planet is closest to the Sun?',n,n+' is number '+(i+1)+'.'])},
+    fact:'Earth is the only place we know of with living things. The sunlight you see left the Sun about 8 minutes ago.'}
+  ],
+  /* ---- the map ---- */
+  at:{mercury:[.2,.33,.022],venus:[.26,.63,.036],earth:[.38,.4,.04],moon:[.46,.29,.018],mars:[.46,.74,.03],jupiter:[.62,.42,.085],saturn:[.72,.78,.055],uranus:[.8,.2,.048],neptune:[.9,.5,.045]},
+  spots(a){return Object.keys(this.at).map(id=>{const p=this.at[id],k=Math.min(a.w,a.h*1.2);return{id:id,name:NAMES[id],about:'We will get here soon.',x:a.x+a.w*p[0],y:a.y+a.h*p[1],q:k*p[2],r:Math.max(26,k*p[2]*1.200)}})},
+  drawHub(a){
+    sky(now*20);const sx=a.x-a.w*.06,sy=a.y+a.h*.5,nx=nextTrip(),k=Math.min(a.w,a.h*1.2);
+    G.lineWidth=1.500;G.strokeStyle='rgba(255,255,255,.17)';for(const s of this.spots(a))if(s.id!=='moon'){G.beginPath();G.arc(sx,sy,Math.hypot(s.x-sx,s.y-sy),-1.400,1.400);G.stroke()}
+    circ(sx,sy,k*.2+Math.sin(now)*3,'rgba(255,170,50,.25)');circ(sx,sy,k*.17,'#ffb02e');circ(sx,sy,k*.14,'#ffd45c');
+    const fs=clamp(k/42,12,18);
+    for(const s of this.spots(a)){const t=this.trips.find(q=>q.id===s.id),open=openTrip(t)||s.id==='earth';if(!open)G.globalAlpha=.42;planet(s.id,s.x,s.y,s.q);G.globalAlpha=1;
+      if(t===nx){G.beginPath();G.arc(s.x,s.y,s.r+7+Math.sin(now*4)*3,0,TAU);G.lineWidth=5;G.strokeStyle='#ffc93c';G.stroke()}
+      const ly=s.id==='moon'?s.y-s.r-fs*.6:s.y+s.r+fs*1.200;tag(s.name,s.x,ly,fs,t===nx?'#ffc93c':open?'#fff':'rgba(255,255,255,.55)','#1b1b33');if(P.done[s.id])for(let i=0;i<3;i++)star(s.x-fs+i*fs,ly+(s.id==='moon'?-1:1)*fs*1.450,fs*.46,i<P.done[s.id]?'#ffc93c':'rgba(255,255,255,.3)')}
+    words('Sizes and distances are not real. Space is far bigger.',a.x+a.w/2,a.y+a.h-16,13,'rgba(255,255,255,.75)');
+  },
+  /* ---- the flight ---- */
+  rideBack(r){sky(r.x);const d=clamp((r.x-3200)/2600,0,1);planet(r.t.id,W*1.05+(1-d)*W*.5,H*.4,H*(.1+.16*d));const prev=this.trips[this.trips.indexOf(r.t)-1],id=prev?prev.id:'earth';if(r.x<1500)planet(id,W*.1-r.x*.35,H*.72,H*.2);
+    G.strokeStyle='rgba(255,255,255,.3)';G.lineWidth=2;G.beginPath();for(let i=0;i<14;i++){const X=((i*157-r.x*1.500)%(W+200)+W+200)%(W+200)-100,Y=(i*89+40)%H;G.moveTo(X,Y);G.lineTo(X+30+r.sp*.12,Y)}G.stroke()},
+  drawFork(sx,m,hf,f){for(const s of['top','bot']){const y=m(sx)+(s==='top'?-1:1)*hf*.55,x=sx+130,good=f.state===2&&f.right===s;for(let i=0;i<3;i++){G.beginPath();G.ellipse(x+i*16,y,hf*.13,hf*.42,0,0,TAU);G.lineWidth=9-i*2;G.strokeStyle=good?['#ffc93c','#ffdf85','#fff'][i]:['#7fd4ff','#a99bff','#e9e6fb'][i];G.stroke()}if(f.state===2)tag(f[s],x+20,y-hf*.5,17,good?'#ffc93c':'rgba(255,255,255,.8)','#1b1b33')}},
+  item(i,x,y){if(i.k==='good'){const Y=y+Math.sin(now*4+i.x)*3;G.fillStyle='#fff';G.fillRect(x-10,Y-16,20,32);G.fillStyle='#33d17a';G.fillRect(x-10,Y-9,20,18);G.fillStyle='#c9c4ea';G.fillRect(x-6,Y-21,12,5);G.beginPath();G.moveTo(x+3,Y-8);G.lineTo(x-5,Y+1);G.lineTo(x,Y+1);G.lineTo(x-3,Y+8);G.lineTo(x+5,Y-1);G.lineTo(x,Y-1);G.fillStyle='#fff';G.fill()}
+    else if(i.k==='help'){circ(x,y,27,'rgba(127,212,255,.35)');G.lineWidth=4;G.strokeStyle='#7fd4ff';G.beginPath();G.arc(x,y,27,0,TAU);G.stroke();star(x,y,15,'#fff')}
+    else{G.save();G.translate(x,y);G.rotate(now*(i.s-.5)*2+i.s*6);G.beginPath();for(let k=0;k<9;k++){const q=29*(.8+.2*Math.sin(k*2.500+i.s*9));G.lineTo(Math.cos(k*TAU/9)*q,Math.sin(k*TAU/9)*q)}G.closePath();G.fillStyle='#8a7a86';G.fill();circ(-8,-6,7,'#6b5d69');circ(9,5,5,'#6b5d69');circ(2,-14,3.500,'#6b5d69');G.restore()}},
+  hero(r){const f=14+Math.random()*10+r.sp*.04;G.beginPath();G.moveTo(-30,-9);G.lineTo(-30-f*1.600,0);G.lineTo(-30,9);G.fillStyle='#ff8a2b';G.fill();G.beginPath();G.moveTo(-30,-5);G.lineTo(-30-f*.8,0);G.lineTo(-30,5);G.fillStyle='#ffe27a';G.fill();
+    G.fillStyle='#e8432f';G.beginPath();G.moveTo(-12,-12);G.lineTo(-34,-30);G.lineTo(-30,-6);G.moveTo(-12,12);G.lineTo(-34,30);G.lineTo(-30,6);G.fill();G.beginPath();G.moveTo(-30,-14);G.quadraticCurveTo(14,-24,42,0);G.quadraticCurveTo(14,24,-30,14);G.closePath();G.fillStyle='#fff';G.fill();G.beginPath();G.moveTo(22,-13.500);G.quadraticCurveTo(34,-8,42,0);G.quadraticCurveTo(34,8,22,13.500);G.closePath();G.fillStyle='#e8432f';G.fill();circ(4,-1,10.500,'#2a2170');circ(4,-1,8,'#9fe0ff');circ(4,2,5,'#e8b48a');circ(2.500,1,1,'#222');circ(6,1,1,'#222')},
+  walker(m,air){const u=m*1.200/24;G.save();G.scale(u,u);G.lineCap='round';G.strokeStyle='#dfe3f2';G.lineWidth=4.500;const k=air?3:0;G.beginPath();G.moveTo(-2.500,-8);G.lineTo(-3-k,-2+k*.3);G.moveTo(2.500,-8);G.lineTo(3+k*.5,-2);G.stroke();G.lineWidth=3.600;G.beginPath();G.moveTo(-4,-13);G.lineTo(-7,air?-18:-8);G.moveTo(4,-13);G.lineTo(7,air?-18:-8);G.stroke();G.fillStyle='#e8432f';G.fillRect(-6.500,-15,3,8);G.fillStyle='#fff';G.fillRect(-5,-15,10,9);G.fillStyle='#4c7df0';G.fillRect(-2.500,-12,5,3);circ(0,-18.500,5.600,'#fff');oval(1,-18.500,4.200,3.600,'#ffc93c');oval(2,-19.500,1.600,1,'#fff3c4');G.restore()},
+  thing(k,x,y,r){
+    if(k==='Sample'){G.save();G.translate(x,y+Math.sin(now*4+x*.01)*2);G.beginPath();for(let i=0;i<6;i++)G.lineTo(Math.cos(i*TAU/6+.5)*r*(i%2?1:.8),Math.sin(i*TAU/6+.5)*r);G.closePath();G.fillStyle='#33d1b8';G.fill();G.beginPath();G.moveTo(-r*.4,-r*.5);G.lineTo(r*.3,-r*.3);G.lineTo(-r*.1,r*.3);G.fillStyle='#b8fff3';G.fill();G.restore()}
+    else if(k==='Ice chunk'){G.beginPath();[[-.8,-.3],[-.2,-.9],[.7,-.6],[.9,.3],[.2,.9],[-.7,.6]].forEach(p=>G.lineTo(x+p[0]*r,y+p[1]*r));G.closePath();G.fillStyle='#bfeaff';G.fill();G.beginPath();[[-.5,-.2],[-.1,-.7],[.5,-.4],[.1,.1]].forEach(p=>G.lineTo(x+p[0]*r,y+p[1]*r));G.closePath();G.fillStyle='#fff';G.fill()}
+    else if(k==='Dusty rock'){oval(x,y,r*.95,r*.75,'#9b7a5b',.3);circ(x-r*.3,y-r*.15,r*.2,'#7d5f45');circ(x+r*.35,y+r*.2,r*.15,'#7d5f45')}
+    else if(k==='Tiny moon')planet('moon',x,y,r*.85);
+    else if(k==='Methane'){for(const a of[.8,2.400,3.900,5.500])circ(x+Math.cos(a)*r*.65,y+Math.sin(a)*r*.65,r*.32,'#fff');circ(x,y,r*.52,'#18b3a6')}
+    else if(k==='Hydrogen'){circ(x-r*.3,y,r*.38,'#e9e6fb');circ(x+r*.3,y,r*.38,'#fff')}
+    else if(k==='Helium'){circ(x,y,r*.5,'#f6c7e0');circ(x-r*.15,y-r*.15,r*.13,'#fff')}},
+  jobBack(t){const c=ROCKY[t.id];if(c){sky(0,c[0],c[1],t.id==='venus'||t.id==='mars');if(t.id==='moon')planet('earth',W*.8,H*.3,H*.075);if(t.id==='mercury'){circ(W*.8,H*.3,H*.1,'#ffb02e');circ(W*.8,H*.3,H*.08,'#ffe08a')}if(t.id==='mars')circ(W*.8,H*.27,H*.03,'#fff6df');return}
+    if(t.id==='uranus'){sky(0,'#2f8f9c','#7fd3d6',true);for(let i=0;i<9;i++)oval((i*197+now*14)%(W+300)-150,H*(.2+i*.09),190,20,'rgba(255,255,255,.12)')}
+    else if(t.id==='neptune')sky(0,'#152a74','#3b66de',true);else{sky(now*30);if(t.id==='saturn'){G.lineWidth=30;for(let i=0;i<5;i++){G.strokeStyle='rgba(234,211,160,'+(.1+i*.05)+')';G.beginPath();G.ellipse(W*.5,H*1.500,W*.95+i*36,H*1.050+i*36,0,Math.PI,TAU);G.stroke()}}}}
+};
+
+/* ============ SHARED RIDE ENGINE (same in every science game) ============
+   A game file defines GAME: its trips, questions, facts and drawings. */
+const $=q=>document.querySelector(q),TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const cv=$('#c'),G=cv.getContext('2d');
+let W=0,H=0,now=0,quality=Math.min(2,window.devicePixelRatio||1),scene='hub',ride=null,job=null,player=1,P;
+const FONT='"Arial Rounded MT Bold",ui-rounded,"Trebuchet MS",sans-serif';
+
+/* ---- drawing helpers ---- */
+function circ(x,y,r,c){G.beginPath();G.arc(x,y,Math.max(0,r),0,TAU);G.fillStyle=c;G.fill()}
+function oval(x,y,a,b,c,rot){G.beginPath();G.ellipse(x,y,Math.max(0,a),Math.max(0,b),rot||0,0,TAU);G.fillStyle=c;G.fill()}
+function words(t,x,y,size,c,align){G.font=size+'px '+FONT;G.textAlign=align||'center';G.textBaseline='middle';G.fillStyle=c;G.fillText(t,x,y)}
+function tag(t,x,y,size,bg,fg){G.font=size+'px '+FONT;const w=G.measureText(t).width+size*1.1,h=size*1.65,r=h*.3;x=clamp(x,w/2+4,W-w/2-4);G.beginPath();G.moveTo(x-w/2+r,y-h/2);G.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);G.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);G.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);G.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);G.fillStyle=bg;G.fill();words(t,x,y+1,size,fg)}
+function star(x,y,r,c){G.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;G.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}G.closePath();G.fillStyle=c;G.fill()}
+
+/* ---- saved progress, one per player ---- */
+const key=n=>GAME.key+'-player-'+n;
+function load(n){player=n;P={v:1,level:LINK.on?(LINK.level?1:0):n===1?0:1,done:{}};try{const o=JSON.parse(store.get(key(n)));if(o&&o.v===1&&o.done)P={v:1,level:o.level?1:0,done:o.done}}catch(e){}store.set(GAME.key+'-current',String(n))}
+const save=()=>store.set(key(player),JSON.stringify(P));
+const nextTrip=()=>GAME.trips.find(t=>!P.done[t.id]);
+const openTrip=t=>!!P.done[t.id]||t===nextTrip();
+
+/* ---- talking out loud ---- */
+/* Every spoken line is a recording (ElevenLabs, Todd) in ../audio/<game>/<id>.mp3. talk() takes the ids to play in a row.
+   There is no device-voice backup on purpose: change a spoken line and its clip has to be recorded again. */
+const canTalk=()=>!LINK.muted,voice=new Audio();let clips=[];
+function hush(){clips=[];voice.pause()}
+function sayNext(){const id=clips.shift();if(!id)return;voice.src='../audio/'+GAME.voice+'/'+id+'.mp3?v='+LINK.ver;const p=voice.play();if(p)p.catch(()=>{})}
+function talk(ids){if(!canTalk())return;hush();clips=ids.slice();sayNext()}
+voice.onended=sayNext;voice.onerror=()=>{if(clips.length)sayNext();else toast('That recording did not load. Check the internet.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+
+/* ---- cards, messages ---- */
+function button(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;return b}
+function card(title,html,btns,read){const c=$('#card');c.innerHTML='<h2></h2><div class="body"></div><div class="btns"></div>';c.firstChild.textContent=title;c.children[1].innerHTML=html;
+  btns.forEach(b=>c.lastChild.appendChild(button(b[0],()=>{hush();b[1]()},b[2])));if(canTalk()&&read)c.lastChild.appendChild(button('Read to me',()=>talk(read)));$('#veil').className='show';c.scrollTop=0}
+const closeCard=()=>{$('#veil').className='';hush()};
+let toastT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(toastT);toastT=setTimeout(()=>t.className='',ms||2600)}
+const stars=n=>[1,2,3].map(i=>'<svg viewBox="0 0 24 24" class="st'+(i<=n?' on':'')+'"><path d="M12 2l3 7 7 .6-5.400 4.700 1.700 7.200L12 17.500 5.700 21.500l1.700-7.200L2 9.600 9 9z"/></svg>').join('');
+
+/* ============ HOME MAP ============ */
+function area(){const s=$('#side').getBoundingClientRect();return W>H*1.05?{x:0,y:0,w:W-s.width,h:H}:{x:0,y:0,w:W,h:H-s.height}}
+function goHub(){LINK.send({type:'trip',id:null});scene='hub';ride=job=null;$('#hud').style.display='none';$('#ask').style.display='none';$('#side').style.display='';closeCard();panel()}
+function panel(){
+  const n=nextTrip(),d=GAME.trips.filter(t=>P.done[t.id]).length,s=$('#side');s.innerHTML='<h1></h1><p></p>';
+  s.children[0].textContent=GAME.title;s.children[1].textContent=n?(d?d+' of '+GAME.trips.length+' trips done. Next: '+n.title+'.':GAME.hello):GAME.finished;
+  if(n)s.appendChild(button('Go',()=>brief(n),'go'));
+  if(!LINK.on){const r=document.createElement('div');r.className='pair';[1,2].forEach(i=>r.appendChild(button('Player '+i,()=>{load(i);panel()},player===i?'on':'')));s.appendChild(r)}
+  const l=document.createElement('div');l.className='pair';['Explorer','Expert'].forEach((t,i)=>l.appendChild(button(t,()=>{P.level=i;save();panel();toast(i?'Expert: harder questions with more math.':'Explorer: easier questions.')},P.level===i?'on':'')));s.appendChild(l);
+  s.appendChild(button('Fact book',book));
+}
+function book(){const l=GAME.trips.filter(t=>P.done[t.id]);card('Fact book',l.length?l.map(t=>'<p><b>'+t.name+'</b> '+stars(P.done[t.id])+'<br>'+t.fact+'</p>').join(''):'<p>Finish a trip to put your first fact in here.</p>',[['Close',closeCard,'go']],l.length?l.map(t=>t.id+'-fact'):null)}
+function brief(t){card(t.title,'<p>'+t.brief+'</p><p class="how">'+GAME.how+'</p>',[['Start',()=>{closeCard();startRide(t)},'go'],['Not now',closeCard]],[t.id+'-brief','how'])}
+
+/* ============ THE RIDE ============ */
+const LEN=5600,PX=()=>W*.27;
+const mid=x=>{const r=ride;let bend=Math.sin(x/420)*H*.055+Math.sin(x/170+1)*H*.02;return H*.54+bend*(GAME.walls?1:0)};
+const half=()=>H*(GAME.walls?.3:.37);
+function startRide(t){
+  LINK.send({type:'trip',id:t.id});
+  scene='ride';$('#side').style.display='none';$('#hud').style.display='flex';$('#trip').textContent=t.title;
+  ride={t:t,x:0,y:H*.54,ty:H*.54,vy:0,sp:0,got:0,max:0,hit:0,items:[],pops:[],shield:0,forks:t.forks[P.level].map((f,i)=>{const flip=Math.random()<.5;return{say:t.id+'-q'+(P.level+1)+(i+1)+(flip?'a':'b'),x:1950+i*2100,q:f[0],top:flip?f[1]:f[2],bot:flip?f[2]:f[1],right:flip?'top':'bot',why:f[3],state:0}}),tries:0};
+  for(let x=750;x<LEN-250;x+=rand(270,350)){
+    if(ride.forks.some(f=>x>f.x-420&&x<f.x+880))continue;
+    const a=rand(-.7,.7),b=clamp(a+rand(-.5,.5),-.75,.75),n=4;for(let i=0;i<n;i++)ride.items.push({k:'good',x:x+i*52,o:mix(a,b,i/(n-1)),r:17});ride.max+=n;
+    if(x>1100)ride.items.push({k:'bad',x:x+rand(20,170),o:a>0?rand(-.8,-.25):rand(.25,.8),r:26,s:Math.random()});
+  }
+  ride.items.push({k:'help',x:3500,o:rand(-.4,.4),r:24});
+}
+function stepRide(dt){
+  const r=ride,hf=half(),base=clamp(W*.3,210,330);
+  let f=r.forks.find(q=>q.state<2),want=base*(1+(GAME.pulse?Math.pow(Math.max(0,Math.sin(now*4.6)),6)*.5:0));
+  if(r.hit>0){r.hit-=dt;want*=.45}
+  if(f){const gap=f.x-(r.x+PX())-90;if(f.state===0&&gap<220){want=Math.min(want,Math.max(0,gap*1.6));if(gap<14){want=0;r.sp=0;f.state=1;ask(f)}}else if(f.state===1)want=0}
+  r.sp+=(want-r.sp)*Math.min(1,dt*6);r.x+=r.sp*dt;r.shield=Math.max(0,r.shield-dt);
+  const wx=r.x+PX(),c=mid(wx),inFork=r.forks.find(q=>q.state===2&&wx>q.x-110&&wx<q.x+640);
+  if(inFork)r.ty=c+(inFork.right==='top'?-1:1)*hf*.55;
+  const ty=clamp(r.ty,c-hf+34,c+hf-34),oy=r.y;r.y+=(ty-r.y)*Math.min(1,dt*7);r.vy=(r.y-oy)/Math.max(dt,.001);
+  for(const it of r.items){if(it.gone)continue;const X=it.x-r.x,Y=mid(it.x)+it.o*hf*.8;if(X<-60){it.gone=1;continue}
+    if(Math.abs(X-PX())<it.r+26&&Math.hypot(X-PX(),Y-r.y)<it.r+26){
+      if(it.k==='good'){it.gone=1;r.got++;r.pops.push({x:it.x,y:Y,t:0,s:'+1'})}
+      else if(it.k==='help'){it.gone=1;r.shield=7;toast(GAME.helpText)}
+      else if(!it.hit){it.hit=1;if(r.shield>0){it.gone=1;r.pops.push({x:it.x,y:Y,t:0,s:'Blocked'})}else{r.hit=.8;r.got=Math.max(0,r.got-2);r.pops.push({x:it.x,y:Y,t:0,s:'-2'});if(!r.told){r.told=1;toast(GAME.badText,3200)}}}}}
+  r.pops=r.pops.filter(p=>(p.t+=dt)<.8);
+  $('#bar').style.width=clamp(r.x/LEN*100,0,100)+'%';$('#got').textContent=GAME.goodName+' '+r.got;
+  if(r.x>=LEN){r.pts=r.got/r.max;startJob(r.t)}
+}
+function ask(f){
+  const q=$('#ask');q.innerHTML='<div class="q"><span></span></div>';q.querySelector('span').textContent=f.q;if(canTalk())q.firstChild.appendChild(button('Read to me',()=>talk([f.say])));
+  const c=mid(f.x+240),go=s=>{hush();if(s===f.right){f.state=2;q.style.display='none';toast(f.tried?'That is the one.':'Right! '+f.why,3600);if(!f.tried)ride.got+=3,ride.max+=3;else ride.max+=3}else{if(!f.tried){f.tried=1;ride.tries++}q.querySelector('.q span').textContent=f.why+' So which way?'}};
+  [['top',f.top,c-half()*.55],['bot',f.bot,c+half()*.55]].forEach(a=>{const b=button(a[1],()=>go(a[0]),'lane');b.style.top=a[2]+'px';q.appendChild(b)});q.style.display='block';
+}
+function drawRide(){
+  const r=ride,hf=half();GAME.rideBack(r,mid,hf);
+  for(const f of r.forks){const sx=f.x-r.x;if(sx<W+100&&sx>-1000)GAME.drawFork(sx,x=>mid(x+r.x),hf,f)}
+  for(const it of r.items){if(it.gone)continue;const X=it.x-r.x;if(X>W+60)continue;GAME.item(it,X,mid(it.x)+it.o*hf*.8)}
+  G.save();G.translate(PX(),r.y);G.rotate(clamp(r.vy*.0009,-.4,.4));if(r.hit>0)G.translate(Math.sin(now*50)*4,0);GAME.hero(r);G.restore();
+  if(r.shield>0){G.beginPath();G.arc(PX(),r.y,48,0,TAU);G.lineWidth=5;G.strokeStyle='rgba(255,255,255,'+(r.shield<2?.3+.4*Math.abs(Math.sin(now*8)):.8)+')';G.stroke()}
+  for(const p of r.pops)words(p.s,p.x-r.x,p.y-p.t*60,22,p.s[0]==='-'?'#ffd9d0':'#fff');
+}
+
+/* ============ JOBS AT EACH STOP ============ */
+function startJob(t){
+  scene='job';const d=t.job;job={d:d,t:t,n:0,miss:0,items:[],lv:0,full:false,time:0,need:d.type==='spots'?d.prompts.length:d.need};
+  $('#trip').textContent=t.name;jobText();
+  if(d.type==='tap')for(let i=0;i<8;i++)spawn(true,i);
+  if(d.type==='jump'){job.h=0;job.v=0;job.best=0;job.items=[{x:W*.8,y:sampleY(d)}]}
+  card(d.title,'<p>'+d.intro+'</p>',[['Start',closeCard,'go']],[t.id+'-job']);
+}
+function jobText(){const d=job.d;$('#ask').style.display='block';$('#ask').innerHTML='<div class="q"><span></span></div>';$('#ask span').textContent=d.type==='spots'?d.prompts[Math.min(job.n,job.need-1)][0]:d.say;if(canTalk()){const id=job.t.id+(d.type==='spots'?'-p'+(Math.min(job.n,job.need-1)+1):'-say');$('#ask').firstChild.appendChild(button('Read to me',()=>talk([id])))}$('#got').textContent=job.n+' of '+job.need;$('#bar').style.width=job.n/job.need*100+'%'}
+function score(){job.n++;jobText();if(job.n>=job.need){job.over=1;setTimeout(()=>{if(job&&job.over)finish()},900)}}
+function spawn(first,n){const d=job.d,goods=job.items.filter(i=>i.good&&!i.out).length,g=first?n%2===0:goods<3||Math.random()<.45,k=pickOne(g?d.good:Object.keys(d.bad));job.items.push({k:k,good:g,x:first?W*(.14+.24*(n%4))+rand(-20,20):rand(70,W-70),y:first?H*(n<4?.42:.72)+rand(-40,40):H+50,vx:rand(-22,22),vy:first?rand(-22,22):-rand(40,70),p:rand(0,9),s:0})}
+const sampleY=d=>rand(1.42,1.2+jumpH(d)*.9);
+const V0=3.13,jumpH=d=>V0*V0/2/(9.8*d.g);      // V0 gives a half-metre jump on Earth
+function stepJob(dt){
+  const j=job,d=j.d;j.time+=dt;
+  if(d.type==='tap'){for(const i of j.items){i.x+=i.vx*dt;i.y+=i.vy*dt;i.s=Math.max(0,i.s-dt);if(i.x<50||i.x>W-50)i.vx=i.x<50?Math.abs(i.vx):-Math.abs(i.vx);if(i.y<H*.3)i.vy=Math.abs(i.vy);if(i.y>H-60&&!i.out)i.vy=-Math.abs(i.vy);if(i.out)i.out+=dt*3}
+    j.items=j.items.filter(i=>!(i.out>2));while(j.items.filter(i=>!i.out).length<8&&!j.over)spawn()}
+  if(d.type==='hold'){j.lv=clamp(j.lv+(j.down?dt/1.5:-dt/1.3),0,1);if(j.lv>.93)j.full=true;if(j.full&&j.lv<.1&&!j.over){j.full=false;score()}}
+  if(d.type==='jump'){if(j.h>0||j.v>0){j.v-=9.8*d.g*dt;j.h+=j.v*dt;if(j.h<=0){j.h=0;j.v=0}j.best=Math.max(j.best,j.h)}
+    for(const i of j.items){i.x-=W*.17*dt;if(Math.abs(i.x-W*.3)<44&&i.y>j.h&&i.y<j.h+1.35&&!j.over){i.gone=1;score()}else if(i.x<-40)i.gone=1}
+    j.items=j.items.filter(i=>!i.gone);if(!j.items.length||j.items[j.items.length-1].x<W*.55)j.items.push({x:W+30,y:sampleY(d)})}
+}
+const spotXY=(d,s)=>{const k=Math.min(W*.92/d.w,(H-190)/d.h);return{x:W/2+s[0]*k,y:(H+140)/2+s[1]*k,r:Math.max(26,s[2]*k),k:k}};
+function drawJob(){
+  const j=job,d=j.d;GAME.jobBack(j.t);
+  if(d.type==='tap'){for(const i of j.items){const q=i.out?Math.max(0,1-i.out/2):1,x=i.x+(i.s?Math.sin(now*50)*6:0),y=i.y+Math.sin(now*2+i.p)*5;G.globalAlpha=q;GAME.thing(i.k,x,y,34*(2-q));G.globalAlpha=1;if(!i.out)tag(i.k,x,y+50,15,'rgba(255,255,255,.92)','#1b2430')}}
+  if(d.type==='spots'){const k=spotXY(d,[0,0,0]).k;G.save();G.translate(W/2,(H+140)/2);G.scale(k,k);d.draw(j.n);G.restore();
+    const cur=d.prompts[Math.min(j.n,j.need-1)][1];for(const id in d.spots){const s=spotXY(d,d.spots[id]);if(j.hint===id&&id===cur&&!j.over){G.beginPath();G.arc(s.x,s.y,s.r+6+Math.sin(now*6)*4,0,TAU);G.lineWidth=5;G.strokeStyle='#ffd033';G.stroke()}if(j.flash&&j.flash.id===id&&j.time-j.flash.t<.7){G.beginPath();G.arc(s.x,s.y,s.r*(1+(j.time-j.flash.t)),0,TAU);G.lineWidth=6;G.strokeStyle='#fff';G.stroke()}tag(id,s.x,s.y+(d.under?s.r+16:0),clamp(W/62,13,18),'rgba(255,255,255,.94)','#1b2430')}}
+  if(d.type==='hold'){d.draw(W/2,(H+100)/2,Math.min(W,H-120)*.4,j.lv,j);tag(j.down?d.up:j.full?d.down:'Press and hold',W/2,H-56,22,'#ffd033','#1b2430')}
+  if(d.type==='jump'){const g=H*.84,m=(g-150)/4.5,X=W*.3;d.ground(g);
+    const line=(h,c,t)=>{const y=g-(1.2+h)*m;G.setLineDash([10,9]);G.lineWidth=3;G.strokeStyle=c;G.beginPath();G.moveTo(X-70,y);G.lineTo(X+95,y);G.stroke();G.setLineDash([]);words(t,X+103,y,16,c,'left')};
+    line(.5,'#fff','Best jump on Earth');if(j.best>.05&&Math.abs(j.best-.5)>.12)line(j.best,'#ffd033','You here');
+    for(const i of j.items)GAME.thing('Sample',i.x,g-i.y*m,22);
+    G.save();G.translate(X,g-j.h*m);GAME.walker(m,j.h>0);G.restore();if(j.h===0&&!j.over)tag('Tap to jump',X,g+40,20,'#ffd033','#1b2430')}
+}
+function tapJob(x,y){
+  const j=job,d=j.d;if(j.over)return;
+  if(d.type==='hold')j.down=true;
+  if(d.type==='jump'&&j.h===0){j.v=V0;j.h=.001}
+  if(d.type==='tap'){let b=null,bd=62;for(const i of j.items)if(!i.out){const q=Math.hypot(i.x-x,i.y-y);if(q<bd){bd=q;b=i}}if(!b)return;if(b.good){b.out=.01;score()}else{b.s=.5;j.miss++;toast(d.bad[b.k],3600)}}
+  if(d.type==='spots'){let b=null,bd=1e9;for(const id in d.spots){const s=spotXY(d,d.spots[id]),q=Math.hypot(s.x-x,s.y-y)-s.r;if(q<bd){bd=q;b=id}}if(bd>24)return;const p=d.prompts[j.n];if(b===p[1]){j.flash={id:b,t:j.time};j.hint=null;toast(p[2],3800);score()}else{j.miss++;j.hint=p[1];toast('Not the '+b.toLowerCase()+'. Look for the yellow ring.')}}
+}
+function finish(){
+  const t=job.t,s=clamp(1+(ride.pts>=.45?1:0)+(ride.tries+job.miss<=1?1:0),1,3),first=!P.done[t.id];P.done[t.id]=Math.max(P.done[t.id]||0,s);save();
+  LINK.send({type:'done',id:t.id,stars:s,first:first});const last=first&&!nextTrip();
+  card(t.name+' done','<div class="big">'+stars(s)+'</div><p>'+t.fact+'</p>'+(s<3?'<p class="how">'+(ride.pts<.45?'Pick up more '+GAME.goodName.toLowerCase()+' for another star.':'Miss no more than one question for another star.')+'</p>':'')+(last?'<p><b>'+GAME.finished+'</b></p>':''),[['Back to the map',goHub,'go'],['Do it again',()=>{closeCard();$('#ask').style.display='none';startRide(t)}]],[t.id+'-fact']);
+}
+
+/* ============ TOUCH, MOUSE, KEYS ============ */
+function down(x,y){if(scene==='hub'){const s=GAME.spots(area()).filter(q=>Math.hypot(q.x-x,q.y-y)<q.r).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!s)return;const t=GAME.trips.find(q=>q.id===s.id);if(t&&openTrip(t))brief(t);else card(s.name,'<p>'+(s.about||'')+(t?'</p><p>Finish '+nextTrip().title+' first, then keep going to get here.':'')+'</p>',[['Close',closeCard,'go']],s.about?[GAME.voice==='body'?'about-'+s.id:'about']:null)}else if(scene==='ride')ride.ty=y;else tapJob(x,y)}
+function move(x,y,on){if(scene==='ride'&&on)ride.ty=y}
+function up(){if(job)job.down=false}
+let held=false;
+cv.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];down(t.clientX,t.clientY)},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];move(t.clientX,t.clientY,true)},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();up()},{passive:false});cv.addEventListener('touchcancel',up);
+cv.addEventListener('mousedown',e=>{held=true;down(e.clientX,e.clientY)});window.addEventListener('mousemove',e=>move(e.clientX,e.clientY,held));window.addEventListener('mouseup',()=>{held=false;up()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(ride&&scene==='ride'){if(e.key==='ArrowUp')ride.ty=ride.y-H*.16;if(e.key==='ArrowDown')ride.ty=ride.y+H*.16}if(job&&e.key===' '&&!e.repeat&&!$('#veil').className)tapJob(-999,-999)});
+window.addEventListener('keyup',up);
+$('#quit').onclick=()=>card('Leave this trip?','<p>You will go back to the map. Finished trips stay finished.</p>',[['Keep going',()=>{closeCard()},'go'],['Leave',goHub]]);
+
+/* ============ LOOP ============ */
+function resize(){W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*quality);cv.height=Math.round(H*quality);if(GAME.resized)GAME.resized();if(ride&&scene==='ride')ride.forks.forEach(f=>{if(f.state===1){f.state=0;$('#ask').style.display='none';ride.x-=20}})}
+let last=0,frames=0,ft=0,slow=0,fps=0;
+function step(dt){if(!$('#veil').className){if(scene==='ride')stepRide(dt);else if(scene==='job')stepJob(dt)}}
+function frame(ts){requestAnimationFrame(frame);const real=(ts-last)/1000;last=ts;if(!(real>0))return;const dt=Math.min(real,.05);now+=dt;frames++;ft+=real;
+  if(ft>2){fps=frames/ft;frames=0;ft=0;if(fps<28&&quality>1&&!document.hidden){if(++slow>1){quality=Math.max(1,quality-.5);slow=0;resize()}}else slow=0}
+  step(dt);G.setTransform(quality,0,0,quality,0,0);if(scene==='hub')GAME.drawHub(area());else if(scene==='ride')drawRide();else drawJob()}
+window.addEventListener('resize',resize);
+LINK.start(()=>{load(!LINK.on&&store.get(GAME.key+'-current')==='2'?2:1);resize();goHub();requestAnimationFrame(frame)});
+window.gameTest={GAME:GAME,get P(){return P},get ride(){return ride},get job(){return job},get scene(){return scene},get fps(){return fps},step:step,startRide:startRide,startJob:startJob,goHub:goHub,closeCard:closeCard,tapJob:tapJob,spotXY:spotXY,up:up,save:save,panel:panel};
+
+}
+</script>
+</body>
+</html>

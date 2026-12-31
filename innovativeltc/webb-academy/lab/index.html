@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boom Lab</title>
+<meta name="description" content="Ten narrated, animated science experiments for kids: watch it blow up, see why, make a prediction, run it, explain it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=Noto+Sans+Symbols+2&display=swap">
+<style>
+/* Same look as the main app (../index.html). */
+:root{--bg:#fff7ea;--bg2:#ffe9c7;--ink:#1d1640;--muted:#6b6489;--card:#ffffff;--line:#efdcc0;
+  --navy:#241a5c;--gold:#ffb703;--silver:#b8c4d6;--bronze:#d88a4b;--good:#1fa463;--bad:#e5484d;--accent:#ff5d8f;--blue:#3a86ff;
+  --theme:#3a86ff;--display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;--body:'Nunito','Segoe UI',system-ui,sans-serif;
+  --glyph:'Noto Sans Symbols 2','Segoe UI Symbol','DejaVu Sans',serif;--r:22px;
+  --sq-l:#ecd9b4;--sq-d:#a9744d;--sq-last:rgba(255,183,3,.45);--sq-sel:rgba(31,164,99,.55);--piece-dark:#1b1b22;--piece-light:#fbfaf6}
+:root{--accent-ink:#1d1640;--soft:#ffe9c7}body[data-bg=space]{--soft:#3b3180}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 50% -200px,var(--bg2),var(--bg));min-height:100vh;color:var(--ink);font:18px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;margin:10px 0}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:22px}
+p{margin:.4em 0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:860px;margin:0 auto;padding:12px 16px 80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid transparent;border-radius:18px;padding:10px 18px;min-height:48px;font:800 19px var(--display);background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}.btn.big{font-size:24px;padding:14px 22px}.btn.quiet{background:none;box-shadow:none}.btn.small{font-size:17px;padding:6px 12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 6px 0 var(--line)}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt{text-align:left;border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;min-height:56px;font-weight:700}
+.opt.picked{border-color:var(--blue)}.opt.right{border-color:var(--good);background:#dcf7e7;color:#0f5f39}.opt.wrong{border-color:var(--bad)}
+.arc-reveal{display:grid;justify-items:center;gap:8px}.arc-reveal p{margin:0}
+body[data-bg=space]{--bg:#140f33;--bg2:#2a1f66;--ink:#f4f1ff;--muted:#b9b2e6;--card:#231b55;--line:#3b3180}
+body[data-bg=jungle]{--bg:#e8f6df;--bg2:#c7ebb4;--line:#b6d9a3}
+body[data-bg=ocean]{--bg:#e3f4ff;--bg2:#bfe4fb;--line:#a9d3ee}
+body[data-bg=space] .stop.done{background:linear-gradient(160deg,#231b55,#1d4a3c)}
+body[data-bg=space] .story .s.now{background:#4b3d9c}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.top .in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px}
+.top .who{display:flex;align-items:center;gap:8px;font:800 20px var(--display);background:none;border:0;padding:0}
+.av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:26px;background:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 12px;font:800 20px var(--display)}
+.chip.fire{background:linear-gradient(90deg,#ff7b00,#ff3d00)}
+.chip.fire.zero{background:rgba(255,255,255,.14)}
+.sp{flex:1}
+.iconbtn{background:rgba(255,255,255,.14);border:0;border-radius:14px;width:44px;height:44px;font-size:22px;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--muted)}.small{font-size:15px}
+
+.center{text-align:center}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(20,12,60,.55);display:grid;place-items:center;padding:16px;z-index:80}
+.modal .card{max-width:460px;width:100%;text-align:center}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;background:var(--navy);color:#fff;font:800 22px var(--display);padding:12px 22px;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-10px) scale(.8);opacity:0}}
+.fb{border-radius:18px;padding:12px 16px;margin:10px 0;font-weight:800}
+.fb.ok{background:#dcf7e7;color:#0f5f39}.fb.no{background:#ffe3e3;color:#8f1d21}.fb.hint{background:#fff2cc;color:#6b4b00}
+/* Boom Lab */
+.lab-grid canvas{display:block;width:100%;height:auto;aspect-ratio:450/260;border-radius:14px;background:var(--soft)}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0}
+.lab-grid button{position:relative;border:2px solid var(--line);border-radius:18px;background:var(--card);padding:8px 8px 14px;text-align:left;display:grid;gap:4px;align-content:start}
+.lab-grid b{font:800 21px/1.1 var(--display);padding:6px 6px 0}.lab-grid span{padding:0 6px;color:var(--muted);line-height:1.3}
+.lab-grid i{position:absolute;right:16px;top:16px;background:var(--accent);color:var(--accent-ink);font:800 14px var(--body);border-radius:9px;padding:4px 10px}
+.lab-steps{list-style:none;padding:0;margin:10px 0;display:flex;gap:6px;scroll-margin-top:8px}
+.lab-steps li{flex:1;text-align:center;font-weight:800;font-size:14px;line-height:1.2;padding:8px 4px;border-radius:10px;background:var(--card);color:var(--muted)}
+.lab-steps .on{background:var(--accent);color:var(--accent-ink)}.lab-steps .done{background:var(--soft);color:var(--ink)}
+.lab-stage{border-radius:18px;overflow:hidden}.lab-stage canvas{display:block;width:100%;aspect-ratio:900/520}
+.lab-ui{display:grid;gap:12px;margin-top:12px}.lab-ui>*{margin:0}
+.lab-say{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border-radius:18px;padding:14px}
+.lab-say svg{width:92px}.lab-say p{margin:0;font-size:18px}.lab-say .btn{padding-left:0;min-height:44px}
+#fizz .jaw{transform-origin:60px 80px;transform:scaleY(.35)}#fizz.talk .jaw{animation:jaw .22s infinite alternate}#fizz.talk{animation:nod .5s infinite alternate}
+@keyframes jaw{to{transform:scaleY(1.250)}}@keyframes nod{to{transform:rotate(2.500deg)}}
+.lab-word{font-weight:800;background:#ffd75c;color:#3d2c00;border-radius:14px;padding:10px 16px}
+.lab-ctl{background:var(--card);border-radius:18px;padding:14px}.lab-ctl .row{margin-top:8px}.lab-ctl .btn.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.lab-chart{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:6px}
+.lab-chart div{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr) auto;gap:10px;align-items:center}
+.lab-chart i{height:22px;border-radius:7px;background:var(--soft);overflow:hidden}.lab-chart u{display:block;height:100%;background:var(--accent)}.lab-chart em{font:800 18px var(--display)}
+@media(max-width:600px){.lab-steps li{font-size:13px;padding:6px 2px}.lab-say{grid-template-columns:64px minmax(0,1fr)}.lab-say svg{width:64px}.lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-grid b{font-size:18px}.lab-grid span{font-size:14px}}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap" id="app"><p>Loading Boom Lab...</p></main>
+<script src="../js/core.js?v=2.3"></script>
+<script src="../js/bank.js?v=2.3"></script>
+<script src="js/lab.js?v=2.3"></script>
+<script src="js/app.js?v=2.3"></script>
+</body>
+</html>

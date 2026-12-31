@@ -1,7 +1,7 @@
 // Offline support. The page is fetched fresh when online (so updates show up), and cached for offline play.
 // chess.js and Stockfish ship in vendor/. The fonts (and the CDN fallbacks) are cached on install too.
 // Bump CACHE when shipping changes to this file's list.
-const CACHE = 'knight-school-v3';
+const CACHE = 'knight-school-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './app.js', './board.js', './coach.js', './lessons.js', './books/winning-chess-strategy-for-kids.js', './books/the-chess-course.js',
   './books/fischer-teaches-chess.js', './books/traps-and-zaps.js', './vendor/chess.min.js', './vendor/stockfish.js'];
