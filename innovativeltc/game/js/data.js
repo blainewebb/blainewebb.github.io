@@ -7,7 +7,7 @@
 /* Shown on the picker so "is this the new version?" is a thing you read
    rather than infer from which buttons exist. Bump it with any change worth
    telling a device about, alongside CACHE in sw.js. */
-export const VERSION = '2026-12-13.1';
+export const VERSION = '2026-12-31.1';
 
 export const SKILLS = [
   { id: 'add_small',  label: 'Adding to 20',        op: '+', tier: 1 },
@@ -339,7 +339,34 @@ export const SEASONAL_MONSTERS = [
     ward: ['odd', 'five'], season: 'winter' },
 ];
 
-export const ALL_MONSTERS = [...ENEMIES, ...BOSSES, ...SEASONAL_MONSTERS];
+/* ---------------------------------------------------------- legendaries --
+   Rare in the tall grass at any depth, one per type, tougher than anything
+   else met there and harder to catch, but playable once caught. The New Year
+   four only come out on New Year's Eve and New Year's Day. */
+const legend = (id, name, art, type, shape, ward, event = null) =>
+  ({ ...monster(id, name, art, type, 1, shape, ward), hpW: 1.35, legendary: true, event });
+
+export const LEGENDARIES = [
+  legend('l_wyrm',    'Sunfire Wyrm',    '\u{1F432}', 'fire',   'brute',  ['odd', 'three']),
+  legend('l_shark',   'Abyss Shark',     '\u{1F988}', 'water',  'brute',  ['even', 'five']),
+  legend('l_rex',     'Jungle Rex',      '\u{1F996}', 'grass',  'healer', ['three', 'even']),
+  legend('l_eagle',   'Storm Eagle',     '\u{1F985}', 'storm',  'jammer', ['odd', 'five']),
+  legend('l_peacock', 'Prism Peacock',   '\u{1F99A}', 'light',  'healer', ['even', 'ten']),
+  legend('l_scorpion','Night Scorpion',  '\u{1F982}', 'shadow', 'jammer', ['odd', 'even']),
+  legend('l_skyburst','Skyburst',        '\u{1F386}', 'fire',   'brute',  ['ten', 'five'],  'newyear'),
+  legend('l_sparkler','Sparkler Sprite', '\u{1F387}', 'light',  'healer', ['even', 'odd'],  'newyear'),
+  legend('l_confetti','Confetti Kraken', '\u{1F38A}', 'storm',  'jammer', ['three', 'odd'], 'newyear'),
+  legend('l_midnight','Midnight Clock',  '\u{1F55B}', 'shadow', 'brute',  ['even', 'five'], 'newyear'),
+];
+
+/** Is it New Year's Eve or New Year's Day on this device? `override`: 'newyear' or 'none'. */
+export function isNewYear(date = new Date(), override = null) {
+  if (override) return override === 'newyear';
+  const m = date.getMonth() + 1, d = date.getDate();
+  return (m === 12 && d === 31) || (m === 1 && d === 1);
+}
+
+export const ALL_MONSTERS = [...ENEMIES, ...BOSSES, ...SEASONAL_MONSTERS, ...LEGENDARIES];
 export const MONSTER_BY_ID = Object.fromEntries(ALL_MONSTERS.map(m => [m.id, m]));
 
 /* ---------------------------------------------------------------- relics --

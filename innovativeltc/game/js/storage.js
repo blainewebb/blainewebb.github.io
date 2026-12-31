@@ -1,7 +1,7 @@
 /* Runebreaker — profiles and persistence. One device, several kids.
    Everything stays in localStorage. Nothing is sent anywhere. */
 
-import { blankMastery } from './engine.js';
+import { blankMastery, syncCeiling } from './engine.js';
 import { AVATAR_BY_CHAR, MONSTER_BY_ID } from './data.js';
 import { ITEM_BY_ID } from './treasure.js';
 
@@ -57,6 +57,8 @@ export function newProfile(name, avatar, grade = 0) {
     // Right answers made with each character, and the stage each has evolved to.
     xp: {},
     stages: {},
+    // Power moves learned instead of evolving.
+    learned: {},
     // Treasure (treasure.js): what has been found and how many, the pet that
     // tags along, and which gear each character wears.
     finds: {},
@@ -108,6 +110,7 @@ export function normalizeProfile(raw) {
     caught: Array.isArray(raw.caught) ? [...new Set(raw.caught.filter(id => MONSTER_BY_ID[id]))] : [],
     xp: cleanCounts(raw.xp),
     stages: cleanCounts(raw.stages, 3),
+    learned: cleanCounts(raw.learned, 2),
     finds: Object.fromEntries(Object.entries(cleanCounts(raw.finds)).filter(([id]) => ITEM_BY_ID[id])),
     pet: typeof raw.pet === 'string' && ITEM_BY_ID[raw.pet]?.kind === 'pet' && raw.finds?.[raw.pet] ? raw.pet : null,
     gear: raw.gear && typeof raw.gear === 'object' && !Array.isArray(raw.gear)
@@ -155,6 +158,7 @@ export function normalizeProfile(raw) {
     mastery.climb = { level: src.climb.level, at: src.climb.at };
   }
   p.mastery = mastery;
+  syncCeiling(p);
   return p;
 }
 

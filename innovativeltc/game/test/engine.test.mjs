@@ -11,7 +11,7 @@ import {
   GRADE_DECAY_ATTEMPTS, GRADE_GRACE_ATTEMPTS, MAX_LEVEL, negativeTilesFor,
   parseAnswer, checkAnswer, answerValue, formatAnswer, typeInto,
   expectedDrillDamage, gateStatus, nextLevelNeeds, GATE_TRIES, gateSkills, LEVEL_GATES,
-  advanceClimb, resetClimb, CLIMB_WAIT_MS,
+  advanceClimb, resetClimb, CLIMB_WAIT_MS, syncCeiling, ceilingOn,
 } from '../js/engine.js';
 import { RIDDLES, SKILLS, RELICS, WARDS, RESISTS, GRADES, GRADE_BY_ID,
          ASKED, ASKED_SKILLS, simplifyFraction, RUNES,
@@ -20,6 +20,7 @@ import { RIDDLES, SKILLS, RELICS, WARDS, RESISTS, GRADES, GRADE_BY_ID,
          SEASONAL_MONSTERS, ALL_MONSTERS, seasonFor } from '../js/data.js';
 import { CHARACTERS, CHARACTER_BY_ID, ownedIds, teamOf, leadOf, matchup, catchChance, seasonProgress,
          TROPHIES, checkTrophies, TEAM_SIZE, EVOLVE_AT, STAGE_POWER, EVO_CHAINS, formOf, stageName,
+         PICK_AT, POWER_MOVES, learnMove, learnedOf,
          earnedStage, stageOf, pendingEvolutions, evolve, addXp, evolveProgress,
          MOVES, movesOf, applyMove, spendBoost, ENERGY_MAX } from '../js/collection.js';
 import { newProfile } from '../js/storage.js';
@@ -1523,7 +1524,7 @@ test('characters evolve from right answers, one stage at a time, shown before th
   for (let i = 0; i < EVOLVE_AT[1] - 1; i++) addXp(p, 'fox');
   assert.deepEqual(pendingEvolutions(p), [], 'one short');
   addXp(p, 'fox');
-  assert.deepEqual(pendingEvolutions(p), [{ id: 'fox', from: 1, to: 2 }]);
+  assert.deepEqual(pendingEvolutions(p).map(x => [x.id, x.from, x.to, x.move.id]), [['fox', 1, 2, 'supernova']], 'a choice: evolve or a power move');
   assert.equal(stageOf(p, 'fox'), 1, 'not evolved until the screen plays it');
   evolve(p, 'fox');
   assert.equal(stageOf(p, 'fox'), 2);
@@ -1532,7 +1533,37 @@ test('characters evolve from right answers, one stage at a time, shown before th
   assert.equal(earnedStage(p, 'fox'), 3, 'three stages, no more');
   evolve(p, 'fox'); evolve(p, 'fox');
   assert.equal(stageOf(p, 'fox'), 3);
-  assert.equal(evolveProgress(p, 'fox'), null, 'fully evolved');
+  assert.equal(evolveProgress(p, 'fox').canEvolve, false, 'fully evolved, with power moves still to learn');
+});
+
+test('evolve or learn: whichever is picked, the other is offered next, and nothing is lost', () => {
+  const p = newProfile('Kid', '\u{1F98A}'), fox = CHARACTER_BY_ID.fox;
+  const fill = n => { p.xp = { fox: PICK_AT[n] }; };
+  fill(0); learnMove(p, 'fox');
+  assert.equal(stageOf(p, 'fox'), 1, 'learning does not evolve');
+  assert.deepEqual(movesOf(p, fox).map(m => m.id), ['ember', 'supernova']);
+  assert.deepEqual(pendingEvolutions(p), [], 'one pick per fill');
+  fill(1);
+  assert.equal(pendingEvolutions(p)[0].to, 2, 'evolving is still there');
+  evolve(p, 'fox'); fill(2); evolve(p, 'fox'); fill(3);
+  const last = pendingEvolutions(p)[0];
+  assert.equal(last.to, null); assert.equal(last.move.id, 'phoenix');
+  learnMove(p, 'fox');
+  assert.equal(evolveProgress(p, 'fox'), null, 'everything earned');
+  assert.equal(movesOf(p, fox).length, 5);
+  assert.equal(learnedOf(p, 'fox'), 2);
+});
+
+test('power moves really are stronger than the ordinary ones, but no single one ends a fight', () => {
+  for (const [type, list] of Object.entries(POWER_MOVES)) {
+    assert.equal(list.length, 2, type);
+    for (const m of list) {
+      const parts = ['burst', 'heal', 'guard', 'skip', 'boost', 'curse'].filter(k => m.fx[k]).length;
+      const best = Math.max(...MOVES[type].map(x => x.fx.burst || 0)), top = Math.max(...MOVES[type].map(x => x.fx.boost || 0));
+      assert.ok(parts >= 2 || m.fx.burst > best || m.fx.boost > top, `${m.id} is a real step up`);
+      assert.ok((m.fx.burst || 0) <= 0.25 && m.cost === 10, m.id);
+    }
+  }
 });
 
 test('evolved names and pictures read well, and only change where a real chain exists', () => {
@@ -1746,6 +1777,36 @@ test('a grade a grown-up sets applies at once', () => {
   assert.equal(difficultyLevel(m, 5), 5, 'raising the grade is not held back by the limit');
   resetClimb(m, 3, now + 2000);
   assert.equal(difficultyLevel(m, 3), 3, 'lowering it makes things easier straight away');
+});
+
+/* ---- the ceiling (Dec 31): ratios for a 3rd grader. The checks and the two
+   weeks slow a climb, but his record had already got there. ---- */
+test('a 3rd grader with a perfect record is never given more than 4th grade work', () => {
+  const p = newProfile('Third', undefined, 3), m = p.mastery;
+  for (const sk of SKILLS) for (let i = 0; i < 40; i++) recordAttempt(m, { skill: sk.id, fact: null, correct: true, ms: 3000 });
+  m.climb = { level: 7, at: 0 };
+  assert.ok(difficultyLevel(m, 3) >= 6, 'without the ceiling he is up at ratios: the bug');
+  syncCeiling(p);
+  assert.equal(difficultyLevel(m, 3), 4);
+  advanceClimb(m, 3, Date.now());
+  assert.equal(m.climb.level, 4, 'the old height is forgotten');
+  assert.equal(nextLevelNeeds(m, 3).capped, true);
+  const runes = unlockedOps(m, 3);
+  assert.ok(!runes.includes('^'));
+  for (let seed = 1; seed <= 3000; seed++) {
+    const d = pickDrill(makeRng(seed), m, runes, difficultyLevel(m, 3));
+    assert.equal(d.kind, 'arith', `asked a written question: ${d.prompt}`);
+    assert.ok(SKILLS.find(s => s.id === d.skill).tier <= 5, d.skill);
+  }
+});
+
+test('the ceiling is on up to 3rd grade, off above, and a grown-up can flip it', () => {
+  const at = (grade, prefs) => ({ grade, prefs });
+  assert.equal(ceilingOn(at(3, {})), true);
+  assert.equal(ceilingOn(at(4, {})), false, 'his brother keeps climbing');
+  assert.equal(ceilingOn(at(3, { ceiling: false })), false);
+  assert.equal(ceilingOn(at(4, { ceiling: true })), true);
+  assert.equal(ceilingOn(at(0, { ceiling: true })), false, 'no grade, nothing to measure from');
 });
 
 console.log(`${passed} engine tests passed`);

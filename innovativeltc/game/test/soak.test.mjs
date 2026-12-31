@@ -231,6 +231,16 @@ try {
   await page.fill('#newName', GRADE ? `Soak${GRADE}` : 'Soak');
   if (GRADE) await page.click(`.grade[data-grade="${GRADE}"]`);
   await page.click('#createProfile');
+  /* PET=dragon (any pet's id) gives the hero that pet from the start, to
+     measure how much a pet is worth against a run without one. */
+  if (process.env.PET) {
+    await page.evaluate(pet => {
+      const d = JSON.parse(localStorage.getItem('runebreaker.v1'));
+      d.profiles[0].finds = { [pet]: 1 }; d.profiles[0].pet = pet;
+      localStorage.setItem('runebreaker.v1', JSON.stringify(d));
+    }, process.env.PET);
+    await page.goto(URL, { waitUntil: 'networkidle' });
+  }
   await page.click('#startRun');
 
   for (actions = 0; actions < 3000; actions++) {
@@ -311,9 +321,9 @@ try {
       await page.click('#wear');
     } else if (await page.$('#next')) {
       await page.click('#next');
-    } else if (await page.$('#evoOk')) {          // a character evolved
+    } else if (await page.$('#evoOk, #chooseEvolve')) {          // a character evolved
       seen.add('evolved');
-      await page.click('#evoOk');
+      await page.click('#evoOk, #chooseEvolve');
     } else if (await page.$('.found-screen')) {   // treasure
       seen.add('treasure');
       await page.click('#cont');

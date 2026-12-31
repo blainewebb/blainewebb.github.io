@@ -8,21 +8,22 @@ import {
   unlockedOps, handSize, reshuffles, FINAL_DEPTH,
   pickDrill, drillAllowanceMs, bossFightMs, isBossFloor, expectedDrillDamage,
   bestHitEstimate, makeRng as engineRng, typeInto, checkAnswer, formatAnswer, parseAnswer,
-  nextLevelNeeds, GATE_TRIES, parseFactKey, advanceClimb, resetClimb,
+  nextLevelNeeds, GATE_TRIES, parseFactKey, advanceClimb, resetClimb, ceilingOn, syncCeiling,
   SKILLS, WARDS, RESISTS, RELIC_BY_ID,
 } from './engine.js';
 import { RUNES, RELICS, GRADES, GRADE_BY_ID, VERSION,
          AVATARS, unlockedAvatars, nextAvatar, avatarsEarnedBetween,
-         FLOORS_PER_AVATAR, TYPES, typeMult, seasonFor, MONSTER_BY_ID } from './data.js';
+         FLOORS_PER_AVATAR, TYPES, typeMult, seasonFor, MONSTER_BY_ID, LEGENDARIES, isNewYear } from './data.js';
 import { CHARACTERS, CHARACTER_BY_ID, TEAM_SIZE, ownedIds, leadOf, teamOf, matchup,
          catchChance, seasonProgress, TROPHIES, checkTrophies,
-         formOf, addXp, pendingEvolutions, evolve, evolveProgress,
-         ENERGY_MAX, MOVES, movesOf, applyMove, spendBoost } from './collection.js';
+         formOf, addXp, pendingEvolutions, evolve, evolveProgress, learnMove,
+         ENERGY_MAX, MOVES, POWER_MOVES, movesOf, applyMove, spendBoost } from './collection.js';
 import * as store from './storage.js';
 import { W as WORLD_W, H as WORLD_H, generateArea, walkableAt, objectAt, ONCE } from './world.js';
 import { sfx, setEnabled, isEnabled } from './sfx.js';
 import { RARITIES, RARITY_BY_ID, ITEMS, ITEM_BY_ID, itemsInSeason, rollFind, isLocked,
-         petPerks, perkText, addFind, gearFor } from './treasure.js';
+         petPerks, perkText, addFind, gearFor, petOf, petBite, PET_TARGET_CHANCE } from './treasure.js';
+import { fireworks } from './fireworks.js';
 
 let data = store.load();
 let profile = null;
@@ -39,6 +40,13 @@ const SEASON = (() => {
   return seasonFor(new Date(), override);
 })();
 if (SEASON) document.body.dataset.season = SEASON.id;
+/* New Year's Eve and Day: firework legendaries, and a bigger show on every
+   win. ?event=newyear (or none) previews it. */
+const NEW_YEAR = (() => {
+  let override = null;
+  try { override = new URLSearchParams(location.search).get('event'); } catch { /* no URL */ }
+  return isNewYear(new Date(), override);
+})();
 
 const app = document.getElementById('app');
 const $ = sel => app.querySelector(sel);
@@ -51,7 +59,7 @@ const stars = n => (n > 1 ? `<span class="stars">${'\u2605'.repeat(n - 1)}</span
 /** The picture with its evolution glow, in the character's type colour. */
 const charSpan = (f, cls = '') => {
   const g = f.id && profile ? gearFor(profile, f.id) : null;
-  return `<span class="ch ${cls} evo${f.stage} t-${f.type}">${f.char}${g ? `<span class="gear-on r-${g.rarity}">${g.art}</span>` : ''}</span>`;
+  return `<span class="ch ${cls} ${f.kind === 'legendary' ? 'leg' : ''} evo${f.stage} t-${f.type}">${f.char}${g ? `<span class="gear-on r-${g.rarity}">${g.art}</span>` : ''}</span>`;
 };
 
 function render(html) {
@@ -61,7 +69,7 @@ function render(html) {
 }
 function persist() {
   // New levels open here, at most one every two weeks (engine.js).
-  for (const p of data.profiles) if (p.mastery) advanceClimb(p.mastery, p.grade);
+  for (const p of data.profiles) if (p.mastery) { syncCeiling(p); advanceClimb(p.mastery, p.grade); }
   store.save(data);
 }
 
@@ -202,6 +210,11 @@ function screenHub() {
         <div><b>${SEASON.name} season!</b> ${SEASON.blurb} until ${SEASON.until}.
         <small>Caught ${season.caught} of ${season.total} ${SEASON.name} monsters. Anything you catch is yours to keep.</small></div>
       </div>` : ''}
+      ${NEW_YEAR ? `<div class="season-banner newyear">
+        <span class="sb-icon">\u{1F386}</span>
+        <div><b>Happy New Year!</b> Firework Legendaries are in the tall grass ${new Date().getMonth() === 0 ? 'today only' : 'today and tomorrow only'}.
+        <small>Caught ${LEGENDARIES.filter(l => l.event && (profile.caught || []).includes(l.id)).length} of ${LEGENDARIES.filter(l => l.event).length}.</small></div>
+      </div>` : ''}
       <div class="panel">
         <div class="hero-row">
           <button class="pa big as-button" id="looksBtn" title="Change your team">${charSpan(form(team[0]))}</button>
@@ -233,6 +246,7 @@ function screenHub() {
       <button class="btn ghost small" id="parentBtn">Grown-ups</button>
     </div>`);
 
+  if (NEW_YEAR) show({ shells: 7, gap: 420 });
   $('#startRun').onclick = () => { sfx.tap(); beginRun(false); };
   const endlessBtn = $('#startEndless');
   if (endlessBtn) endlessBtn.onclick = () => { sfx.tap(); beginRun(true); };
@@ -276,6 +290,9 @@ function screenTrophies(onDone) {
 function nextLevelHtml() {
   const n = nextLevelNeeds(profile.mastery, profile.grade);
   if (!n) return '<p class="next-level">\u{1F31F} Top level reached.</p>';
+  if (n.capped) {
+    return `<div class="next-level"><b>\u2B50 Level ${n.level}: as high as your grade setting goes.</b><small>Keep practising here. A grown-up can raise the school year on the Grown-ups screen when you are ready for more.</small></div>`;
+  }
   if (n.opensAt) {
     const day = new Date(n.opensAt).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     return `<div class="next-level"><b>\u2705 Ready for level ${n.next}!</b><small>New levels open at most once every two weeks. Level ${n.next} opens ${esc(day)}. Keep playing to stay sharp.</small></div>`;
@@ -576,7 +593,7 @@ function hintLine() {
     if (f) tips.push(`Psst. <b>${f.a} ${RUNES[f.op].glyph} ${f.b} = ${evaluate(f.a, f.op, f.b)}</b>. Say it three times and you'll never miss it again!`);
   }
   const n = nextLevelNeeds(profile.mastery, profile.grade);
-  if (n && !n.gate.passed) {
+  if (n && !n.capped && !n.gate.passed) {
     const todo = n.gate.skills.filter(x => !x.ok).map(x => x.label.toLowerCase());
     if (todo.length) tips.push(`To reach level ${n.next}, practise ${todo.join(' and ')}. They come up in the timed problems.`);
   }
@@ -623,6 +640,7 @@ function nextFloor() {
   const earned = avatarsEarnedBetween(before, profile.records.floorsBeaten);
 
   run.depth += 1;
+  if (run.pet) run.pet.hp = run.pet.maxHp; // a new floor, a rested pet
   run.stats.deepest = Math.max(run.stats.deepest, run.depth);
   if (run.depth > profile.records.deepest) profile.records.deepest = run.depth;
   if (run.endless && run.depth > (profile.records.bestEndless || 0)) profile.records.bestEndless = run.depth;
@@ -678,6 +696,7 @@ function screenLooks(onDone) {
   const monsters = CHARACTERS.filter(c => c.kind !== 'hero');
   const caughtCount = monsters.filter(c => owned.has(c.id)).length;
   const MONTH = { halloween: 'October', harvest: 'November', winter: 'December' };
+  const legends = monsters.filter(c => c.kind === 'legendary');
 
   const card = c => {
     const have = owned.has(c.id);
@@ -685,7 +704,7 @@ function screenLooks(onDone) {
     const f = form(c);
     const sub = have ? `${esc(f.name)}${f.stage > 1 ? ' ' + '\u2605'.repeat(f.stage - 1) : ''}`
       : c.kind === 'hero' ? `${c.at} floors`
-      : c.season ? `${MONTH[c.season]} only` : '???';
+      : c.season ? `${MONTH[c.season]} only` : c.event ? 'New Year only' : '???';
     return `<button class="look ${have ? '' : 'locked'} ${inTeam.has(c.id) ? 'on' : ''}" ${have ? `data-pick="${c.id}"` : 'disabled'}>
       <span class="lk">${have ? charSpan(f) : c.kind === 'hero' ? '\u{1F512}' : '❓'}</span>
       <span class="lt" title="${t.name}">${t.icon}</span>
@@ -699,7 +718,7 @@ function screenLooks(onDone) {
     <div class="screen center">
       <div class="panel">
         <h2>Your team</h2>
-        <p class="muted tiny center">Up to ${TEAM_SIZE}. Switch between them in a fight to get the best type matchup. The first one leads. Every right answer a character makes in a fight helps it evolve.</p>
+        <p class="muted tiny center">Up to ${TEAM_SIZE}. Switch between them in a fight to get the best type matchup. The first one leads. Every right answer a character makes in a fight fills its bar. When it is full, choose: evolve, or learn a power move.</p>
         <div class="team-slots">
           ${Array.from({ length: TEAM_SIZE }, (_, i) => {
             const c = team[i];
@@ -710,8 +729,8 @@ function screenLooks(onDone) {
               <button class="slot-main" data-lead="${c.id}" title="${i === 0 ? 'Leads the team' : 'Make lead'}">
                 <span class="lk">${charSpan(f)}</span><small>${TYPES[c.type].icon} ${esc(f.name)} ${stars(f.stage)}</small>
                 ${prog ? `<span class="evo-bar" title="Right answers until it evolves"><i style="width:${Math.min(100, prog.have / prog.need * 100)}%"></i></span>
-                <small class="evo-count">${prog.have >= prog.need ? 'Ready to evolve!' : `${prog.have}/${prog.need} to evolve`}</small>`
-                  : '<small class="evo-count">Fully evolved</small>'}
+                <small class="evo-count">${prog.have >= prog.need ? (prog.canEvolve ? 'Ready to evolve!' : 'Ready to learn!') : `${prog.have}/${prog.need} to ${prog.canEvolve ? 'evolve' : 'a power move'}`}</small>`
+                  : '<small class="evo-count">All grown up</small>'}
                 <em>${i === 0 ? 'Lead' : 'Make lead'}</em>
               </button>
               ${team.length > 1 ? `<button class="slot-x" data-drop="${c.id}" aria-label="Take ${esc(c.name)} off the team">✕</button>` : ''}
@@ -723,6 +742,7 @@ function screenLooks(onDone) {
         <h2 class="book-title">Monster Book</h2>
         <p class="muted tiny center">Caught <b>${caughtCount}</b> of ${monsters.length}. Win a fight to try to catch that monster: the better your maths in the fight, the better the chance.${next ? ` Next hero: ${next.char} in ${next.away} floors.` : ''}</p>
         ${section('Heroes', CHARACTERS.filter(c => c.kind === 'hero'))}
+        ${section(`\u{1F31F} Legendary (${legends.filter(c => owned.has(c.id)).length} of ${legends.length})`, legends)}
         ${section('Monsters', monsters.filter(c => c.kind === 'monster' && !c.season))}
         ${section('Bosses', monsters.filter(c => c.kind === 'boss' && !c.season))}
         ${section('\u{1F383} Halloween', monsters.filter(c => c.season === 'halloween'))}
@@ -793,7 +813,11 @@ function enterNode(node) {
     : ctx;
 
   switch (node.type) {
-    case 'battle': return startBattle(spawnEnemy(run.rng, run.depth, mixed), { gold: 8 + run.depth * 2, wild: !!node.wild });
+    case 'battle': {
+      const legendary = node.wild ? rollLegendary() : null;
+      return startBattle(spawnEnemy(run.rng, run.depth, { ...mixed, legendary }),
+        { gold: (8 + run.depth * 2) * (legendary ? 3 : 1), wild: !!node.wild });
+    }
     /* A trainer sends out two monsters, one after the other, with health
        carrying over between them. Ordinary strength each: two ordinary fights
        cost about what one elite used to, and pay the elite's relic. */
@@ -809,6 +833,44 @@ function enterNode(node) {
     case 'rest':   return screenRest();
     default:       return nextFloor();
   }
+}
+
+/* A wild fight is now and then with a legendary. Ones not caught yet come
+   first. Over New Year they are out in force, mostly the firework four, and
+   the first wild fight of each day is always one, so nobody misses them. */
+const LEGENDARY_CHANCE = 0.05, NEW_YEAR_CHANCE = 0.2;
+function rollLegendary() {
+  const today = new Date().toDateString();
+  const treat = NEW_YEAR && profile.records.fightsWon > 0 && profile.meta.newYearDay !== today;
+  if (!treat && run.rng() >= (NEW_YEAR ? NEW_YEAR_CHANCE : LEGENDARY_CHANCE)) return null;
+  if (treat) profile.meta.newYearDay = today;
+  const has = l => (profile.caught || []).includes(l.id);
+  const pool = LEGENDARIES.filter(l => (NEW_YEAR && (treat || run.rng() < 0.75) ? l.event : !l.event));
+  const from = pool.length ? pool : LEGENDARIES.filter(l => !l.event);
+  const fresh = from.filter(l => !has(l));
+  const list = fresh.length ? fresh : from;
+  return list[Math.floor(run.rng() * list.length)];
+}
+
+/* ================================================================ pets === */
+/* The pet fights beside whoever is up, with its own health. It is the run's,
+   like the player's own health: hurt carries from fight to fight, and a new
+   floor finds it rested. */
+function syncPet() {
+  const it = petOf(profile);
+  if (!it) { run.pet = null; return; }
+  if (!run.pet || run.pet.id !== it.id) run.pet = { id: it.id, hp: it.hp, maxHp: it.hp };
+}
+
+/** After a right answer the pet gets a nip in too. Adds to `beats`. */
+function petStrike(beats) {
+  const e = battle.enemy, it = petOf(profile);
+  // A shield takes an exact number to break, which a pet cannot do.
+  if (!it || !run.pet || run.pet.hp <= 0 || e.hp <= 0 || e.shield > 0) return;
+  const dmg = petBite(it, e.maxHp);
+  e.hp -= dmg;
+  battle.log[battle.log.length - 1] += ` ${it.art} ${esc(it.name)} adds <b>${dmg}</b>.`;
+  beats.push({ type: 'petAttack', dmg, hp: e.hp, max: e.maxHp, name: it.name });
 }
 
 /* ============================================================== battle === */
@@ -852,6 +914,7 @@ function startBattle(enemy, reward) {
     battle.log = [`${enemy.name} challenges you to a duel. Answer, or be hit.`];
   }
   applyFighter();
+  syncPet();
   // Energy is the run's, not the fight's: a short early fight would otherwise
   // end before a single move could be afforded.
   run.player.energy = Math.min(ENERGY_MAX, (run.player.energy || 0) + petPerks(profile).energy);
@@ -859,7 +922,7 @@ function startBattle(enemy, reward) {
   run.player.boost = null;
   const o = TYPES[enemy.type];
   if (reward.trainer) battle.log[0] = `${reward.trainer.art} ${reward.trainer.name} sent out ${enemy.name}!`;
-  else if (reward.wild) battle.log[0] = `A wild ${enemy.name} appeared!`;
+  else if (reward.wild) battle.log[0] = `A wild ${enemy.legendary ? '\u{1F31F} LEGENDARY ' : ''}${enemy.name} appeared!`;
   battle.log[0] = battle.log[0].replace(enemy.name, `${enemy.name} (${o.icon} ${o.name})`);
   battle.log.push(matchupText(false));
   dealHand();
@@ -886,7 +949,7 @@ function switchFighter(id) {
   const hero = $('#heroSprite');
   if (hero) {
     const f = form(next);
-    hero.textContent = f.char;
+    hero.innerHTML = f.char + gearBadge(next.id);
     hero.className = `sprite hero evo${f.stage} t-${f.type}`;
     anim(hero, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 300 });
   }
@@ -926,7 +989,7 @@ function wireMoves() {
     ev.stopPropagation();
     if (app.dataset.busy) return;
     const f = battle.fighter;
-    openMoves({ name: form(f).name, type: f.type, known: movesOf(profile, f).length, energy: run.player.energy || 0, onUse: useMove });
+    openMoves({ name: form(f).name, type: f.type, known: movesOf(profile, f), energy: run.player.energy || 0, onUse: useMove });
   };
 }
 
@@ -934,7 +997,10 @@ function wireMoves() {
    learned yet are shown too, with when they come, so evolving has a pull. */
 function openMoves({ name, type, known, energy, onUse }) {
   closeMoves();
-  const all = MOVES[type] || MOVES.light;
+  const power = POWER_MOVES[type] || POWER_MOVES.light;
+  const knows = m => known.some(k => k.id === m.id);
+  const all = [...(MOVES[type] || MOVES.light), ...power].sort((a, b) => knows(b) - knows(a));
+  const how = m => (power.includes(m) ? 'Power move: choose it instead of evolving.' : `Learned at evolution stage ${(MOVES[type] || MOVES.light).indexOf(m) + 1}.`);
   const sheet = document.createElement('div');
   sheet.className = 'moves-sheet';
   sheet.innerHTML = `
@@ -942,12 +1008,12 @@ function openMoves({ name, type, known, energy, onUse }) {
       <button class="ms-x" aria-label="Close">\u2715</button></div>
     <p class="ms-note">Every right answer gives 1 energy. Using a move does not use up your turn.</p>
     ${all.map((m, i) => {
-      const learned = i < known;
+      const learned = knows(m);
       const can = learned && energy >= m.cost;
-      return `<button class="ms-move ${can ? '' : 'off'}" ${can ? `data-mv="${i}"` : 'disabled'}>
+      return `<button class="ms-move ${can ? '' : 'off'} ${power.includes(m) ? 'power' : ''}" ${can ? `data-mv="${i}"` : 'disabled'}>
         <span class="ms-name">${learned ? '' : '\u{1F512} '}${m.name}</span>
         <span class="ms-cost">\u26A1 ${m.cost}</span>
-        <small>${learned ? m.text : `Learned at evolution stage ${i + 1}.`}</small>
+        <small>${learned ? m.text : how(m)}</small>
       </button>`;
     }).join('')}`;
   app.appendChild(sheet);
@@ -1064,6 +1130,13 @@ function hpBar(id, hp, max) {
   return `<div class="bar hp ${hpTone(p2)}" id="${id}"><span style="width:${p2}%"></span><b>${Math.max(0, hp)} / ${max}</b></div>`;
 }
 
+function petHtml() {
+  const it = petOf(profile), q = run.pet;
+  if (!it || !q) return '';
+  return `<div class="fpet r-${it.rarity} ${q.hp <= 0 ? 'resting' : ''}" id="petSprite" title="${esc(it.name)}">
+    <span class="fp-art">${it.art}</span>${hpBar('petHp', q.hp, q.maxHp)}</div>`;
+}
+
 function fieldHtml() {
   const e = battle.enemy, p = run.player;
   const ward = WARDS[e.ward];
@@ -1076,21 +1149,22 @@ function fieldHtml() {
     e.shield ? `<span class="tag shield">\u{1F512} Shield: hit EXACTLY ${e.shield}</span>` : '',
   ].join('');
   return `
-    <div class="field ${e.boss ? 'boss' : ''} ${e.elite ? 'elite' : ''}">
+    <div class="field ${e.boss ? 'boss' : ''} ${e.elite ? 'elite' : ''} ${e.legendary ? 'legendary' : ''}"><div class="cam">
       <div class="ibox foe">
         <div class="nm"><span>${TYPES[e.type] ? TYPES[e.type].icon + ' ' : ''}${esc(e.name)}</span></div>
         ${hpBar('foeHp', e.hp, e.maxHp)}
         <div class="intent">Next: ${intent.icon} ${intent.text}</div>
       </div>
       <div class="plat foe"></div>
-      <div class="sprite foe" id="foeSprite">${e.art}</div>
+      <div class="sprite foe ${e.legendary ? 'leg' : ''}" id="foeSprite">${e.art}</div>
       <div class="plat hero"></div>
-      <div class="sprite hero evo${form(battle.fighter).stage} t-${battle.fighter.type}" id="heroSprite">${form(battle.fighter).char}${gearBadge(battle.fighter.id)}${petTag()}</div>
+      <div class="sprite hero evo${form(battle.fighter).stage} t-${battle.fighter.type}" id="heroSprite">${form(battle.fighter).char}${gearBadge(battle.fighter.id)}</div>
+      ${petHtml()}
       <div class="ibox hero">
         <div class="nm"><span>${TYPES[battle.fighter.type].icon} ${esc(form(battle.fighter).name)}${stars(form(battle.fighter).stage)}</span><small class="combo ${p.combo ? 'on' : ''}">\u{1F525}${p.combo}</small></div>
         ${hpBar('heroHp', p.hp, p.maxHp)}
       </div>
-    </div>
+    </div></div>
     ${tags ? `<div class="enemy-tags">${tags}</div>` : ''}`;
 }
 
@@ -1270,6 +1344,36 @@ function runBeat(b, gen, later) {
     return 400;
   }
 
+  if (b.type === 'petAttack' || b.type === 'petHurt') {
+    const pet = app.querySelector('#petSprite');
+    if (!pet) return 0;
+    const from = centreOf(pet, field), o = centreOf(foe, field);
+    if (b.type === 'petAttack') {
+      caption(`${esc(b.name)} jumps in!`);
+      anim(pet, [
+        { transform: 'translate(0,0)' },
+        { transform: `translate(${(o.x - from.x) * 0.8}px, ${(o.y - from.y) * 0.8}px) scale(1.15)` },
+        { transform: 'translate(0,0)' },
+      ], { duration: 360 });
+      later(180, () => { shake(foe); popNumber(foe, `-${b.dmg}`, 'hit'); setBar('foeHp', b.hp, b.max); sfx.hit(); });
+      return 400;
+    }
+    caption(`${them} goes for ${esc(b.name)}!`);
+    anim(foe, [
+      { transform: 'translate(0,0)' },
+      { transform: `translate(${(from.x - o.x) * 0.35}px, ${(from.y - o.y) * 0.35}px)` },
+      { transform: 'translate(0,0)' },
+    ], { duration: 320 });
+    later(170, () => {
+      shake(pet, b.big); popNumber(pet, `-${b.dmg}`, 'hurt'); setBar('petHp', b.hp, b.max); sfx.hurt();
+      caption(b.hp <= 0 ? `${esc(b.name)} needs a rest until the next floor.` : `${esc(b.name)} took <b>${b.dmg}</b> for you.`);
+      if (b.hp <= 0) pet.classList.add('resting');
+    });
+    return 520;
+  }
+
+  if (b.type === 'faint' && b.who === 'foe') return knockout(field, foe, them, later);
+
   if (b.type === 'faint') {
     const el = b.who === 'foe' ? foe : hero;
     caption(`${b.who === 'foe' ? them : who} fainted!`);
@@ -1281,6 +1385,69 @@ function runBeat(b, gen, later) {
     return 640; // silent: the win and lose screens play their own fanfare
   }
   return 0;
+}
+
+/* The finishing blow, in 3D: the camera pushes in on the foe, everything
+   flashes, a shockwave rolls out across the ground, and the foe spins up
+   toward the player and off into the distance. */
+function knockout(field, foe, them, later) {
+  const e = battle.enemy, big = e.boss || e.legendary || e.elite;
+  const cam = field.querySelector('.cam') || field;
+  const at = centreOf(foe, field);
+  const ms = big ? 1500 : 1050;
+  caption(big ? `<b>K.O.!</b> ${them} is down!` : `<b>K.O.!</b> ${them} fainted!`);
+  cam.style.transformOrigin = `${at.x}px ${at.y}px`;
+  anim(cam, [
+    { transform: 'scale(1)', easing: 'cubic-bezier(.2,.9,.3,1)' },
+    { transform: `scale(${big ? 1.75 : 1.5})`, offset: 0.2 },
+    { transform: `scale(${big ? 1.6 : 1.4})`, offset: 0.62 },
+    { transform: 'scale(1)' },
+  ], { duration: ms });
+  const add = (cls, text = '') => {
+    const d = document.createElement('div');
+    d.className = cls; d.textContent = text;
+    cam.appendChild(d);
+    return d;
+  };
+  const flash = document.createElement('div');
+  flash.className = 'ko-flash';
+  field.appendChild(flash);
+  anim(flash, [{ opacity: 0 }, { opacity: 0.95, offset: 0.12 }, { opacity: 0 }], { duration: 420 });
+  sfx.crit();
+  for (let i = 0; i < (big ? 3 : 2); i++) {
+    const ring = add('ko-ring');
+    ring.style.left = `${at.x}px`; ring.style.top = `${at.y + 18}px`;
+    anim(ring, [
+      { transform: 'translate(-50%,-50%) perspective(300px) rotateX(68deg) scale(.2)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) perspective(300px) rotateX(68deg) scale(.8)', opacity: 1, offset: 0.2 },
+      { transform: 'translate(-50%,-50%) perspective(300px) rotateX(68deg) scale(3.4)', opacity: 0 },
+    ], { duration: ms * 0.6, delay: 120 + i * 130, fill: 'both' });
+  }
+  const bits = big ? 16 : 10;
+  for (let i = 0; i < bits; i++) {
+    const a = (i / bits) * Math.PI * 2, far = 60 + (i % 3) * 26, z = (i % 2 ? 1 : -1) * 120;
+    const sh = add('ko-shard', i % 2 ? '\u2726' : '\u2B50');
+    sh.style.left = `${at.x}px`; sh.style.top = `${at.y}px`;
+    sh.style.color = CONFETTI[i % CONFETTI.length];
+    anim(sh, [
+      { transform: 'translate(-50%,-50%) perspective(400px) translate3d(0,0,0) scale(.3)', opacity: 1 },
+      { transform: `translate(-50%,-50%) perspective(400px) translate3d(${Math.cos(a) * far}px, ${Math.sin(a) * far}px, ${z}px) rotateY(${360 + i * 40}deg) scale(1)`, opacity: 0 },
+    ], { duration: ms * 0.65, delay: 140, fill: 'both' });
+  }
+  anim(foe, [
+    { transform: 'perspective(420px) translate3d(0,0,0) rotateY(0deg)', opacity: 1 },
+    { transform: 'perspective(420px) translate3d(-4px,4px,20px) rotateY(-30deg)', opacity: 1, offset: 0.16 },
+    { transform: 'perspective(420px) translate3d(-26px,-14px,170px) rotateY(400deg) rotateZ(-14deg)', opacity: 1, offset: 0.55, easing: 'ease-in' },
+    { transform: 'perspective(420px) translate3d(120px,-150px,-900px) rotateY(1440deg) rotateZ(50deg)', opacity: 0 },
+  ], { duration: ms, easing: 'ease-out' });
+  if (big) later(420, () => sfx.shatter());
+  return ms; // the win screen plays its own fanfare
+}
+
+/** Fireworks over whatever screen is up now. Nothing under reduced motion. */
+function show(opts) {
+  if (reducedMotion()) return;
+  fireworks(app.firstElementChild, opts);
 }
 
 /* Play a list of beats, then call done. Skippable, and a no-op under
@@ -1523,8 +1690,10 @@ function submitStrike() {
   const used = [battle.sel.aIdx, battle.sel.bIdx];
   clearSelection();
   replaceTiles(used);
+  const beats = [beat];
+  petStrike(beats);
   persist();
-  finishPlayerTurn([beat]);
+  finishPlayerTurn(beats);
 }
 
 /* Keep score for this fight alone, for the recap on the win screen. Called
@@ -1553,7 +1722,8 @@ function tryCatch(e, st) {
   profile.caught = profile.caught || [];
   if (!mon) return null;
   if (profile.caught.includes(e.id)) return { mon, already: true };
-  const chance = Math.min(0.95, catchChance(st, { boss: e.boss, elite: e.elite }) + petPerks(profile).catch);
+  // A legendary is hard to hold on to, however well the fight went.
+  const chance = Math.min(0.95, catchChance(st, { boss: e.boss, elite: e.elite }) + petPerks(profile).catch) * (e.legendary ? 0.6 : 1);
   const caught = run.rng() < chance;
   let joined = false;
   if (caught) {
@@ -1596,9 +1766,21 @@ function finishPlayerTurn(beats) {
    player parries it on a drill turn. */
 function enemyAction() {
   const e = battle.enemy, p = run.player;
-  const { intent, events } = enemyAct(e, p, run.rng);
+  /* Sometimes it goes for the pet. enemyAct only needs something with health
+     to hit, so the pet stands in for the player for that one blow. */
+  const next = e.intents[e.intentIndex % e.intents.length], q = run.pet;
+  const atPet = !!q && q.hp > 0 && !!next.dmg && !e.skipNext && !p.guard && run.rng() < PET_TARGET_CHANCE;
+  const target = atPet ? { relics: [], guard: false, hp: q.hp } : p;
+  const { intent, events } = enemyAct(e, target, run.rng);
   const beats = [];
   for (const ev of events) {
+    if (atPet && ev.type === 'damage') {
+      const it = petOf(profile);
+      q.hp = Math.max(0, target.hp);
+      battle.log.push(`${esc(e.name)} hits ${it.art} ${esc(it.name)} for ${ev.amount}.${q.hp <= 0 ? ' It rests until the next floor.' : ''}`);
+      beats.push({ type: 'petHurt', dmg: ev.amount, hp: q.hp, max: q.maxHp, name: it.name, big: intent.type === 'bigAttack' });
+      continue;
+    }
     battle.log.push(ev.text);
     if (ev.type === 'damage') beats.push({ type: 'foeAttack', dmg: ev.amount, hp: p.hp, max: p.maxHp, big: intent.type === 'bigAttack' });
     if (ev.type === 'jam') { battle.pendingJam = true; beats.push({ type: 'foeBuff', kind: 'jam', text: ev.text }); }
@@ -1839,6 +2021,7 @@ function resolveDrill(text) {
       ? `\u{1F6E1}\uFE0F PARRIED! ${expected} is right, riposte for <b>${damage}</b>.${effNote(battle.fighter.type, e.type)}${note ? ' ' + note : ''}`
       : `\u{1F6E1}\uFE0F PARRIED! ${shown} = ${expected}, riposte for <b>${damage}</b>.${effNote(battle.fighter.type, e.type)}`);
     beats.push({ type: 'strike', kind: '', value: expected, dmg: damage, hp: e.hp, max: e.maxHp, move });
+    if (p.hp > 0) petStrike(beats);
   } else if (mercied) {
     e.intentIndex += 1;
     battle.log.push(`\u{1F54A}\uFE0F Mercy Rune parries it. The answer was <b>${expected}</b>.`);
@@ -1875,7 +2058,7 @@ function winBattle() {
   const healAfter = p.relics.map(id => RELIC_BY_ID[id]).filter(Boolean)
     .reduce((s, r) => s + (r.healAfter || 0), 0) + perks.heal;
   // Wild monsters sometimes drop treasure. No lock: the fight was the maths.
-  const drop = battle.reward.wild && run.rng() < DROP_CHANCE ? addFind(profile, rollFind(run.rng, { season: SEASON?.id, owned: profile.finds })) : null;
+  const drop = battle.reward.wild && (e.legendary || run.rng() < DROP_CHANCE) ? addFind(profile, rollFind(run.rng, { season: SEASON?.id, owned: profile.finds })) : null;
   if (drop) p.gold += drop.dupGold;
   if (healAfter) p.hp = Math.min(p.maxHp, p.hp + healAfter);
   run.stats.battlesWon += 1;
@@ -1903,7 +2086,7 @@ function winBattle() {
     st.best >= 2 ? `best streak <b>${st.best}</b>` : '',
     st.fastMs !== null ? `fastest <b>${(st.fastMs / 1000).toFixed(1)}s</b>` : '',
   ].filter(Boolean).map(x => `<span>${x}</span>`).join(' &middot; ');
-  const boss = !!e.boss;
+  const boss = !!e.boss || !!e.legendary; // a legendary earns the big finish too
   const confetti = boss ? Array.from({ length: 26 }, (_, i) =>
     `<i style="left:${(i * 37) % 100}%;--d:${((i * 7) % 10) / 10}s;--c:${CONFETTI[i % CONFETTI.length]};--x:${((i * 53) % 60) - 30}px"></i>`).join('') : '';
 
@@ -1912,12 +2095,14 @@ function winBattle() {
       ${topBar()}
       <div class="stage ${boss ? 'boss' : ''}">
         ${boss ? `<div class="rays"></div><div class="confetti">${confetti}</div>` : ''}
-        <div class="vbanner">${boss ? 'BOSS FELLED!' : 'VICTORY!'}</div>
+        <div class="vbanner">${e.legendary ? 'LEGENDARY WIN!' : boss ? 'BOSS FELLED!' : 'VICTORY!'}</div>
+        <div class="v3d">
         <div class="vplat"></div>
         <div class="vhero">${boss ? '<span class="crown">\u{1F451}</span>' : ''}${charSpan(form(battle.fighter))}</div>
         <div class="vfoe">${e.art}</div>
         <div class="dizzy">\u{1F4AB}</div>
         ${caught && caught.mon && !caught.already ? '<div class="vorb">\u{1F52E}</div>' : ''}
+        </div>
       </div>
       <div class="panel win vpanel">
         <p class="vline">${esc(form(battle.fighter).name)} beat ${esc(e.name)}!</p>
@@ -1945,6 +2130,7 @@ function winBattle() {
     setTimeout(() => { if (gen === fxGen) finishScene(); }, (boss ? 1900 : 1500) + (catching ? 900 : 0));
     if (catching) setTimeout(() => { if (gen === fxGen) (caught.caught ? sfx.reward : sfx.wrong)(); }, 1500);
   }
+  show({ shells: (boss ? 9 : 4) + (NEW_YEAR ? 5 : 0), gap: boss ? 230 : 260 });
   scene.addEventListener('click', finishScene);
   $('#cont').onclick = () => {
     if (!scene.classList.contains('done')) return finishScene();
@@ -2089,7 +2275,7 @@ function renderVs() {
   });
   $('#movesBtn').onclick = ev => {
     ev.stopPropagation();
-    openMoves({ name: mf.name, type: me.fighter.type, known: known.length, energy: me.energy, onUse: vsUseMove });
+    openMoves({ name: mf.name, type: me.fighter.type, known, energy: me.energy, onUse: vsUseMove });
   };
   stopDrillTimer();
   drillTimer = setInterval(() => {
@@ -2194,8 +2380,8 @@ function vsWin(winner, loser) {
     <div class="screen center win-scene done">
       <div class="stage">
         <div class="vbanner">${esc(winner.prof.name).toUpperCase()} WINS!</div>
-        <div class="vplat"></div>
-        <div class="vhero">${charSpan(wf)}</div>
+        <div class="v3d"><div class="vplat"></div>
+        <div class="vhero">${charSpan(wf)}</div></div>
       </div>
       <div class="panel win vpanel">
         <ul class="run-stats">
@@ -2210,6 +2396,7 @@ function vsWin(winner, loser) {
         </div>
       </div>
     </div>`);
+  show({ shells: 9, gap: 230 });
   const a = vs.p[0].prof, b = vs.p[1].prof;
   const after = next => evolveFor(a, () => evolveFor(b, next));
   $('#rematch').onclick = () => { sfx.tap(); after(() => { vs = { p: [vsPlayer(a), vsPlayer(b)], turn: Math.random() < 0.5 ? 0 : 1, rng: makeRng(Date.now() % 2147483647), log: [] }; vsCover(); }); };
@@ -2231,7 +2418,55 @@ function evolveFor(prof, next) {
 function withEvolutions(next) {
   const list = pendingEvolutions(profile);
   if (!list.length) return next();
-  screenEvolve(list[0], () => withEvolutions(next));
+  const again = () => withEvolutions(next), ev = list[0];
+  if (ev.to && ev.move) return screenChoosePath(ev, again);
+  return ev.to ? screenEvolve(ev, again) : screenLearn(ev, again);
+}
+
+/* The bar is full: evolve, or stay the same and learn a power move that is
+   only ever learned this way. Whichever is left is offered next time. */
+function screenChoosePath(ev, done) {
+  const c = CHARACTER_BY_ID[ev.id];
+  const now = formOf(profile, c, ev.from), then = formOf(profile, c, ev.to);
+  const plain = (MOVES[c.type] || MOVES.light)[ev.to - 1];
+  render(`
+    <div class="screen center choose-screen">
+      <div class="panel win">
+        <h2>${esc(now.name)} is ready!</h2>
+        <div class="big-art">${charSpan(now)}</div>
+        <p class="center">Pick one. You can get the other next time the bar fills.</p>
+        <button class="path" id="chooseEvolve">
+          <span class="pa-art">${charSpan(then)}</span>
+          <span><b>Evolve</b> into ${esc(then.name)}<small>Hits harder in every fight, and learns ${plain.name}: ${plain.text}</small></span>
+        </button>
+        <button class="path power" id="chooseMove">
+          <span class="pa-art">\u{1F4A5}</span>
+          <span><b>Learn ${ev.move.name}</b><small>A power move! ${ev.move.text} Stays ${esc(now.name)} for now.</small></span>
+        </button>
+      </div>
+    </div>`);
+  sfx.reward();
+  $('#chooseEvolve').onclick = () => { sfx.tap(); screenEvolve(ev, done); };
+  $('#chooseMove').onclick = () => { sfx.tap(); screenLearn(ev, done); };
+}
+
+function screenLearn(ev, done) {
+  const c = CHARACTER_BY_ID[ev.id], mv = ev.move;
+  learnMove(profile, ev.id);
+  persist();
+  render(`
+    <div class="screen center learn-screen">
+      <div class="panel win">
+        <div class="big-art">${charSpan(formOf(profile, c))}</div>
+        <h2>\u{1F4A5} ${esc(formOf(profile, c).name)} learned ${mv.name}!</h2>
+        <p class="center">${mv.text}</p>
+        <p class="muted tiny center">Tap the \u2728 energy button in a fight to use it. It costs ${mv.cost} energy.</p>
+        <button class="btn primary" id="evoOk">Awesome!</button>
+      </div>
+    </div>`);
+  sfx.win();
+  show({ shells: 3 });
+  $('#evoOk').onclick = () => { sfx.tap(); done(); };
 }
 
 function screenEvolve(ev, done) {
@@ -2450,12 +2685,12 @@ function placeSparkles(area) {
 const rarityTag = r => `<span class="rtag r-${r}">${RARITY_BY_ID[r].name}</span>`;
 const gearBadge = id => { const g = gearFor(profile, id); return g ? `<span class="gear-on r-${g.rarity}">${g.art}</span>` : ''; };
 function petTag() {
-  const it = ITEM_BY_ID[profile?.pet];
-  return it && profile.finds?.[it.id] ? `<span class="pet-tag r-${it.rarity}">${it.art}</span>` : '';
+  const it = petOf(profile);
+  return it ? `<span class="pet-tag r-${it.rarity} ${run?.pet && run.pet.hp <= 0 ? 'resting' : ''}">${it.art}</span>` : '';
 }
 
 function itemBlurb(it) {
-  return it.kind === 'pet' ? `Pet: ${perkText(it.perk)}.` : 'Gear: a character can wear it.';
+  return it.kind === 'pet' ? `\u2764\uFE0F ${it.hp} health. Fights beside you! Also ${perkText(it.perk)}.` : 'Gear: a character can wear it.';
 }
 
 function dropLine(f) {
@@ -2544,7 +2779,7 @@ function screenTreasureBook(onDone) {
     const on = isPet ? profile.pet === it.id : profile.gear?.[lead.id] === it.id;
     return `<div class="tcard r-${it.rarity} ${on ? 'on' : ''}">
       <span class="tart">${it.art}</span><b>${esc(it.name)}</b>
-      <small>${isPet ? perkText(it.perk) : 'Wear it for looks'}${have[it.id] > 1 ? ` · found ${have[it.id]}` : ''}</small>
+      <small>${isPet ? `\u2764\uFE0F ${it.hp} \u00B7 ${perkText(it.perk)}` : 'Wear it for looks'}${have[it.id] > 1 ? ` · found ${have[it.id]}` : ''}</small>
       <button class="btn tiny ${on ? 'primary' : 'ghost'}" data-${isPet ? 'pet' : 'gear'}="${it.id}">${on ? (isPet ? 'Your pet' : 'Wearing') : (isPet ? 'Use' : `Put on ${esc(form(lead).name)}`)}</button>
     </div>`;
   };
@@ -2847,6 +3082,7 @@ function screenReport() {
         </div>
 
         <div class="card-actions">
+          ${p.grade ? `<button class="btn ghost small" data-ceiling="${p.id}">Never more than one grade above ${GRADE_BY_ID[p.grade].label}: <b>${ceilingOn(p) ? 'on' : 'off'}</b></button>` : ''}
           <button class="btn ghost small" data-drills="${p.id}">Timed drill turns: <b>${p.prefs?.drills === false ? 'off' : 'on'}</b></button>
           <button class="btn ghost small" data-export="${p.id}">Back up / move ${esc(p.name)}</button>
         </div>
@@ -2882,8 +3118,19 @@ function screenReport() {
     const hero = data.profiles.find(x => x.id === b.dataset.gradeFor);
     if (!hero) return;
     const next = Number(b.dataset.grade);
-    hero.grade = hero.grade === next ? 0 : next;  // tapping the current one clears it
+    /* Tapping the one already lit used to clear it, silently leaving the kid
+       with no grade at all, and so no ceiling. */
+    if (hero.grade === next) return;
+    // A kid with a ceiling keeps it when the grade goes up.
+    if (ceilingOn(hero)) hero.prefs = { ...hero.prefs, ceiling: true };
+    hero.grade = next;
     resetClimb(hero.mastery, hero.grade);           // a grown-up's choice applies at once
+    persist(); sfx.tap(); screenReport();
+  });
+  $$('[data-ceiling]').forEach(b => b.onclick = () => {
+    const hero = data.profiles.find(x => x.id === b.dataset.ceiling);
+    if (!hero) return;
+    hero.prefs = { ...hero.prefs, ceiling: !ceilingOn(hero) };
     persist(); sfx.tap(); screenReport();
   });
   $$('[data-drills]').forEach(b => b.onclick = () => {

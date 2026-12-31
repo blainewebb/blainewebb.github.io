@@ -233,18 +233,42 @@ function readyLevel(mastery, grade = 0) {
 export const CLIMB_WAIT_MS = 14 * 24 * 60 * 60 * 1000;
 
 export function difficultyLevel(mastery, grade = 0) {
-  const ready = readyLevel(mastery, grade);
+  const ready = Math.min(readyLevel(mastery, grade), mastery.cap || MAX_LEVEL);
   const c = mastery.climb;
   if (!c) return ready;
   return Math.min(ready, Math.max(c.level, gradeFloor(mastery, grade)));
 }
 
+/* A hard ceiling, one grade above the one a grown-up set. The checks and the
+   two weeks above only slow a climb down; they do nothing for a kid whose
+   record had already carried him to 6th grade work before they existed, and
+   a 3rd grader was being asked for ratios. It is a switch per hero on the
+   report card, on by default up to 3rd grade. mastery.cap is worked out from
+   it on every load and save, so everything that asks for a level obeys it. */
+export const CEILING_DEFAULT_UPTO = 3;
+
+export function ceilingOn(profile) {
+  if (!GRADE_BY_ID[profile.grade]) return false;
+  return typeof profile.prefs?.ceiling === 'boolean' ? profile.prefs.ceiling : profile.grade <= CEILING_DEFAULT_UPTO;
+}
+
+export function syncCeiling(profile) {
+  const m = profile.mastery;
+  if (!m) return;
+  if (ceilingOn(profile)) m.cap = Math.min(MAX_LEVEL, GRADE_BY_ID[profile.grade].level + 1);
+  else delete m.cap;
+}
+
 /** Open the next level if it is earned and two weeks have passed since the
     last one. Call after answers are recorded. True when a level opened. */
 export function advanceClimb(mastery, grade = 0, now = Date.now()) {
-  const ready = readyLevel(mastery, grade);
+  const cap = mastery.cap || MAX_LEVEL;
+  const ready = Math.min(readyLevel(mastery, grade), cap);
   if (!mastery.climb) { mastery.climb = { level: ready, at: now }; return false; }
   const c = mastery.climb;
+  // Under a ceiling the old height is forgotten too, so lifting it later
+  // means climbing from here, not jumping straight back.
+  if (c.level > cap) { c.level = cap; c.at = now; }
   const held = Math.max(c.level, gradeFloor(mastery, grade));
   if (ready > held && now - c.at >= CLIMB_WAIT_MS) {
     c.level = held + 1; c.at = now;
@@ -265,6 +289,7 @@ export function nextLevelNeeds(mastery, grade = 0) {
   const level = difficultyLevel(mastery, grade);
   if (level >= MAX_LEVEL) return null;
   const gate = gateStatus(mastery, level);
+  if (mastery.cap && level >= mastery.cap) return { level, next: level + 1, gate, opensAt: null, capped: true };
   // Earned, but the two weeks are not up yet: say when it opens.
   const opensAt = gate.passed && mastery.climb ? mastery.climb.at + CLIMB_WAIT_MS : null;
   return { level, next: level + 1, gate, opensAt };
@@ -786,10 +811,12 @@ export function expectedDrillDamage(rng, mastery, runes, level, samples = 48) {
 }
 
 export const WORLD_PRESSURE = 1.35;
+/** A legendary's blows are this much heavier than an ordinary monster's. */
+export const LEGENDARY_HIT = 1.25;
 
 export function spawnEnemy(rng, depth, opts = {}) {
   const { boss = false, elite = false, runes = ['+', '-'], level = 1, playerMaxHp = 50,
-          ceiling = null, armorBase = null, duel = false, season = null } = opts;
+          ceiling = null, armorBase = null, duel = false, season = null, legendary = null } = opts;
   const tier = Math.max(1, Math.min(3, Math.ceil(depth / 3)));
   let pool = boss ? BOSSES : ENEMIES.filter(e => e.tier <= tier + (elite ? 1 : 0));
   /* In season, about half of what is met comes from the season's set. */
@@ -798,7 +825,8 @@ export function spawnEnemy(rng, depth, opts = {}) {
       && (boss ? m.boss : !m.boss && m.tier <= tier + (elite ? 1 : 0)));
     if (set.length && rng() < 0.5) pool = set;
   }
-  const tpl = pick(rng, pool.length ? pool : ENEMIES);
+  // A legendary is chosen by the caller, who knows what has been caught.
+  const tpl = legendary || pick(rng, pool.length ? pool : ENEMIES);
 
   const fallback = bestHitEstimate(runes, level);
   const bestHit = Number.isFinite(ceiling) && ceiling > 0 ? ceiling : fallback;
@@ -825,7 +853,8 @@ export function spawnEnemy(rng, depth, opts = {}) {
     /* Nearly every duel turn is an attack now that jam and shield are gone,
        where an ordinary boss attacks on about half its turns. The multiplier
        is sized for that, not for the raw per-hit number. */
-    * (duel ? 1.2 : 1);
+    * (duel ? 1.2 : 1)
+    * (legendary ? LEGENDARY_HIT : 1);
   const hitDmg = Math.max(1, Math.round(playerMaxHp * share));
 
   let resist = pick(rng, tpl.resist || ['none']);
@@ -862,6 +891,7 @@ export function spawnEnemy(rng, depth, opts = {}) {
     art: tpl.art,
     type: tpl.type || 'light',
     season: tpl.season || null,
+    legendary: !!tpl.legendary,
     boss: !!tpl.boss,
     elite,
     duel,

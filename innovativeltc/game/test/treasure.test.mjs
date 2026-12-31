@@ -1,9 +1,10 @@
 /* Treasure rules: the catalogue, the odds, locks, pets' perks and repeats. */
 import assert from 'node:assert/strict';
 import { RARITIES, RARITY_BY_ID, ITEMS, ITEM_BY_ID, itemsInSeason, rollRarity, rollFind, isLocked,
-         petPerks, perkText, addFind, gearFor } from '../js/treasure.js';
+         petPerks, perkText, addFind, gearFor, petOf, petBite, PET_BITE } from '../js/treasure.js';
 import { makeRng } from '../js/engine.js';
-import { SEASONAL_MONSTERS } from '../js/data.js';
+import { SEASONAL_MONSTERS, LEGENDARIES, MONSTER_BY_ID, TYPES, isNewYear } from '../js/data.js';
+import { spawnEnemy } from '../js/engine.js';
 
 let passed = 0;
 const test = (name, fn) => {
@@ -104,6 +105,41 @@ test('the Christmas movie characters are in the December set', () => {
   const names = SEASONAL_MONSTERS.filter(m => m.season === 'winter').map(m => m.name);
   for (const n of ['The Grinch', 'Max', 'Harry', 'Marv']) assert.ok(names.includes(n), n);
   assert.ok(SEASONAL_MONSTERS.find(m => m.name === 'The Grinch').boss, 'the Grinch is a boss');
+});
+
+test('every pet has its own health, and rarer pets have more', () => {
+  const pets = ITEMS.filter(i => i.kind === 'pet');
+  assert.equal(new Set(pets.map(i => i.hp)).size, pets.length, 'no two alike');
+  const top = r => Math.max(...pets.filter(i => i.rarity === r).map(i => i.hp));
+  const low = r => Math.min(...pets.filter(i => i.rarity === r).map(i => i.hp));
+  for (let i = 1; i < RARITIES.length; i++) assert.ok(low(RARITIES[i].id) > top(RARITIES[i - 1].id), RARITIES[i].id);
+});
+
+test('a pet helps in a fight without winning it alone', () => {
+  assert.equal(petOf({ pet: 'dragon', finds: {} }), null, 'only a pet that was found');
+  assert.equal(petOf({ pet: 'dragon', finds: { dragon: 1 } }).hp, 40);
+  assert.ok(petBite(ITEM_BY_ID.hamster, 20) >= 1, 'always at least one');
+  for (const r of RARITIES) assert.ok(PET_BITE[r.id] <= 0.05, r.id);
+});
+
+test('legendaries: one for each type, four for New Year, all catchable and tougher', () => {
+  const usual = LEGENDARIES.filter(l => !l.event);
+  assert.deepEqual(usual.map(l => l.type).sort(), Object.keys(TYPES).sort());
+  assert.equal(LEGENDARIES.filter(l => l.event === 'newyear').length, 4);
+  // Against an ordinary monster of the same build, so armour does not muddy it.
+  const total = l => { let hp = 0; for (let s = 1; s <= 200; s++) hp += spawnEnemy(makeRng(s), 3, { runes: ['+', '-'], level: 3, playerMaxHp: 50, legendary: l }).maxHp; return hp; };
+  for (const l of LEGENDARIES) {
+    assert.equal(MONSTER_BY_ID[l.id], l, `${l.id} can be caught`);
+    const e = spawnEnemy(makeRng(5), 3, { runes: ['+', '-'], level: 3, playerMaxHp: 50, legendary: l });
+    assert.equal(e.id, l.id); assert.ok(e.legendary && e.maxHp > 0 && e.art && e.name);
+    assert.ok(total(l) > total({ ...l, hpW: 1.15 }) * 1.1, `${l.id} is tougher`);
+  }
+});
+
+test('New Year is two days', () => {
+  assert.ok(isNewYear(new Date(2026, 11, 31)) && isNewYear(new Date(2027, 0, 1)));
+  assert.ok(!isNewYear(new Date(2026, 11, 30)) && !isNewYear(new Date(2027, 0, 2)));
+  assert.ok(isNewYear(new Date(2026, 5, 1), 'newyear') && !isNewYear(new Date(2026, 11, 31), 'none'));
 });
 
 console.log(`${passed} treasure tests passed`);

@@ -10,7 +10,8 @@ import { skillScore } from './engine.js';
 export const CHARACTERS = [
   ...AVATARS.map(a => ({ id: a.id, char: a.char, name: a.name, type: a.type, kind: 'hero', at: a.at })),
   ...ALL_MONSTERS.map(m => ({ id: m.id, char: m.art, name: m.name, type: m.type,
-                              kind: m.boss ? 'boss' : 'monster', season: m.season || null })),
+                              kind: m.legendary ? 'legendary' : m.boss ? 'boss' : 'monster',
+                              season: m.season || null, event: m.event || null })),
 ];
 export const CHARACTER_BY_ID = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
@@ -60,6 +61,14 @@ export function matchup(fighterType, foeType) {
 export const EVOLVE_AT = [0, 60, 200];          // right answers to reach stage 1, 2, 3
 export const STAGE_POWER = [1, 1.1, 1.2];       // damage at stage 1, 2, 3
 export const MAX_STAGE = 3;
+export const LEGENDARY_POWER = 1.1;             // a legendary fighter, on top of its stage
+
+/* Each time the bar fills there is one pick: evolve, or stay as they are and
+   learn a power move instead. Two evolutions and two power moves make four
+   fills, so nothing is ever lost by choosing one first; the other is offered
+   again at the next. */
+export const PICK_AT = [60, 200, 380, 600];
+export const POWER_MOVES_EACH = 2;
 
 export const EVO_CHAINS = {
   chick:   ['\u{1F425}', '\u{1F414}', '\u{1F99A}'],                   // chick, hen, peacock
@@ -114,16 +123,24 @@ export function formOf(profile, c, stage = stageOf(profile, c.id)) {
     char: chain ? chain[stage - 1] : c.char,
     name: stageName(c, stage),
     stage,
-    power: STAGE_POWER[stage - 1],
+    power: STAGE_POWER[stage - 1] * (c.kind === 'legendary' ? LEGENDARY_POWER : 1),
     newPicture: !!(chain && stage > 1 && chain[stage - 1] !== chain[stage - 2]),
   };
 }
 
-/** Progress toward the next stage, for a bar: { have, need, next } or null at the top. */
+/** Power moves a character has learned instead of evolving. */
+export function learnedOf(profile, id) {
+  return Math.max(0, Math.min(POWER_MOVES_EACH, (profile.learned && profile.learned[id]) || 0));
+}
+
+const picksMade = (profile, id) => stageOf(profile, id) - 1 + learnedOf(profile, id);
+const picksEarned = (profile, id) => PICK_AT.filter(at => xpOf(profile, id) >= at).length;
+
+/** Progress toward the next pick, for a bar: { have, need, canEvolve } or null when all are made. */
 export function evolveProgress(profile, id) {
-  const st = stageOf(profile, id);
-  if (st >= MAX_STAGE) return null;
-  return { have: xpOf(profile, id), need: EVOLVE_AT[st], next: st + 1 };
+  const n = picksMade(profile, id);
+  if (n >= PICK_AT.length) return null;
+  return { have: xpOf(profile, id), need: PICK_AT[n], canEvolve: stageOf(profile, id) < MAX_STAGE };
 }
 
 /** Count a right answer for a character. */
@@ -132,11 +149,26 @@ export function addXp(profile, id) {
   profile.xp[id] = (profile.xp[id] || 0) + 1;
 }
 
-/** Characters whose right answers have earned a stage not yet shown. */
+/** Characters with a pick waiting. `to` is null when fully evolved, `move` when both are learned. */
 export function pendingEvolutions(profile) {
   return Object.keys(profile.xp || {})
-    .filter(id => CHARACTER_BY_ID[id] && earnedStage(profile, id) > stageOf(profile, id))
-    .map(id => ({ id, from: stageOf(profile, id), to: stageOf(profile, id) + 1 }));
+    .filter(id => CHARACTER_BY_ID[id] && picksEarned(profile, id) > picksMade(profile, id))
+    .map(id => {
+      const from = stageOf(profile, id);
+      return { id, from, to: from < MAX_STAGE ? from + 1 : null, move: nextPowerMove(profile, CHARACTER_BY_ID[id]) };
+    })
+    .filter(x => x.to || x.move);
+}
+
+/** The power move a character would learn next, or null. */
+export function nextPowerMove(profile, c) {
+  return (POWER_MOVES[c.type] || POWER_MOVES.light)[learnedOf(profile, c.id)] || null;
+}
+
+/** Learn it instead of evolving. */
+export function learnMove(profile, id) {
+  profile.learned = profile.learned || {};
+  profile.learned[id] = Math.min(POWER_MOVES_EACH, learnedOf(profile, id) + 1);
 }
 
 /** Evolve one step (the screen calls this as it plays). */
@@ -185,11 +217,42 @@ export const MOVES = {
     { id: 'curse', name: 'Curse', cost: 10, text: 'The foe hits softer for its next three attacks.', fx: { curse: 0.6, curseHits: 3 } },
   ],
 };
-export const MOVE_BY_ID = Object.fromEntries(Object.values(MOVES).flat().map(m => [m.id, m]));
+/* Power moves: only ever learned by choosing one over evolving. Each does two
+   things at once, or one thing harder than any ordinary move. */
+export const POWER_MOVES = {
+  fire: [
+    { id: 'supernova', name: 'Supernova', cost: 10, text: 'Blast the foe for a fifth of its health, and your next hit does +30%.', fx: { burst: 0.2, boost: 1.3 } },
+    { id: 'phoenix', name: 'Phoenix Flame', cost: 10, text: 'Burn the foe for a sixth of its health and heal yourself.', fx: { burst: 0.16, heal: 0.15 } },
+  ],
+  water: [
+    { id: 'maelstrom', name: 'Maelstrom', cost: 10, text: 'Blast the foe for a sixth of its health. It skips its next attack.', fx: { burst: 0.16, skip: true } },
+    { id: 'ocean', name: 'Ocean Blessing', cost: 10, text: 'Heal a good chunk and block the next attack.', fx: { heal: 0.2, guard: true } },
+  ],
+  grass: [
+    { id: 'worldroot', name: 'World Root', cost: 10, text: 'Drain a seventh of the foe’s health. It skips its next attack.', fx: { burst: 0.14, drain: true, skip: true } },
+    { id: 'bloom', name: 'Ancient Bloom', cost: 10, text: 'Heal a quarter of your health, and your next hit does +30%.', fx: { heal: 0.25, boost: 1.3 } },
+  ],
+  storm: [
+    { id: 'megabolt', name: 'Megabolt', cost: 10, text: 'Zap the foe for nearly a quarter of its health.', fx: { burst: 0.24 } },
+    { id: 'hurricane', name: 'Hurricane', cost: 10, text: 'Your next two hits do +45% and ignore armor.', fx: { boost: 1.45, hits: 2, pierce: true } },
+  ],
+  light: [
+    { id: 'starfall', name: 'Starfall', cost: 10, text: 'Breaks any shield and hits for a fifth of the foe’s health.', fx: { unshield: true, burst: 0.21 } },
+    { id: 'aurora', name: 'Aurora', cost: 10, text: 'Heal, and block the next attack.', fx: { heal: 0.18, guard: true } },
+  ],
+  shadow: [
+    { id: 'nightmare', name: 'Nightmare', cost: 10, text: 'Hit for a sixth of the foe’s health and weaken its next three attacks.', fx: { burst: 0.16, curse: 0.6, curseHits: 3 } },
+    { id: 'voidstrike', name: 'Void Strike', cost: 10, text: 'Your next hit does +90% and ignores armor.', fx: { boost: 1.9, pierce: true } },
+  ],
+};
+export const MOVE_BY_ID = Object.fromEntries([MOVES, POWER_MOVES].flatMap(x => Object.values(x).flat()).map(m => [m.id, m]));
 
-/** The moves a character knows: one per stage it has evolved to. */
+/** The moves a character knows: one per stage it has evolved to, then its power moves. */
 export function movesOf(profile, c) {
-  return (MOVES[c.type] || MOVES.light).slice(0, stageOf(profile, c.id));
+  return [
+    ...(MOVES[c.type] || MOVES.light).slice(0, stageOf(profile, c.id)),
+    ...(POWER_MOVES[c.type] || POWER_MOVES.light).slice(0, learnedOf(profile, c.id)),
+  ];
 }
 
 /* Apply a move. `me` and `foe` are anything with hp and maxHp (the run's

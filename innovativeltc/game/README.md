@@ -273,7 +273,20 @@ screen as "Ready for level N", with the day it opens. Falling back after a
 bad patch is immediate, coming back up to a level already held needs no wait,
 and a grade set on the report card applies at once and starts the two weeks
 over. The limit lives on the learning record (`mastery.climb`), so it
-survives a backup and restore. The topics match the grade descriptions on the hero
+survives a backup and restore.
+
+**And, for some heroes, a hard ceiling.** The checks and the two weeks slow a
+climb down but do not undo one, and a 3rd grader whose record had already
+got to 6th grade work was being asked for ratios. "Never more than one grade
+above" on the report card caps the level at one above the school year set
+(`mastery.cap`, worked out from the switch on every load and save, so
+everything that asks for a level obeys it). It is on by default up to 3rd
+grade and off above, stays on when the grade is raised, and forgets the old
+height, so lifting it means climbing from there. Tapping the grade already
+lit used to clear it, silently leaving no grade to measure from; now it does
+nothing.
+
+The topics match the grade descriptions on the hero
 screen: adding and subtracting to 20; times tables 2-5; times tables 6-12
 and dividing by 2-5;
 dividing by 6-12; fractions and decimals; two of percentages, negatives and
@@ -441,6 +454,13 @@ by type (Ember Newt to Blaze Newt to Inferno Newt; Fox to Blaze Fox), a
 glow in its type's colour, and stars. The team screen shows a bar of right
 answers toward the next stage.
 
+**Evolve, or learn a power move.** Each time the bar fills there is one
+pick: evolve, or stay as they are and learn a power move that can only be
+learned this way (two per type, all costing 10; `POWER_MOVES` in
+collection.js). Whatever is left is offered at the next fill, so nothing is
+lost by choosing either first: four fills (60, 200, 380 and 600 right
+answers) for two evolutions and two moves.
+
 ## Special moves
 
 Every type has three moves; a character knows the first from the start,
@@ -512,7 +532,12 @@ book fills rather than handing out the same hamster.
   at the kid's own level opens it. A miss shows the right answer and offers a
   new problem, so a chest is never lost. Drops after a fight are not locked;
   the fight was the maths.
-- **Pets** tag along on the map and in fights, and carry one small perk (more
+- **Pets fight.** Every pet has its own health, no two alike, from the
+  Chick's 9 to the Sky Whale's 45, on a bar of its own beside the hero. After
+  each right answer it nips the foe for 2% (uncommon) to 5% (mythic) of its
+  full health, and one attack in four goes for the pet instead of the hero.
+  At 0 it rests until the next floor, which also heals a hurt one.
+- **Pets** also tag along on the map, and carry one small perk (more
   gold or health after a win, energy at the start of a fight, a better catch
   chance). Perks are kept small so a pet cannot undo the balance below.
   Battle a friend ignores them.
@@ -523,6 +548,19 @@ book fills rather than handing out the same hamster.
 
 Rules and the catalogue are in `js/treasure.js`, tested by
 `test/treasure.test.mjs`.
+
+## Legendaries and New Year
+
+One wild fight in twenty is with a **Legendary**, one for each type: glowing,
+35% more health, 25% heavier blows, three times the gold and a sure treasure
+drop. Even a flawless fight only catches one about half the time. A caught one
+joins the team like any monster and hits 10% harder than its stage. Ones not
+caught yet come first.
+
+On **New Year's Eve and New Year's Day** four firework Legendaries (Skyburst,
+Sparkler Sprite, Confetti Kraken, Midnight Clock) are out, one wild fight in
+five is a Legendary, and each day's first wild fight always is. Camp and every
+win get a bigger show. `?event=newyear` (or `none`) previews it.
 
 ## Seasons
 
@@ -607,8 +645,16 @@ Choices worth knowing about:
 
 ## Winning a fight
 
-A knockout leads to a short win scene: a VICTORY banner drops in, the hero
-hops on a stage in the middle, and the beaten enemy lies greyed out to the
+The finishing blow plays in 3D: the camera pushes in, the field flashes, a
+shockwave rolls out over the ground and the foe spins up toward the player
+and away. About a second, longer for bosses, elites and Legendaries, and a tap
+skips it. Then fireworks go up over the win scene. They are real 3D (each
+shell a sphere of sparks in space, seen through a turning camera) but drawn
+on a plain canvas in `js/fireworks.js`, so there is no library to load and
+they work offline. All of it is off under reduced motion.
+
+The win scene itself is short: a VICTORY banner drops in, the hero
+spins onto a podium in the middle, and the beaten enemy lies greyed out to the
 side with dizzy stars. Then a card with the recap and the rewards, and a
 Continue button.
 
