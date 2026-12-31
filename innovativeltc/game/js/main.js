@@ -31,6 +31,7 @@ let run = null;
 let battle = null;
 let playClock = null;
 let manageHeroes = false;
+let updateReady = false;   // a newer version is installed and waiting for a safe moment
 
 /* The season comes from the device's date. ?season=halloween (or harvest,
    winter, none) previews another one, for a grown-up or a test. */
@@ -244,8 +245,11 @@ function screenHub() {
         </div>
       </div>
       <button class="btn ghost small" id="parentBtn">Grown-ups</button>
+      <p class="version">v${VERSION}</p>
     </div>`);
 
+  if (takeUpdate()) return;
+  checkForUpdate();
   if (NEW_YEAR) show({ shells: 7, gap: 420 });
   $('#startRun').onclick = () => { sfx.tap(); beginRun(false); };
   const endlessBtn = $('#startEndless');
@@ -3108,6 +3112,7 @@ function screenReport() {
       </div>
       <p class="muted tiny">Bars combine accuracy and speed, weighted toward recent answers, and stay low until there are enough attempts to judge. Word problems and place value are scored on accuracy alone, since reading and reasoning should take longer. Nothing here leaves this device.</p>
       ${rows || '<p class="muted">No heroes yet.</p>'}
+      <p class="version">Game version ${VERSION}</p>
     </div>`);
 
   $('#back').onclick = () => (profile ? screenHub() : screenProfiles());
@@ -3328,22 +3333,49 @@ document.addEventListener('keydown', ev => {
 });
 
 /* ====================================================== service worker === */
+let swReg = null;
+let lastUpdateCheck = 0;
+let reloading = false;
+
+/** Ask the site for a newer version, at most once a minute. */
+function checkForUpdate() {
+  if (!swReg || Date.now() - lastUpdateCheck < 60000) return;
+  lastUpdateCheck = Date.now();
+  swReg.update().catch(() => { lastUpdateCheck = 0; /* offline: try again next time */ });
+}
+
+/** Reload into a waiting version, but only from a screen where nothing is lost.
+    A run lives in memory only, so reloading in the middle of one would end it. */
+function takeUpdate() {
+  if (!updateReady || reloading) return reloading;
+  const typing = $('#newName') && $('#newName').value.trim();
+  if (typing || !$('#startRun, .profile-list, .report-head')) return false;
+  reloading = true;
+  location.reload();
+  return true;
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
-      .then(reg => reg.update())
+      .then(reg => { swReg = reg; checkForUpdate(); })
       .catch(() => { /* offline install optional */ });
   });
 
+  /* A home screen app is mostly woken, not started, and waking fires no load
+     event. So look for a new version every time it comes back on screen. */
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!takeUpdate()) checkForUpdate();
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(); });
+
   /* When a new worker takes over, the page is still running the old code.
-     Reload once so a deploy actually reaches the device instead of waiting
-     for someone to guess that they need to refresh twice. The flag stops it
-     looping if a worker ever activates repeatedly. */
-  let reloading = false;
+     Reload so a deploy actually reaches the device: at once from camp, the
+     hero list or the report card, otherwise on the next visit to camp. */
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return;
-    reloading = true;
-    location.reload();
+    updateReady = true;
+    takeUpdate();
   });
 }
 

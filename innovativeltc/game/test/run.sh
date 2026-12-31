@@ -38,6 +38,10 @@ echo "== browser playthrough =="
 PORT="$PORT" node test/play.test.mjs || fail=1
 
 echo
+echo "== updates reaching the device =="
+node test/update.test.mjs || fail=1
+
+echo
 echo "== soak run: primary school hero =="
 PORT="$PORT" node test/soak.test.mjs || fail=1
 

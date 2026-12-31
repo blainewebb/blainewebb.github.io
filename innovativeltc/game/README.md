@@ -734,8 +734,15 @@ nothing worth having, and offline still works the moment the network is gone.
 `test/sw.test.mjs` pins this behaviour, since it is invisible to every other
 test: the game works perfectly while being out of date.
 
-The page also reloads itself once when a new worker takes over, so a deploy
-lands without anyone having to know they must refresh twice. Bumping `CACHE` in
+The game looks for a new version when it starts, every time it comes back on
+screen, and on each visit to camp (at most once a minute). A home screen app is
+mostly woken rather than started, so checking only at startup is not enough.
+When one arrives the page reloads itself, but only from camp, the hero list or
+the report card. A run lives in memory only, so reloading during one would end
+it. `test/update.test.mjs` covers all of this. The version is shown on camp, the
+hero list and the report card.
+
+Bumping `CACHE` in
 `sw.js` is what evicts the old files on devices that already have them.
 
 ## Tests
