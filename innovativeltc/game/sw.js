@@ -1,6 +1,6 @@
 /* Runebreaker service worker. Scoped to /game/ so it never touches the
    other apps in this repo. Bump CACHE whenever the shell changes. */
-const CACHE = 'runebreaker-v21';
+const CACHE = 'runebreaker-v22';
 const SHELL = [
   './',
   './index.html',
@@ -20,8 +20,13 @@ const SHELL = [
   './js/sfx.js',
 ];
 
+/* GitHub Pages lets browsers reuse a file for ten minutes without asking. Right
+   after a deploy that hands a new worker the old files, so always ask. An
+   unchanged file still costs only a tiny "not modified" reply. */
+const FRESH = { cache: 'no-cache' };
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -42,7 +47,7 @@ self.addEventListener('fetch', e => {
   if (isPage) {
     // Network-first so a new deploy shows up next load; cache is the offline net.
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, FRESH).then(res => {
         // An error page (say the site is down) is never saved over the good copy; the saved copy is served instead.
         if (!res.ok) return caches.match(req).then(hit => hit || caches.match('./index.html')).then(hit => hit || res);
         const copy = res.clone();
@@ -60,7 +65,7 @@ self.addEventListener('fetch', e => {
      kilobytes of text, so the round trip costs nothing worth having, and the
      cache still covers the whole app the moment the network is gone. */
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, FRESH).then(res => {
       if (res && res.status === 200) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
