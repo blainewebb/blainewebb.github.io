@@ -116,7 +116,7 @@ async function toHand(page) {
     if (await page.$('#cont')) { await page.click('#cont'); continue; }
     if (await page.$('#next')) { await page.click('#next'); continue; }
     if (await page.$('#wear')) { await page.click('#wear'); continue; }
-    if (await page.$('#evoOk')) { await page.click('#evoOk'); continue; }
+    if (await page.$('#evoOk, #chooseEvolve')) { await page.click('#evoOk, #chooseEvolve'); continue; }
     if (await page.$('.choice')) { await page.click('.choice'); continue; }
     if (await page.$('#go')) { await typeNumber(page, 7, '#go'); continue; }
     if (await page.$('#leave')) { await page.click('#leave'); continue; }
@@ -313,7 +313,7 @@ try {
       await typeNumber(page, ex.answer, '#strike');
       continue;
     }
-    if (await page.$('#evoOk')) { await page.click('#evoOk'); continue; }
+    if (await page.$('#evoOk, #chooseEvolve')) { await page.click('#evoOk, #chooseEvolve'); continue; }
     if (await page.$('#cont')) { await page.click('#cont'); continue; }
     if (await page.$('#next')) { await page.click('#next'); continue; }
     if (await page.$('.choice')) { await page.click('.choice'); continue; }
@@ -363,7 +363,7 @@ try {
     if (await page.$('#leave')) { await page.click('#leave'); continue; }
     if (await page.$('#again')) { await page.click('#again'); continue; }
     if (await page.$('#wear')) { await page.click('#wear'); continue; }
-    if (await page.$('#evoOk')) { await page.click('#evoOk'); continue; }
+    if (await page.$('#evoOk, #chooseEvolve')) { await page.click('#evoOk, #chooseEvolve'); continue; }
     if (await page.$('#world')) { if ((await worldTurn(page)) === 'stuck') break; continue; }
     break;
   }
@@ -412,7 +412,7 @@ try {
     // floor 3. That says nothing about duels, so it just starts again.
     if (await page.$('#again')) { await page.click('#again'); continue; }
     if (await page.$('#wear')) { await page.click('#wear'); continue; }
-    if (await page.$('#evoOk')) { await page.click('#evoOk'); continue; }
+    if (await page.$('#evoOk, #chooseEvolve')) { await page.click('#evoOk, #chooseEvolve'); continue; }
     if (await page.$('#world')) { if ((await worldTurn(page)) === 'stuck') break; continue; }
     break;
   }
@@ -748,7 +748,7 @@ try {
   ok('a wild battle can be won', !!(await wp.$('.win-scene')));
   for (let i = 0; i < 6 && !(await wp.$('#world')); i++) {
     if (await wp.$('#cont')) await wp.click('#cont');
-    else if (await wp.$('#evoOk')) await wp.click('#evoOk');
+    else if (await wp.$('#evoOk, #chooseEvolve')) await wp.click('#evoOk, #chooseEvolve');
     else if (await wp.$('.choice')) await wp.click('.choice');
   }
   ok('winning goes back to the world, not on to the next floor',
@@ -788,7 +788,7 @@ try {
       await typeNumber(mp, ex.answer, '#strike');
     } else if (await mp.$('#world')) { await worldTurn(mp, { want: 'grass' }); continue; }
     else if (await mp.$('.win-scene')) { await mp.click('#cont', { force: true }); if (await mp.$('#cont')) await mp.click('#cont'); continue; }
-    else if (await mp.$('#evoOk')) { await mp.click('#evoOk'); continue; }
+    else if (await mp.$('#evoOk, #chooseEvolve')) { await mp.click('#evoOk, #chooseEvolve'); continue; }
     else if (await mp.$('.choice')) { await mp.click('.choice'); continue; }
     else break;
     energy = Number(await mp.$eval('#movesBtn b', e => e.textContent).catch(() => energy));
@@ -797,7 +797,7 @@ try {
   if (energy >= 6) {
     await mp.click('#movesBtn');
     await mp.waitForSelector('.moves-sheet');
-    ok('the moves sheet shows three moves, two still locked', (await mp.$$('.ms-move')).length === 3 && (await mp.$$('.ms-move[disabled]')).length >= 2);
+    ok('the moves sheet shows five moves, two of them power moves, four still locked', (await mp.$$('.ms-move')).length === 5 && (await mp.$$('.ms-move.power')).length === 2 && (await mp.$$('.ms-move[disabled]')).length >= 4);
     await mp.click('.ms-move[data-mv="0"]');
     await mp.waitForSelector('.moves-sheet', { state: 'detached' });
     ok('using a move spends energy and says so', /used/.test(await mp.$eval('.log', e => e.textContent).catch(() => ''))
@@ -836,7 +836,7 @@ try {
       await vp.waitForSelector('#app:not([data-busy])');
       continue;
     }
-    if (await vp.$('#evoOk')) { await vp.click('#evoOk'); continue; }
+    if (await vp.$('#evoOk, #chooseEvolve')) { await vp.click('#evoOk, #chooseEvolve'); continue; }
     break;
   }
   ok('a versus battle ends with a winner', !!(await vp.$('#rematch')) && /WINS!/.test(await vp.$eval('.vbanner', e => e.textContent)));
@@ -870,6 +870,12 @@ try {
   await evoPage.click('#startRun');
   let evolved = '';
   for (let step = 0; step < 200 && !evolved; step++) {
+    if (await evoPage.$('.choose-screen')) {
+      const opts = await evoPage.$eval('.choose-screen', e => e.textContent);
+      ok('a full bar offers a choice: evolve, or learn a power move', /Evolve into Bright Mage/.test(opts) && /Learn Starfall/.test(opts), opts.slice(0, 200));
+      await evoPage.click('#chooseEvolve');
+      continue;
+    }
     if (await evoPage.$('.evolve-screen')) { evolved = await evoPage.$eval('.evolve-screen', e => e.textContent); break; }
     if (await evoPage.$('.drill-problem')) { await clearDrill(evoPage); continue; }
     if (await evoPage.$('.hand')) {
@@ -884,7 +890,7 @@ try {
   }
   ok('winning a fight after the 60th right answer shows the evolution', /evolved into/.test(evolved), evolved.slice(0, 160));
   ok('the evolved form has its new name', /Bright Mage/.test(evolved));
-  await evoPage.click('#evoOk');
+  await evoPage.click('#evoOk, #chooseEvolve');
   await toHand(evoPage);
   ok('the evolved fighter carries its stars into the next fight',
      /Bright Mage/.test(await evoPage.$eval('.ibox.hero .nm', e => e.textContent).catch(() => '')) && !!(await evoPage.$('#heroSprite.evo2')));
@@ -904,7 +910,7 @@ try {
   ok('a season themes the whole game', (await seasonPage.evaluate(() => document.body.dataset.season)) === 'winter');
   const banner = await seasonPage.$eval('.season-banner', e => e.textContent).catch(() => '');
   ok('the camp says which season it is and how many are caught', /Christmas season/.test(banner) && /Caught \d+ of \d+/.test(banner), banner);
-  await seasonPage.goto(URL + '?season=none', { waitUntil: 'networkidle' });
+  await seasonPage.goto(URL + '?season=none&event=none', { waitUntil: 'networkidle' });
   await seasonPage.waitForSelector('#startRun');
   ok('out of season there is no banner', !(await seasonPage.$('.season-banner')));
   await seasonPage.close();
@@ -941,7 +947,7 @@ try {
   });
   for (let i = 0; i < 40 && !(await pad.$('.hand')); i++) {
     await pad.waitForSelector('#app:not([data-busy])', { timeout: 5000 }).catch(() => {});
-    if (await pad.$('#world')) await worldTurn(pad, { want: 'grass' });
+    await worldTurn(pad, { want: 'grass' }); // also steps past treasure, which is not the world
   }
   if (await pad.$('.hand')) {
     for (const [w, h, name] of [[430, 739, 'big iPhone'], [1280, 664, 'tablet sideways']]) {
@@ -960,6 +966,114 @@ try {
     ok('Change goes back to picking', !!(await pad.$('.hand')) && !(await pad.$('.keypad')));
   } else ok('reached a fight on the small screens', false);
   await pad.close();
+
+  /* ---- a kid whose record had climbed to ratios, with a grade of 3rd ---- */
+  const wake = async (page, change, query = '') => {
+    await page.evaluate(change);
+    await page.goto(URL + query, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#startRun');
+  };
+  const cp = await b.newPage({ viewport: { width: 430, height: 839 }, reducedMotion: 'reduce' });
+  cp.on('pageerror', e => errors.push(e.message));
+  await cp.goto(URL + '?event=none', { waitUntil: 'networkidle' });
+  await cp.fill('#newName', 'Third');
+  await cp.click('.grade[data-grade="3"]');
+  await cp.click('#createProfile');
+  await cp.waitForSelector('#startRun');
+  await cp.waitForTimeout(50);
+  await wake(cp, () => {
+    const d = JSON.parse(localStorage.getItem('runebreaker.v1')), p = d.profiles[0];
+    for (const id of Object.keys(p.mastery.skills)) p.mastery.skills[id] = { attempts: 40, correct: 40, ema: 1, totalMs: 160000 };
+    p.mastery.climb = { level: 6, at: 0 };
+    delete p.mastery.cap;
+    p.finds = { dragon: 1 }; p.pet = 'dragon';
+    localStorage.setItem('runebreaker.v1', JSON.stringify(d));
+  }, '?event=none');
+  ok('a 3rd grader who had climbed to ratios is back to 4th grade work at most', /Challenge level 4/.test(await cp.$eval('#app', e => e.textContent)));
+  ok('camp says why it stops there', /as high as your grade setting goes/.test(await cp.$eval('.next-level', e => e.textContent)));
+  await cp.click('#parentBtn');
+  await typeNumber(cp, 391, '#go');
+  await cp.waitForSelector('[data-ceiling]');
+  ok('the report card has the ceiling switch, on for a 3rd grader', /above 3rd grade: on/.test(await cp.$eval('[data-ceiling]', e => e.textContent)));
+  await cp.click('[data-grade-for][data-grade="3"]');
+  ok('tapping the lit grade does not clear it', !!(await cp.$('.grade.on[data-grade="3"]')));
+  await cp.click('[data-grade-for][data-grade="4"]');
+  ok('raising the grade keeps his ceiling', /above 4th grade: on/.test(await cp.$eval('[data-ceiling]', e => e.textContent)));
+  await cp.click('[data-grade-for][data-grade="3"]');
+  await cp.click('#back');
+  await cp.waitForSelector('#startRun');
+  await cp.click('#startRun');
+  await toHand(cp);
+  ok('the pet is in the fight with its own health', /40 \/ 40/.test(await cp.$eval('#petHp', e => e.textContent).catch(() => '')));
+  if (await buildLegalExpression(cp)) {
+    await typeNumber(cp, (await readExpression(cp)).answer, '#strike');
+    await cp.waitForTimeout(80);
+  }
+  await cp.close();
+
+  /* ---- learning a power move instead of evolving ---- */
+  const lp = await b.newPage({ viewport: { width: 430, height: 739 }, reducedMotion: 'reduce' });
+  lp.on('pageerror', e => errors.push(e.message));
+  await lp.goto(URL + '?event=none', { waitUntil: 'networkidle' });
+  await lp.fill('#newName', 'Mover');
+  await lp.click('.grade[data-grade="3"]');
+  await lp.click('#createProfile');
+  await lp.waitForSelector('#startRun');
+  await lp.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('runebreaker.v1'));
+    d.profiles[0].xp = { mage: 60 };
+    localStorage.setItem('runebreaker.v1', JSON.stringify(d));
+  });
+  await lp.goto(URL + '?event=none', { waitUntil: 'networkidle' });
+  await lp.waitForSelector('#chooseMove, #startRun');
+  await lp.click('#chooseMove');
+  await lp.waitForSelector('.learn-screen');
+  ok('choosing the move learns it', /learned Starfall/.test(await lp.$eval('.learn-screen', e => e.textContent)));
+  await lp.click('#evoOk');
+  await lp.waitForSelector('#startRun');
+  await lp.click('#startRun');
+  await toHand(lp);
+  await lp.click('#movesBtn');
+  const sheet = await lp.$eval('.moves-sheet', e => ({ text: e.textContent, all: e.scrollHeight <= e.clientHeight + 1 }));
+  ok('the power move is on the fighter\'s list, still at stage one', /Starfall/.test(sheet.text) && !/\u{1F512} Starfall/u.test(sheet.text) && /\u{1F512} Barrier/u.test(sheet.text));
+  ok('all the moves fit without scrolling', sheet.all);
+  await lp.close();
+
+  /* ---- New Year: a legendary comes out, and the finish plays in full ---- */
+  const ny = await b.newPage({ viewport: { width: 430, height: 839 } });
+  ny.on('pageerror', e => errors.push(e.message));
+  await ny.goto(URL + '?event=newyear', { waitUntil: 'networkidle' });
+  await ny.fill('#newName', 'Party');
+  await ny.click('.grade[data-grade="3"]');
+  await ny.click('#createProfile');
+  await ny.waitForSelector('#startRun');
+  await wake(ny, () => {
+    const d = JSON.parse(localStorage.getItem('runebreaker.v1'));
+    d.profiles[0].records.fightsWon = 3;
+    localStorage.setItem('runebreaker.v1', JSON.stringify(d));
+  }, '?event=newyear');
+  ok('camp wishes a happy New Year, with fireworks', /Happy New Year/.test(await ny.$eval('#app', e => e.textContent)) && !!(await ny.$('canvas.fireworks')));
+  await ny.click('#startRun');
+  await ny.waitForSelector('#world');
+  for (let i = 0; i < 60 && !(await ny.$('.hand, .drill-problem')); i++) await worldTurn(ny, { want: 'grass' });
+  ok('the first wild fight of New Year is a legendary', !!(await ny.$('.field.legendary')) && /LEGENDARY/.test(await ny.$eval('.log', e => e.textContent)));
+  let ko = false, party = false;
+  for (let i = 0; i < 400 && !party; i++) {
+    ko = ko || !!(await ny.$('.ko-ring'));
+    if (await ny.$('.win-scene')) { party = !!(await ny.waitForSelector('.win-scene canvas.fireworks', { timeout: 2000 }).catch(() => null)); break; }
+    if (await ny.$('#app[data-busy]')) { await ny.waitForTimeout(60); continue; }
+    if (await ny.$('.drill-problem')) { await clearDrill(ny); continue; }
+    if (await ny.$('.hand')) {
+      if (!(await buildLegalExpression(ny))) { if (await tryReshuffle(ny)) continue; break; }
+      await typeNumber(ny, (await readExpression(ny)).answer, '#strike');
+      continue;
+    }
+    break;
+  }
+  ok('the last blow plays the knockout', ko);
+  ok('winning sets off fireworks', party);
+  ok('fireworks never catch a tap', party && (await ny.$eval('canvas.fireworks', e => getComputedStyle(e).pointerEvents).catch(() => 'none')) === 'none');
+  await ny.close();
 
   /* ---- treasure: a sparkle in the grass, a find, and the book ---- */
   let tp = null, sawSparkle = false;
@@ -992,7 +1106,7 @@ try {
       if (await tp.$('.drill-problem')) { await clearDrill(tp); continue; }
       if (await tp.$('.win-scene:not(.done)')) { await tp.click('.win-scene'); continue; }
       let clicked = false;
-      for (const sel of ['#cont', '#next', '#evoOk', '#wear']) if (!clicked && await tp.$(sel)) { await tp.click(sel); clicked = true; }
+      for (const sel of ['#cont', '#next', '#evoOk, #chooseEvolve', '#wear']) if (!clicked && await tp.$(sel)) { await tp.click(sel); clicked = true; }
       if (clicked) continue;
       if (await tp.$('#world')) {
         if (!(await tp.$('#world .sparkle'))) break;

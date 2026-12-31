@@ -23,26 +23,34 @@ export const LOCKED_FROM = 'epic';
      gold   extra gold after each won fight
      heal   health back after each won fight
      energy extra energy at the start of each fight
-     catch  added to the catch chance */
-const pet = (id, name, art, rarity, perk, season = null) => ({ id, kind: 'pet', name, art, rarity, perk, season });
+     catch  added to the catch chance
+   Pets also fight. Each has its own health, no two alike (hp), and after
+   every right answer nips the foe for a small share of its full health, by
+   rarity (PET_BITE). Now and then a monster goes for the pet instead of the
+   hero; at 0 it rests until the next floor. */
+const pet = (id, name, art, rarity, hp, perk, season = null) => ({ id, kind: 'pet', name, art, rarity, hp, perk, season });
+
+export const PET_BITE = { uncommon: 0.02, rare: 0.025, epic: 0.03, legendary: 0.04, mythic: 0.05 };
+/** How often an attack goes for the pet, while it is up. */
+export const PET_TARGET_CHANCE = 0.25;
 const gear = (id, name, art, rarity, season = null) => ({ id, kind: 'gear', name, art, rarity, season });
 
 export const ITEMS = [
-  pet('hamster',  'Hamster',     '\u{1F439}', 'uncommon',  { gold: 3 }),
-  pet('bunny',    'Bunny',       '\u{1F430}', 'uncommon',  { heal: 1 }),
-  pet('turtle',   'Turtle',      '\u{1F422}', 'uncommon',  { heal: 1 }),
-  pet('chick',    'Chick',       '\u{1F424}', 'uncommon',  { gold: 3 }),
-  pet('hedgehog', 'Hedgehog',    '\u{1F994}', 'rare',      { heal: 2 }),
-  pet('penguin',  'Penguin',     '\u{1F427}', 'rare',      { energy: 1 }),
-  pet('fox',      'Fox Kit',     '\u{1F98A}', 'rare',      { gold: 6 }),
-  pet('owl',      'Owl',         '\u{1F989}', 'epic',      { catch: 0.06 }),
-  pet('otter',    'Otter',       '\u{1F9A6}', 'epic',      { heal: 3 }),
-  pet('koala',    'Koala',       '\u{1F428}', 'epic',      { energy: 1, gold: 4 }),
-  pet('unicorn',  'Unicorn',     '\u{1F984}', 'legendary', { energy: 2 }),
-  pet('lion',     'Lion Cub',    '\u{1F981}', 'legendary', { heal: 4, gold: 6 }),
-  pet('dragon',   'Star Dragon', '\u{1F409}', 'mythic',    { energy: 2, catch: 0.1 }),
-  pet('whale',    'Sky Whale',   '\u{1F40B}', 'mythic',    { heal: 5, gold: 10 }),
-  pet('polarcub', 'Polar Cub',   '\u{1F43B}\u200D\u2744\uFE0F', 'epic', { energy: 1, catch: 0.04 }, 'winter'),
+  pet('hamster',  'Hamster',     '\u{1F439}', 'uncommon', 10, { gold: 3 }),
+  pet('bunny',    'Bunny',       '\u{1F430}', 'uncommon', 12, { heal: 1 }),
+  pet('turtle',   'Turtle',      '\u{1F422}', 'uncommon', 15, { heal: 1 }),
+  pet('chick',    'Chick',       '\u{1F424}', 'uncommon', 9, { gold: 3 }),
+  pet('hedgehog', 'Hedgehog',    '\u{1F994}', 'rare', 17, { heal: 2 }),
+  pet('penguin',  'Penguin',     '\u{1F427}', 'rare', 18, { energy: 1 }),
+  pet('fox',      'Fox Kit',     '\u{1F98A}', 'rare', 16, { gold: 6 }),
+  pet('owl',      'Owl',         '\u{1F989}', 'epic', 20, { catch: 0.06 }),
+  pet('otter',    'Otter',       '\u{1F9A6}', 'epic', 22, { heal: 3 }),
+  pet('koala',    'Koala',       '\u{1F428}', 'epic', 24, { energy: 1, gold: 4 }),
+  pet('unicorn',  'Unicorn',     '\u{1F984}', 'legendary', 28, { energy: 2 }),
+  pet('lion',     'Lion Cub',    '\u{1F981}', 'legendary', 31, { heal: 4, gold: 6 }),
+  pet('dragon',   'Star Dragon', '\u{1F409}', 'mythic', 40, { energy: 2, catch: 0.1 }),
+  pet('whale',    'Sky Whale',   '\u{1F40B}', 'mythic', 45, { heal: 5, gold: 10 }),
+  pet('polarcub', 'Polar Cub',   '\u{1F43B}\u200D\u2744\uFE0F', 'epic', 26, { energy: 1, catch: 0.04 }, 'winter'),
 
   gear('cap',      'Ball Cap',        '\u{1F9E2}', 'uncommon'),
   gear('scarf',    'Scarf',           '\u{1F9E3}', 'uncommon'),
@@ -91,6 +99,17 @@ export function petPerks(profile) {
   const it = ITEM_BY_ID[profile?.pet];
   const p = (it && it.kind === 'pet' && profile.finds?.[it.id]) ? it.perk : {};
   return { gold: p.gold || 0, heal: p.heal || 0, energy: p.energy || 0, catch: p.catch || 0 };
+}
+
+/** The pet that is with this hero, or null. */
+export function petOf(profile) {
+  const it = ITEM_BY_ID[profile?.pet];
+  return it && it.kind === 'pet' && profile.finds?.[it.id] ? it : null;
+}
+
+/** What one nip does to a foe with this much full health. */
+export function petBite(item, foeMaxHp) {
+  return Math.max(1, Math.round(foeMaxHp * PET_BITE[item.rarity]));
 }
 
 export function perkText(perk) {
