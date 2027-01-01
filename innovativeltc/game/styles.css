@@ -1121,3 +1121,9 @@ canvas.fireworks { position: fixed; inset: 0; width: 100vw; height: 100%; z-inde
 .path b { font-size: 1.05rem; }
 .path small { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; line-height: 1.35; }
 .ms-move.power { border-color: #ff8a3d; }
+
+/* Device sync */
+.family-code { font: 700 clamp(1.15rem, 5.6vw, 1.7rem)/1.3 ui-monospace, monospace; text-align: center; letter-spacing: .04em; color: var(--gold); margin: 6px 0 10px; user-select: all; -webkit-user-select: all; }
+.code-in { text-transform: uppercase; text-align: center; font-family: ui-monospace, monospace; font-size: 1.05rem; }
+button.season-banner.as-button { width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#syncPanel .head-actions { align-items: center; }

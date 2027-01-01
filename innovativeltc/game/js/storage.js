@@ -1,5 +1,6 @@
 /* Runebreaker — profiles and persistence. One device, several kids.
-   Everything stays in localStorage. Nothing is sent anywhere. */
+   Everything is kept in localStorage. If a family turns on syncing, sync.js
+   also keeps a locked copy online; nothing here sends anything. */
 
 import { blankMastery, syncCeiling } from './engine.js';
 import { AVATAR_BY_CHAR, MONSTER_BY_ID } from './data.js';
