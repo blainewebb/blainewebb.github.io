@@ -2,7 +2,7 @@
    the internet drops. Voice clips (about 26 MB) are not saved, so reading aloud
    needs a connection. Progress lives in localStorage and is never touched here.
    Bump CACHE and update SHELL when a file is added or removed. */
-const CACHE = 'webb-academy-v1';
+const CACHE = 'webb-academy-v2';
 const SHELL = [
   './',
   'arcade/css/arcade.css',
@@ -36,6 +36,7 @@ const SHELL = [
   'js/core.js',
   'js/draw.js',
   'js/stops.js',
+  'js/sync.js',
   'lab/data/labs.json',
   'lab/index.html',
   'lab/js/app.js',
