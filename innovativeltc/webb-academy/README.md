@@ -6,6 +6,16 @@ Open it: https://blainewebb.github.io/innovativeltc/webb-academy/
 
 It installs as an app (`manifest.webmanifest`, `icons/`, `sw.js`). The pages and data are saved for when there is no internet; voice clips are not, so reading aloud needs a connection. When a file is added or removed, update `SHELL` and bump `CACHE` in `sw.js`.
 
+## Sync between devices
+
+`js/sync.js` keeps players the same on every device, with the family code and the database Runebreaker uses (rules: `../game/sync-rules.json`). Turn it on in the grown-up area. Players are encrypted with the code before they leave the device. The two games use different folders, so they never see each other's records.
+
+- Two copies are **combined**, never chosen between. Counts (medals, arcade minutes, gems, preschool rounds) add up what each device earned and spent since they last agreed. Lists (pets, critters, requests) keep everything. Best scores take the higher. A game in progress (a town, a camp run) is taken whole from the device used last.
+- **A new counter must be added to `ADD`** in `js/sync.js`, or play on two devices at once will keep only one side's count. New lists need an `id` or `at` on each item.
+- Players are only swapped on the quest board, the player list and while the preschool page opens. The lab and the arcade just send what was earned.
+- Drawings go one at a time, apart from the player. Rewards, arcade limits and unlock settings are shared. The PIN is not.
+- Tests: `node tests/sync.test.mjs` (add `ROUNDS=150 SEED=7` for a longer random run) and `node tests/sync-play.test.mjs`.
+
 The old week 1 (Alaska Expedition missions) is kept at `v1/`.
 
 There is also a [preschool section](little/README.md) at `little/`, for a 4 to 5 year old. Add a player with the grade "Preschool (4 to 5)".

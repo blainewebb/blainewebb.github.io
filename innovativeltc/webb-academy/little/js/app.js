@@ -113,6 +113,8 @@
   (async function start() {
     L.load(); try { L.data = await L.getJSON('data/content.json'); L.data.slow = await L.getJSON('data/slow.json'); } catch (e) { app().innerHTML = '<div class="mid"><div class="card">Could not load the games. Check the connection and try again.</div></div>'; return; }
     if (IN_ACADEMY) fetch('../../monster-truck/voice/manifest.json').then(r => r.json()).then(j => { nameClips = j; }).catch(() => { });
+    // The newest copy first, but never more than three seconds of waiting.
+    if (L.sync) { L.canReplace = () => true; await Promise.race([L.sync.now(), new Promise(r => setTimeout(r, 3000))]); L.canReplace = () => false; }
     const q = new URLSearchParams(location.search), id = q.get('p'), kid = id && L.db.profiles[id]; L.ui = { play, home, report, pick, enter, garage };
     if (kid && kid.little) { L.kid = id; fill(); q.get('grown') ? gate() : home(true); } else pick();
     // Fetch every clip quietly so nothing waits on the network mid-game.

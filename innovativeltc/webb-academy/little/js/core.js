@@ -16,7 +16,10 @@
     let db; try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
     L.db = db && db.v === 2 ? db : { v: 2, profiles: {}, order: [], current: null, pin: null, rewards: null, unlockAll: false, muted: false };
   };
-  L.save = () => { try { localStorage.setItem(KEY, JSON.stringify(L.db)); } catch (e) { /* full or blocked: keep playing */ } };
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(L.db)); } catch (e) { /* full or blocked: keep playing */ } };
+  L.save = () => { store(); if (L.sync) L.sync.saved(); };
+  L.canReplace = () => false; // only while the page is starting (app.js); after that it just sends what he did
+  L.sync = window.AcademySync && AcademySync.attach({ db: () => L.db, save: store, player: () => L.kid, canReplace: () => L.canReplace(), changed() { } });
   L.blank = () => ({ games: {}, letters: {}, bolts: 0, truck: 0, hero: 0, seenBolts: 0, day: null, plan: null, nameAt: 0, quiet: false });
   L.kids = () => L.db.order.map(id => L.db.profiles[id]).filter(p => p && p.little);
   L.newKid = (nick) => {

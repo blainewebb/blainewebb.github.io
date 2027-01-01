@@ -40,7 +40,8 @@
       <div class="grid4" style="margin-top:18px">${ps.map(p => `<button class="item" data-p="${p.id}"><span class="e">${p.charAv || p.avatar}</span><b>${esc(p.nick)}</b><span class="muted small">🏅 ${p.medals}</span></button>`).join('')}
         ${little.map(p => `<a class="item" data-little="${p.id}" href="little/?p=${p.id}" style="text-decoration:none;color:inherit"><span class="e">🦸</span><b>${esc(p.nick)}</b><span class="muted small">Trucks and Heroes</span></a>`).join('')}
         <button class="item" id="add"><span class="e">➕</span><b>New player</b></button></div>
-      <p class="center" style="margin-top:30px"><button class="btn small" id="grown">🔒 Grown-ups</button></p>`;
+      <p class="center" style="margin-top:30px"><button class="btn small" id="grown">🔒 Grown-ups</button></p><p class="center muted small" id="syncline">${esc(WA.sync ? WA.sync.line() : '')}</p>`;
+    if (WA.sync) WA.sync.now();
     app().querySelectorAll('[data-p]').forEach(b => b.onclick = () => { WA.db.current = b.dataset.p; WA.save(); WA.say('welcome_back'); WA.go('home'); });
     $('#add').onclick = addPlayer; $('#grown').onclick = () => WA.go('parent');
   }
@@ -97,7 +98,8 @@
         ${p.owned.bonus.includes('meteor') ? '<button class="btn" data-go="meteor"><span>☄️</span>Meteor Math</button>' : ''}
         <button class="btn" data-go="pick"><span>👥</span>Switch player</button>
       </div>
-      <p class="center muted small" style="margin-top:20px">Best streak: 🔥 ${p.best} · Medals earned in all: 🏅 ${p.earned}</p>`;
+      <p class="center muted small" style="margin-top:20px">Best streak: 🔥 ${p.best} · Medals earned in all: 🏅 ${p.earned}</p><p class="center muted small" id="syncline">${esc(WA.sync ? WA.sync.line() : '')}</p>`;
+    if (WA.sync) WA.sync.now();
     app().querySelectorAll('[data-stop]').forEach(b => b.onclick = () => WA.go('stop', { stop: b.dataset.stop, day: cd }));
     app().querySelectorAll('[data-go]').forEach(b => b.onclick = () => WA.go(b.dataset.go));
     if ($('#getpet')) $('#getpet').onclick = () => WA.go('shop', 'pets');
@@ -246,7 +248,7 @@
     app().innerHTML = `<div class="head"><button class="btn small" data-act="home">✕</button><h2>🎒 My stuff</h2></div>
       <h3>Pets</h3>${p.owned.pets.length ? `<div class="grid4">${p.owned.pets.map(x => { const m = S.pets.find(s => s.id === x.type); return `<button class="item ${p.activePet === x.id ? 'own' : ''}" data-pet="${x.id}"><span class="e">${m.e}</span><b>${esc(x.name)}</b><span class="small muted">${p.activePet === x.id ? 'Your buddy' : 'Tap to pick'}</span></button>`; }).join('')}</div>` : '<p class="muted">No pets yet. Get one in the shop!</p>'}
       <h3 style="margin-top:16px">Characters</h3><div class="row"><button class="av big" style="border:0" data-ch="">${p.avatar}</button>${p.owned.chars.map(id => { const c = S.characters.find(s => s.id === id); return `<button class="av big" style="border:0" data-ch="${c.e}">${c.e}</button>`; }).join('')}</div>
-      <h3 style="margin-top:16px">My drawings</h3>${(p.gallery || []).length ? `<div class="gallery">${p.gallery.map(g => `<figure style="margin:0"><img src="${g.img}" alt="${esc(g.title)}"><figcaption class="small muted">${esc(g.title)}</figcaption></figure>`).join('')}</div>` : '<p class="muted">Your drawings from Draw It show up here.</p>'}`;
+      <h3 style="margin-top:16px">My drawings</h3>${(p.gallery || []).some(g => g.img) ? `<div class="gallery">${p.gallery.filter(g => g.img).map(g => `<figure style="margin:0"><img src="${g.img}" alt="${esc(g.title)}"><figcaption class="small muted">${esc(g.title)}</figcaption></figure>`).join('')}</div>` : '<p class="muted">Your drawings from Draw It show up here.</p>'}`;
     app().querySelectorAll('[data-pet]').forEach(b => b.onclick = () => { p.activePet = b.dataset.pet; WA.save(); stuff(); });
     app().querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { p.charAv = b.dataset.ch || null; WA.save(); WA.renderTop(); });
   }
@@ -281,10 +283,12 @@
           <div class="row"><button class="btn small" data-add="${p.id}">+5 🏅</button><button class="btn small" data-sub="${p.id}">−5 🏅</button><button class="btn small" data-reset="${p.id}">Reset progress</button><button class="btn small" data-del="${p.id}">Delete player</button></div></div>`).join('') || '<p class="muted">No players yet.</p>'}</div>
       ${ps.length ? WA.bank.panelCard(ps) : ''}
       ${little.length ? `<div class="card"><h3>Preschool</h3>${little.map(p => `<div class="row" style="margin-top:8px"><b style="font-size:20px;flex:1">🦸 ${esc(p.nick)}</b><a class="btn small go" href="little/?p=${p.id}&grown=1">See progress and levels</a><button class="btn small" data-del="${p.id}">Delete player</button></div>`).join('')}</div>` : ''}
+      ${syncCard()}
       <div class="card"><h3>Settings</h3><label><input type="checkbox" id="ua" ${db.unlockAll ? 'checked' : ''} style="width:auto"> Unlock every day (skip the "finish yesterday first" rule)</label>
         <div class="row"><button class="btn small" id="newpin">Change PIN</button><button class="btn small" id="backup">Copy a backup</button><button class="btn small" id="restore">Restore a backup</button></div>
-        <p class="small muted">Progress is saved in this browser on this device. A backup lets you move it to another device.</p></div></div>`;
+        <p class="small muted">${WA.sync && WA.sync.state() ? 'Progress is saved on this device and synced to your others.' : 'Progress is saved in this browser on this device. A backup lets you move it to another device.'}</p></div></div>`;
     $('#back').onclick = () => WA.go(WA.me() ? 'home' : 'pick');
+    wireSync();
     if (ps.length) WA.bank.wirePanel(() => { const y = scrollY; panel(); scrollTo(0, y); });
     const find = v => { const [pid, rid] = v.split('|'); const p = db.profiles[pid]; return { p, r: p.requests.find(x => x.id === rid) }; };
     app().querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { const { r } = find(b.dataset.ok); r.status = 'approved'; r.doneAt = new Date().toISOString(); WA.save(); panel(); });
@@ -297,11 +301,58 @@
     app().querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const p = db.profiles[b.dataset.add]; p.medals += 5; WA.save(); panel(); });
     app().querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const p = db.profiles[b.dataset.sub]; p.medals = Math.max(0, p.medals - 5); WA.save(); panel(); });
     app().querySelectorAll('[data-reset]').forEach(b => b.onclick = () => { const p = db.profiles[b.dataset.reset]; if (!confirm(`Reset all of ${p.nick}'s progress, medals, pets and drawings?`)) return; Object.assign(p, { medals: 0, earned: 0, streak: 0, best: 0, days: {}, owned: { pets: [], chars: [], bonus: [] }, activePet: null, charAv: null, bg: null, gallery: [], chess: {}, meteor: {}, labs: {}, arcade: undefined, games: {}, requests: [] }); WA.save(); panel(); });
-    app().querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = db.profiles[b.dataset.del]; if (!confirm(`Delete ${p.nick}? This can't be undone.`)) return; delete db.profiles[p.id]; db.order = db.order.filter(x => x !== p.id); if (db.current === p.id) db.current = null; WA.save(); panel(); });
+    app().querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = db.profiles[b.dataset.del]; if (!confirm(WA.sync && WA.sync.state() ? `Delete ${p.nick} from this device? They stay on your other devices.` : `Delete ${p.nick}? This can't be undone.`)) return; if (WA.sync) WA.sync.forget(p.id); delete db.profiles[p.id]; db.order = db.order.filter(x => x !== p.id); if (db.current === p.id) db.current = null; WA.save(); panel(); });
     $('#ua').onchange = e => { db.unlockAll = e.target.checked; WA.save(); };
     $('#newpin').onclick = () => { db.pin = null; WA.save(); parent(); };
     $('#backup').onclick = async () => { const s = JSON.stringify(db); try { await navigator.clipboard.writeText(s); WA.toast('Backup copied. Paste it somewhere safe.'); } catch (e) { prompt('Copy this backup:', s); } };
     $('#restore').onclick = () => { const s = prompt('Paste a backup:'); if (!s) return; try { const j = JSON.parse(s); if (j.v !== 2) throw 0; WA.db = j; WA.save(); WA.toast('Restored'); panel(); } catch (e) { WA.toast('That backup did not work.'); } };
+  }
+
+  // ---------- sync between devices ----------
+  WA.syncPage = {
+    canReplace: () => !!$('#boomlab, #add') && !document.querySelector('.modal'), // the quest board or the player list, nothing open
+    changed() { if (!WA.syncPage.canReplace()) return; const y = scrollY; WA.go(WA.me() && $('#boomlab') ? 'home' : 'pick', 'quiet'); scrollTo(0, y); },
+    status() { const el = $('#syncline'); if (el) el.textContent = WA.sync.line(); const s = $('#syncstat'); if (s) s.textContent = WA.sync.line(); }
+  };
+  function syncCard() {
+    const X = WA.sync; if (!X) return '';
+    const st = X.state(), game = X.gameCode();
+    return `<div class="card" id="synccard"><h3>Sync devices</h3>${st ? `<p>Family code: <b style="font-family:monospace;font-size:20px">${AcademySync.showCode(st.code)}</b></p>
+        <p class="small" id="syncstat">${esc(X.line())}</p><div class="row"><button class="btn small go" id="syncnow">Sync now</button><button class="btn small" id="syncstop">Stop syncing on this device</button></div>
+        <p class="small muted">Players, medals, pets, drawings, your rewards and your time limits stay the same on every connected device. Each device keeps its own PIN. Keep the code in the family.</p>`
+      : `<p>Play on any device and pick up where you left off. It uses the same family code as Runebreaker.</p>
+        ${game ? '<button class="btn go" id="syncgame">Use the Runebreaker code on this device</button><p class="small muted">Or type it in:</p>' : '<p class="small muted">In Runebreaker, it is under Grown-ups, then Sync devices.</p>'}
+        <label>Family code<input class="txt" id="synccode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" style="text-transform:uppercase"></label>
+        <p class="fb no" id="syncerr" hidden></p><button class="btn small ${game ? '' : 'go'}" id="syncgo">Connect</button>`}</div>`;
+  }
+  function wireSync() {
+    const X = WA.sync, on = (s, f) => { const e = $(s); if (e) e.onclick = f; }, redraw = () => { if ($('#synccard')) { const y = scrollY; panel(); scrollTo(0, y); } };
+    // The grown-up area is redrawn right after, so players can be swapped safely here.
+    const full = async () => { const was = WA.syncPage.canReplace; WA.syncPage.canReplace = () => !!$('#synccard'); try { await X.now(true); } finally { WA.syncPage.canReplace = was; } redraw(); };
+    on('#syncnow', () => { $('#syncstat').textContent = 'Syncing...'; full(); });
+    on('#syncstop', () => { if (!confirm('Stop syncing on this device? The players stay here.')) return; X.stop(); redraw(); });
+    const say = m => { const e = $('#syncerr'); if (e) { e.hidden = false; e.textContent = m; } };
+    async function connect(code) {
+      if (!code) { say('That is not quite a code. It has 16 letters and numbers, and never uses 0, 1, I, L, O or U.'); return; }
+      app().querySelectorAll('#syncgo, #syncgame').forEach(b => b.disabled = true); say('Looking...');
+      const ready = () => app().querySelectorAll('#syncgo, #syncgame').forEach(b => b.disabled = false);
+      try {
+        const online = await X.readAll(code), there = Object.values(online).filter(d => d.id && d.id !== 'family');
+        if (!Object.keys(online).length && !await X.usedByGame(code)) { ready(); say('Nobody is using that code yet. Check each letter against Runebreaker.'); return; }
+        if (!$('#synccard')) return;
+        const pairs = [];
+        for (const d of there) {
+          const twin = Object.values(WA.db.profiles).find(p => p.id !== d.id && !WA.db.profiles[d.id] && !p.little === !d.data.little && p.nick.trim().toLowerCase() === String(d.data.nick).trim().toLowerCase());
+          if (twin && await ask(twin, d.data)) pairs.push([twin.id, d]);
+        }
+        X.start(code); pairs.forEach(([id, d]) => X.combine(id, d));
+        await full();
+      } catch (e) { ready(); say('Could not reach the internet. Try again in a moment.'); }
+    }
+    const ask = (here, there) => new Promise(ok => WA.modal(`<h2>Is this the same ${esc(here.nick)}?</h2><p>There is a ${esc(here.nick)} on this device${here.little ? '' : ` with 🏅 ${here.medals}`}, and one on your other devices${there.little ? '' : ` with 🏅 ${there.medals}`}.</p>
+      <div class="row" style="justify-content:center"><button class="btn go" data-close="yes">Yes, put them together</button><button class="btn" data-close="no">No, keep both</button></div>`, v => ok(v === 'yes')));
+    on('#syncgame', () => connect(X.gameCode()));
+    on('#syncgo', () => connect(AcademySync.readCode($('#synccode').value)));
   }
 
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // coming back from the preschool page: read the saved data again

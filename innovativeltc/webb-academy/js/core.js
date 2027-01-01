@@ -21,7 +21,12 @@
     WA.db = db && db.v === 2 ? db : blank();
     return WA.db;
   };
-  WA.save = () => { try { localStorage.setItem(KEY, JSON.stringify(WA.db)); } catch (e) { WA.toast('Could not save. The tablet may be out of space.'); } };
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(WA.db)); } catch (e) { WA.toast('Could not save. The tablet may be out of space.'); } };
+  WA.save = () => { store(); if (WA.sync) WA.sync.saved(); };
+  // Sync between devices (sync.js). A player is only swapped for a newer copy where the page says so: on the quest
+  // board and the player list. The lab and the arcade just send what the kid did.
+  WA.syncPage = { canReplace: () => false, changed() { }, status() { } };
+  WA.sync = window.AcademySync && AcademySync.attach({ db: () => WA.db, save: store, player: () => WA.db && WA.db.current, canReplace: () => WA.syncPage.canReplace(), changed: n => WA.syncPage.changed(n), status: () => WA.syncPage.status() });
   WA.me = () => WA.db.profiles[WA.db.current] || null;
   WA.newProfile = function (nick, avatar, grade) {
     const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
