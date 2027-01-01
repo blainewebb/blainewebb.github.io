@@ -747,7 +747,7 @@ function screenAvatarEarned(earned) {
   sfx.win();
   render(`
     <div class="screen center">
-      <div class="panel win">
+      <div class="panel win earned">
         <h2>NEW HERO EARNED</h2>
         <div class="big-art huge">${a.char}</div>
         <p class="center"><b>${esc(a.name)}</b> is yours, for beating ${profile.records.floorsBeaten} floors.</p>
@@ -758,6 +758,7 @@ function screenAvatarEarned(earned) {
         </div>
       </div>
     </div>`);
+  settle('.earned');
   $('#wear').onclick = () => {
     const ids = teamOf(profile).map(c => c.id).filter(x => x !== a.id);
     profile.party = [a.id, ...ids].slice(0, TEAM_SIZE);
@@ -2824,11 +2825,28 @@ function openSparkle() {
   ask(0);
 }
 
+/* A screen that offers a choice and can open under a moving finger: after a
+   step onto a sparkle, or a fast tap on the last answer. Its buttons wake up
+   after a moment, and a press that began before it opened never counts. */
+let pressedAt = 0;
+document.addEventListener('pointerdown', () => { pressedAt = performance.now(); }, true);
+function settle(sel) {
+  const panel = $(sel), opened = performance.now();
+  if (!panel) return;
+  panel.classList.add('settling');
+  setTimeout(() => panel.classList.remove('settling'), 700);
+  panel.addEventListener('click', ev => {
+    if (ev.isTrusted && ev.detail > 0 && pressedAt < opened) { ev.stopPropagation(); ev.preventDefault(); }
+  }, true);
+}
+
+/** f.seen: drawn again after a choice, so there is nothing to guard. */
 function screenFound(f) {
   const it = f.item, p = run.player;
   if (f.dupGold) p.gold += f.dupGold;
   persist();
   const lead = teamOf(profile)[0];
+  const using = it.kind === 'pet' ? profile.pet === it.id : profile.gear?.[lead.id] === it.id;
   render(`
     <div class="screen center found-screen">
       ${topBar()}
@@ -2838,16 +2856,27 @@ function screenFound(f) {
         <h2>${esc(it.name)}</h2>
         <p>${itemBlurb(it)}</p>
         ${f.isNew ? '' : `<p class="muted">You had one already, so it turns into <b>+${f.dupGold} gold</b>.</p>`}
-        ${it.kind === 'pet' && profile.pet !== it.id ? '<button class="btn" id="usePet">Make it my pet</button>' : ''}
-        ${it.kind === 'gear' && profile.gear?.[lead.id] !== it.id ? `<button class="btn" id="wearGear">Put it on ${esc(form(lead).name)}</button>` : ''}
-        <button class="btn primary" id="cont">Continue</button>
+        <button class="btn primary" id="cont">${using || !f.isNew ? 'Continue' : 'Save it for later'}</button>
+        ${using ? `<button class="btn" id="takeOff">${it.kind === 'pet' ? 'Not my pet right now' : 'Take it off'}</button>`
+          : it.kind === 'pet' ? '<button class="btn" id="usePet">Make it my pet</button>'
+          : `<button class="btn" id="wearGear">Put it on ${esc(form(lead).name)}</button>`}
+        <p class="muted tiny">It is always in \u{1F381} Treasure at camp, to use or take off any time.</p>
       </div>
     </div>`);
-  sfx.reward();
+  if (!f.seen) { sfx.reward(); settle('.find'); }
+  const again = () => { persist(); sfx.tap(); screenFound({ ...f, dupGold: 0, seen: true }); };
   const up = $('#usePet');
-  if (up) up.onclick = () => { profile.pet = it.id; persist(); sfx.tap(); screenFound({ ...f, dupGold: 0 }); };
+  if (up) up.onclick = () => { f.was ??= profile.pet; profile.pet = it.id; again(); };
   const wg = $('#wearGear');
-  if (wg) wg.onclick = () => { profile.gear = { ...profile.gear, [lead.id]: it.id }; persist(); sfx.tap(); screenFound({ ...f, dupGold: 0 }); };
+  if (wg) wg.onclick = () => { f.was ??= profile.gear?.[lead.id]; profile.gear = { ...profile.gear, [lead.id]: it.id }; again(); };
+  // Taking it off puts back whatever was there before.
+  const off = $('#takeOff');
+  if (off) off.onclick = () => {
+    const was = f.was && f.was !== it.id ? f.was : null;
+    if (it.kind === 'pet') profile.pet = was;
+    else { profile.gear = { ...profile.gear, [lead.id]: was }; if (!was) delete profile.gear[lead.id]; }
+    again();
+  };
   $('#cont').onclick = () => { sfx.tap(); screenWorld(); };
 }
 
@@ -2867,7 +2896,7 @@ function screenTreasureBook(onDone) {
     return `<div class="tcard r-${it.rarity} ${on ? 'on' : ''}">
       <span class="tart">${it.art}</span><b>${esc(it.name)}</b>
       <small>${isPet ? `\u2764\uFE0F ${it.hp} \u00B7 ${perkText(it.perk)}` : 'Wear it for looks'}${have[it.id] > 1 ? ` · found ${have[it.id]}` : ''}</small>
-      <button class="btn tiny ${on ? 'primary' : 'ghost'}" data-${isPet ? 'pet' : 'gear'}="${it.id}">${on ? (isPet ? 'Your pet' : 'Wearing') : (isPet ? 'Use' : `Put on ${esc(form(lead).name)}`)}</button>
+      <button class="btn tiny ${on ? 'primary' : 'ghost'}" data-${isPet ? 'pet' : 'gear'}="${it.id}">${on ? (isPet ? 'Your pet \u00B7 rest' : 'Wearing \u00B7 Take off') : (isPet ? 'Use' : `Put on ${esc(form(lead).name)}`)}</button>
     </div>`;
   };
   const found = Object.keys(have).filter(id => ITEM_BY_ID[id]).length;
