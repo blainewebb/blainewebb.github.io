@@ -6,6 +6,12 @@
 <title>Webb Academy</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏰</text></svg>">
 <meta name="description" content="A kids' learning arcade: four quick daily stops (math games, word lab, read-aloud stories, step-by-step drawing), a chess club, medals, a streak counter, and a shop with pets and characters.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#241a5c">
+<meta name="apple-mobile-web-app-title" content="Webb Academy">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=Noto+Sans+Symbols+2&display=swap">
@@ -205,5 +211,6 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 <script src="js/stops.js?v=2.3"></script>
 <script src="js/draw.js?v=2.3"></script>
 <script src="js/app.js?v=2.3"></script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));</script>
 </body>
 </html>

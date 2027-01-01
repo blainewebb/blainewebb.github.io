@@ -4,6 +4,8 @@ A learning arcade for two kids. Each day has four short stops (about 5 to 8 minu
 
 Open it: https://blainewebb.github.io/innovativeltc/webb-academy/
 
+It installs as an app (`manifest.webmanifest`, `icons/`, `sw.js`). The pages and data are saved for when there is no internet; voice clips are not, so reading aloud needs a connection. When a file is added or removed, update `SHELL` and bump `CACHE` in `sw.js`.
+
 The old week 1 (Alaska Expedition missions) is kept at `v1/`.
 
 There is also a [preschool section](little/README.md) at `little/`, for a 4 to 5 year old. Add a player with the grade "Preschool (4 to 5)".
