@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "runebreaker": {
+      "$family": {
+        ".read": "$family.matches(/^[0-9a-f]{40}$/)",
+        "$hero": {
+          ".write": "$family.matches(/^[0-9a-f]{40}$/) && $hero.matches(/^p[0-9]{5,25}$/) && newData.exists()",
+          ".validate": "newData.hasChildren(['rev', 'iv', 'ct'])",
+          "rev": { ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() : 0) + 1" },
+          "iv": { ".validate": "newData.isString() && newData.val().length == 16" },
+          "ct": { ".validate": "newData.isString() && newData.val().length < 400000" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

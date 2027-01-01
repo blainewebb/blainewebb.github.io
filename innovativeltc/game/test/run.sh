@@ -20,6 +20,10 @@ echo "== service worker =="
 node test/sw.test.mjs || fail=1
 
 echo
+echo "== device sync =="
+node test/sync.test.mjs || fail=1
+
+echo
 echo "== treasure =="
 node test/treasure.test.mjs || fail=1
 
@@ -40,6 +44,10 @@ PORT="$PORT" node test/play.test.mjs || fail=1
 echo
 echo "== updates reaching the device =="
 node test/update.test.mjs || fail=1
+
+echo
+echo "== device sync in the browser =="
+node test/sync-play.test.mjs || fail=1
 
 echo
 echo "== soak run: primary school hero =="

@@ -1,6 +1,6 @@
 /* Runebreaker service worker. Scoped to /game/ so it never touches the
    other apps in this repo. Bump CACHE whenever the shell changes. */
-const CACHE = 'runebreaker-v22';
+const CACHE = 'runebreaker-v23';
 const SHELL = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const SHELL = [
   './js/world.js',
   './js/treasure.js',
   './js/fireworks.js',
+  './js/sync.js',
   './js/sfx.js',
 ];
 

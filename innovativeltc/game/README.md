@@ -715,6 +715,32 @@ Deployed on GitHub Pages it installs to a phone or tablet home screen (Share →
 Add to Home Screen on iOS, the install prompt on Android) and works with no
 connection after the first load.
 
+## Syncing between devices
+
+Off until `SYNC_URL` in `js/sync.js` names a Firebase Realtime Database whose
+rules are `sync-rules.json`. With it empty, every sync button stays hidden.
+
+- **One family code.** Made under Grown-ups, then Sync devices, and typed once on
+  each other device. It is stretched (PBKDF2) into the folder name and an
+  AES-GCM key. The code is never sent, and heroes are locked before they leave,
+  so names and scores cannot be read online. A lost code cannot be looked up
+  except on a device that is still connected.
+- **Revisions.** Each save must be exactly one higher than the one online, and
+  the rules enforce it, so a device that was asleep cannot overwrite newer play.
+- **When.** Full sync at camp, on the hero list, on waking and before a run
+  (at most a four second wait). During play the hero is saved once a minute and
+  when the game is put away. A hero is never replaced during a run.
+- **Played on two devices while apart.** If one copy contains everything in the
+  other, the fuller one wins quietly. Otherwise camp asks which to keep, and the
+  other is kept on that device as a backup (the last six).
+- **Old versions.** A device running an older game than the one that saved a hero
+  leaves it alone and says to update, since it could drop newer fields.
+- Deleting a hero removes it from that device only.
+
+`test/sync.test.mjs` covers the rules for not losing progress, and
+`test/sync-play.test.mjs` plays it on two browsers. `RULES_CHECKER=<path to a
+targaryen install>` makes both judge requests with the real rules file.
+
 ## Updates reaching the device
 
 The service worker fetches **everything** from the network first, falling back

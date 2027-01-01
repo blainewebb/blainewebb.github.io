@@ -24,6 +24,7 @@ import { sfx, setEnabled, isEnabled } from './sfx.js';
 import { RARITIES, RARITY_BY_ID, ITEMS, ITEM_BY_ID, itemsInSeason, rollFind, isLocked,
          petPerks, perkText, addFind, gearFor, petOf, petBite, PET_TARGET_CHANCE } from './treasure.js';
 import { fireworks } from './fireworks.js';
+import { SYNC_URL, makeSync, newCode, showCode, readCode, blankState } from './sync.js';
 
 let data = store.load();
 let profile = null;
@@ -31,6 +32,10 @@ let run = null;
 let battle = null;
 let playClock = null;
 let manageHeroes = false;
+let syncTimer = null;
+let syncing = null;         // the sync under way, if any
+let syncNote = '';          // what the sync screen says about the last try
+let toChoose = [];          // heroes played on two devices at once
 let updateReady = false;   // a newer version is installed and waiting for a safe moment
 
 /* The season comes from the device's date. ?season=halloween (or harvest,
@@ -72,6 +77,7 @@ function persist() {
   // New levels open here, at most one every two weeks (engine.js).
   for (const p of data.profiles) if (p.mastery) { syncCeiling(p); advanceClimb(p.mastery, p.grade); }
   store.save(data);
+  saveSoon();
 }
 
 /* Count playing time honestly: a ticking clock only while a run is live. */
@@ -128,7 +134,10 @@ function screenProfiles() {
           <button class="btn primary" id="createProfile">${data.profiles.length ? 'Add this hero' : 'Create hero'}</button>
         </div>
       </div>
-      ${data.profiles.length ? '<button class="btn ghost small" id="parentBtn">Grown-ups</button>' : ''}
+      ${data.profiles.length ? '<button class="btn ghost small" id="parentBtn">Grown-ups</button>' : `
+      <div class="panel"><h3>Already play on another device?</h3>
+        ${SYNC ? '<button class="btn" id="joinBtn">Use our family code</button>' : ''}
+        <button class="btn ghost" id="bringBtn">Bring a hero in from a backup</button></div>`}
       <p class="version">v${VERSION}</p>
     </div>`);
 
@@ -161,6 +170,11 @@ function screenProfiles() {
   };
   const pb = $('#parentBtn');
   if (pb) pb.onclick = parentGate;
+  const join = $('#joinBtn');
+  if (join) join.onclick = () => { sfx.tap(); screenJoin(screenProfiles); };
+  const bring = $('#bringBtn');
+  if (bring) bring.onclick = () => { sfx.tap(); screenImport(screenProfiles); };
+  syncNow();
 }
 
 function screenConfirmDelete(hero) {
@@ -172,7 +186,7 @@ function screenConfirmDelete(hero) {
         <h2>Delete ${esc(hero.name)}?</h2>
         <div class="big-art">${hero.avatar}</div>
         <p class="center">This removes <b>${answered}</b> answered problems and <b>${minutes}</b> minutes of playing, including everything the report card is built from.</p>
-        <p class="muted tiny center">There is no undo and no copy on a server. If you might want them back, back them up first.</p>
+        <p class="muted tiny center">${syncOn() ? 'This removes them from this device only. They stay on your other devices.' : 'There is no undo and no copy on a server.'} If you might want them back, back them up first.</p>
         <button class="btn primary" id="backup">Back them up first</button>
         <div class="row">
           <button class="btn ghost" id="cancel">Keep them</button>
@@ -185,6 +199,7 @@ function screenConfirmDelete(hero) {
   $('#confirm').onclick = () => {
     data.profiles = data.profiles.filter(x => x.id !== hero.id);
     if (data.activeId === hero.id) { data.activeId = null; profile = null; run = null; }
+    forget(hero.id);
     if (!data.profiles.length) manageHeroes = false;
     persist(); sfx.lose(); screenProfiles();
   };
@@ -216,6 +231,10 @@ function screenHub() {
         <div><b>Happy New Year!</b> Firework Legendaries are in the tall grass ${new Date().getMonth() === 0 ? 'today only' : 'today and tomorrow only'}.
         <small>Caught ${LEGENDARIES.filter(l => l.event && (profile.caught || []).includes(l.id)).length} of ${LEGENDARIES.filter(l => l.event).length}.</small></div>
       </div>` : ''}
+      ${toChoose.some(c => c.id === profile.id) ? `<button class="season-banner as-button" id="chooseBtn">
+        <span class="sb-icon">\u{1F500}</span>
+        <div><b>${esc(profile.name)} was played on two devices.</b> Tap to pick which one to keep.</div>
+      </button>` : ''}
       <div class="panel">
         <div class="hero-row">
           <button class="pa big as-button" id="looksBtn" title="Change your team">${charSpan(form(team[0]))}</button>
@@ -245,19 +264,22 @@ function screenHub() {
         </div>
       </div>
       <button class="btn ghost small" id="parentBtn">Grown-ups</button>
-      <p class="version">v${VERSION}</p>
+      <p class="version">v${VERSION}<span id="syncState">${syncLine()}</span></p>
     </div>`);
 
   if (takeUpdate()) return;
+  syncNow();
+  const cb = $('#chooseBtn');
+  if (cb) cb.onclick = () => { sfx.tap(); screenChooseCopy(toChoose.find(c => c.id === profile.id)); };
   checkForUpdate();
   if (NEW_YEAR) show({ shells: 7, gap: 420 });
-  $('#startRun').onclick = () => { sfx.tap(); beginRun(false); };
+  $('#startRun').onclick = ev => { sfx.tap(); afterSync(ev.currentTarget, () => beginRun(false)); };
   const endlessBtn = $('#startEndless');
-  if (endlessBtn) endlessBtn.onclick = () => { sfx.tap(); beginRun(true); };
+  if (endlessBtn) endlessBtn.onclick = ev => { sfx.tap(); afterSync(ev.currentTarget, () => beginRun(true)); };
   $('#looksBtn').onclick = () => { sfx.tap(); screenLooks(screenHub); };
   $('#bookBtn').onclick = () => { sfx.tap(); screenLooks(screenHub); };
   const vb = $('#versusBtn');
-  if (vb) vb.onclick = () => { sfx.tap(); screenVersusPick(); };
+  if (vb) vb.onclick = ev => { sfx.tap(); afterSync(ev.currentTarget, screenVersusPick); };
   $('#trophyBtn').onclick = () => { sfx.tap(); screenTrophies(screenHub); };
   $('#treasureBtn').onclick = () => { sfx.tap(); screenTreasureBook(screenHub); };
   $('#switchBtn').onclick = () => { data.activeId = null; persist(); screenProfiles(); };
@@ -3108,15 +3130,18 @@ function screenReport() {
       </div>
       <div class="head-actions">
         <button class="btn ghost small" id="importBtn">Bring a hero in</button>
+        ${SYNC ? `<button class="btn ghost small" id="syncBtn">Sync devices: <b>${syncOn() ? 'on' : 'off'}</b></button>` : ''}
         ${data.profiles.length > 1 ? '<button class="btn ghost small" id="exportAll">Back up everything</button>' : ''}
       </div>
-      <p class="muted tiny">Bars combine accuracy and speed, weighted toward recent answers, and stay low until there are enough attempts to judge. Word problems and place value are scored on accuracy alone, since reading and reasoning should take longer. Nothing here leaves this device.</p>
+      <p class="muted tiny">Bars combine accuracy and speed, weighted toward recent answers, and stay low until there are enough attempts to judge. Word problems and place value are scored on accuracy alone, since reading and reasoning should take longer. ${syncOn() ? 'Heroes are saved online, locked with your family code.' : 'Nothing here leaves this device.'}</p>
       ${rows || '<p class="muted">No heroes yet.</p>'}
       <p class="version">Game version ${VERSION}</p>
     </div>`);
 
   $('#back').onclick = () => (profile ? screenHub() : screenProfiles());
   $('#importBtn').onclick = () => { sfx.tap(); screenImport(); };
+  const sy = $('#syncBtn');
+  if (sy) sy.onclick = () => { sfx.tap(); screenSync(); };
   const exAll = $('#exportAll');
   if (exAll) exAll.onclick = () => { sfx.tap(); screenBackup(data.profiles); };
   $$('[data-grade-for]').forEach(b => b.onclick = () => {
@@ -3152,6 +3177,7 @@ function screenReport() {
     const id = b.dataset.reset;
     data.profiles = data.profiles.filter(x => x.id !== id);
     if (data.activeId === id) { data.activeId = null; profile = null; run = null; }
+    forget(id);
     persist(); screenReport();
   });
 }
@@ -3218,7 +3244,9 @@ function screenBackup(profiles, onDone = screenReport) {
   };
 }
 
-function screenImport() {
+let afterImport = null;      // where Done goes: the screen the import was opened from
+function screenImport(onDone = screenReport) {
+  afterImport = onDone;
   render(`
     <div class="screen report">
       <div class="report-head">
@@ -3236,7 +3264,7 @@ function screenImport() {
     </div>`);
 
   const fail = msg => { const e = $('#err'); e.hidden = false; e.textContent = msg; sfx.wrong(); };
-  $('#back').onclick = () => { sfx.tap(); screenReport(); };
+  $('#back').onclick = () => { sfx.tap(); onDone(); };
   $('#file').onchange = async ev => {
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
@@ -3287,6 +3315,7 @@ function screenImportClash(heroes, clashes) {
 function commitImport(heroes, mode) {
   const names = [];
   for (const hero of heroes) {
+    if (data.sync) delete data.sync.removed[hero.id];
     const at = data.profiles.findIndex(h => h.id === hero.id);
     if (at === -1) { data.profiles.push(hero); names.push(hero.name); continue; }
     if (mode === 'replace') { data.profiles[at] = hero; names.push(hero.name); }
@@ -3300,11 +3329,184 @@ function commitImport(heroes, mode) {
         <h2>Brought in</h2>
         <div class="big-art">\u2705</div>
         <p class="center">${names.map(esc).join(', ')} ${names.length === 1 ? 'is' : 'are'} on this device now.</p>
-        <p class="muted tiny center">Progress from here is separate again. Back up whichever device they actually play on.</p>
+        <p class="muted tiny center">${syncOn() ? 'They will show up on your other devices too.' : 'Progress from here is separate again. Back up whichever device they actually play on.'}</p>
         <button class="btn primary" id="done">Done</button>
       </div>
     </div>`);
-  $('#done').onclick = () => { sfx.tap(); screenReport(); };
+  $('#done').onclick = () => { sfx.tap(); afterImport(); };
+}
+
+/* ======================================================== device sync ===
+   The rules live in sync.js. This part decides when to sync, and never swaps a
+   hero out from under a run: a newer copy waits until camp or the hero list. */
+const SYNC = (() => {
+  let url = SYNC_URL;
+  // Tests point this at their own server. Only ever on this computer itself.
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) url = new URLSearchParams(location.search).get('sync') || url;
+  return url && globalThis.crypto?.subtle ? makeSync({ url, version: VERSION, normalize: store.normalizeProfile }) : null;
+})();
+function syncOn() { return !!(SYNC && data.sync?.code); }
+function forget(id) { if (data.sync) { data.sync.removed[id] = true; delete data.sync.heroes[id]; } toChoose = toChoose.filter(c => c.id !== id); }
+const device = {
+  heroes: () => data.profiles,
+  canReplace: () => !!$('#startRun, .profile-list, #syncPanel') && !$('#newName')?.value.trim(),
+  put: hero => {
+    const at = data.profiles.findIndex(h => h.id === hero.id);
+    if (at === -1) data.profiles.push(hero); else data.profiles[at] = hero;
+    profile = store.activeProfile(data);
+  },
+};
+function syncLine() {
+  if (!syncOn()) return '';
+  return ` &middot; ${{ ok: 'synced', off: 'will sync when online', update: 'update the game to sync', refused: 'sync is not working' }[syncNote] || 'syncing'}`;
+}
+let lastSync = 0;
+/** Full sync, both ways. One at a time, and not more than every 15 seconds unless asked. */
+function syncNow(force = false) {
+  if (!syncOn()) return Promise.resolve();
+  if (syncing) return syncing;
+  if (!force && Date.now() - lastSync < 15000) return Promise.resolve();
+  lastSync = Date.now();
+  const state = data.sync;
+  syncing = SYNC.syncAll(state, device).then(r => {
+    if (data.sync !== state) return;
+    syncNote = r.update ? 'update' : 'ok';
+    const before = toChoose.map(c => c.id).join();
+    toChoose = r.ask;
+    store.save(data);
+    if (r.waiting) lastSync = 0;                       // finish it as soon as camp is reached
+    if (r.pulled.length || before !== toChoose.map(c => c.id).join()) {
+      if ($('#startRun') && profile) screenHub();
+      else if ($('.profile-list') && device.canReplace()) screenProfiles();
+    }
+  }).catch(e => { syncNote = e.status ? 'refused' : 'off'; store.save(data); })
+    .finally(() => { syncing = null; const el = $('#syncState'); if (el) el.innerHTML = syncLine(); });
+  return syncing;
+}
+/** Before a run starts, get the newest copy. Never holds a kid up more than four seconds. */
+function afterSync(btn, go) {
+  if (!syncOn() || (!syncing && Date.now() - lastSync < 30000)) return go();
+  const label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'Getting the latest...';
+  const started = profile.id;
+  Promise.race([syncNow(true), new Promise(r => setTimeout(r, 4000))]).then(() => {
+    if (btn.isConnected) { btn.disabled = false; btn.innerHTML = label; }
+    if ($('#startRun') && profile?.id === started) go();
+  });
+}
+/** While playing: save the current hero online at most once a minute. */
+function saveSoon() {
+  if (!syncOn() || syncTimer) return;
+  syncTimer = setTimeout(() => { syncTimer = null; quickSaveNow(); }, 60000);
+}
+function quickSaveNow(init) {
+  if (!syncOn() || syncing || !profile) return;
+  const state = data.sync;
+  for (const h of vs ? vs.p.map(x => x.prof) : [profile]) {
+    SYNC.quickSave(state, h, init).then(ok => { store.save(data); if (!ok) lastSync = 0; }).catch(() => { lastSync = 0; });
+  }
+}
+// Leaving the game: one last save, sent even while the page is closing.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') quickSaveNow({ keepalive: true }); });
+window.addEventListener('online', () => { lastSync = 0; if (device.canReplace()) syncNow(); });
+
+const heroFacts = h => {
+  const n = h.days.reduce((t, d) => t + d.correct + d.wrong, 0);
+  const last = h.days.filter(d => d.correct + d.wrong).map(d => d.date).sort().pop();
+  return `${n} problems answered, ${(h.caught || []).length} monsters, deepest floor ${h.records.deepest}${last ? `. Last played ${new Date(`${last}T12:00`).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}` : ''}`;
+};
+
+function screenChooseCopy(c) {
+  const here = data.profiles.find(h => h.id === c.id);
+  if (!here) return screenHub();
+  render(`
+    <div class="screen center">
+      <div class="panel" id="chooseCopy">
+        <h2>Which ${esc(here.name)}?</h2>
+        <p class="center">${esc(here.name)} was played on two devices before they could sync. Pick the one to keep.</p>
+        <div class="choices vertical">
+          <button class="choice wide" id="keepHere"><b>The one on this device</b><small>${heroFacts(here)}</small></button>
+          <button class="choice wide" id="keepOnline"><b>The one from the other device</b><small>${heroFacts(c.remote.hero)}</small></button>
+        </div>
+        <p class="muted tiny center">The other one is kept as a backup. A grown-up can bring it back.</p>
+        <button class="btn ghost small" id="later">Decide later</button>
+      </div>
+    </div>`);
+  const pick = keep => {
+    SYNC.choose(data.sync, c, keep, device);
+    toChoose = toChoose.filter(x => x.id !== c.id);
+    persist(); sfx.reward(); lastSync = 0; screenHub();
+  };
+  $('#keepHere').onclick = () => pick('here');
+  $('#keepOnline').onclick = () => pick('online');
+  $('#later').onclick = () => { sfx.tap(); screenHub(); };
+}
+
+/** Grown-ups: turn sync on, see the code, bring back a copy that was not chosen. */
+function screenSync() {
+  const s = data.sync?.code ? data.sync : null;
+  render(`
+    <div class="screen report">
+      <div class="report-head"><h2>Sync devices</h2><button class="btn ghost small" id="back">Done</button></div>
+      <div class="report-card" id="syncPanel">
+        ${s ? `
+        <p>Your family code:</p>
+        <p class="family-code" id="code">${showCode(s.code)}</p>
+        <p class="muted tiny">Enter this on each of your other devices. Anyone with the code can see and change these heroes, so keep it in the family, and write it down: it cannot be looked up if it is lost.</p>
+        <p id="status">${{ ok: `Synced ${new Date(s.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`, off: 'Cannot reach the internet right now. It will sync when it can.', update: 'Another device has a newer version of the game. Close this one and open it again to update.', refused: 'The online save is not answering. Nothing is lost on this device.' }[syncNote] || 'Not synced yet.'}</p>
+        <div class="head-actions"><button class="btn primary small" id="now">Sync now</button><button class="btn ghost small" id="copyCode">Copy the code</button></div>
+        ${s.backups.length ? `<h4>Copies that were not chosen</h4>${s.backups.map((b, i) => `<p class="muted tiny"><b>${esc(b.hero.name)}</b>, set aside ${new Date(b.at).toLocaleDateString()}. ${heroFacts(b.hero)}. <button class="btn ghost small" data-restore="${i}">Bring back as a second hero</button></p>`).join('')}` : ''}
+        <details class="danger"><summary>Stop syncing on this device</summary>
+          <p class="muted tiny">The heroes stay here, and stay online for your other devices.</p>
+          <button class="btn danger small" id="stop">Stop syncing</button></details>`
+        : `
+        <p>Play on any device and pick up where you left off. Every hero is saved online, locked with a code only your family has.</p>
+        ${data.profiles.length ? `<p class="muted tiny">These heroes will sync: <b>${data.profiles.map(h => esc(h.name)).join(', ')}</b>. Delete any test heroes first.</p>
+        <button class="btn primary" id="startSync">Make a family code</button>` : ''}
+        <button class="btn" id="haveCode">I already have a code</button>`}
+      </div>
+    </div>`);
+  $('#back').onclick = () => { sfx.tap(); screenReport(); };
+  const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+  on('#startSync', () => { data.sync = blankState(newCode()); syncNote = ''; store.save(data); sfx.reward(); screenSync(); syncNow(true).then(() => $('#syncPanel') && screenSync()); });
+  on('#haveCode', () => { sfx.tap(); screenJoin(screenSync); });
+  on('#now', () => { sfx.tap(); $('#status').textContent = 'Syncing...'; syncNow(true).then(() => $('#syncPanel') && screenSync()); });
+  on('#copyCode', async () => { try { await navigator.clipboard.writeText(showCode(s.code)); $('#status').textContent = 'Copied.'; } catch { $('#status').textContent = 'Copying was blocked. Write the code down instead.'; } });
+  on('#stop', () => { const kept = data.sync.backups; data.sync = null; toChoose = []; if (kept.length) data.oldBackups = kept; store.save(data); sfx.tap(); screenSync(); });
+  $$('[data-restore]').forEach(b => b.onclick = () => {
+    data.profiles.push(store.asCopy(store.normalizeProfile(s.backups[Number(b.dataset.restore)].hero)));
+    s.backups.splice(Number(b.dataset.restore), 1);
+    persist(); sfx.reward(); syncNow(true); screenReport();
+  });
+}
+
+function screenJoin(onDone) {
+  render(`
+    <div class="screen center">
+      <div class="panel">
+        <h2>Family code</h2>
+        <p class="center">On a device that is already syncing, a grown-up can find it under Grown-ups, then Sync devices.</p>
+        <input id="joinCode" class="code-in" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
+        <p class="flag" id="err" hidden></p>
+        <button class="btn primary" id="joinGo">Connect</button>
+        <button class="btn ghost" id="back">Cancel</button>
+      </div>
+    </div>`);
+  const say = m => { const e = $('#err'); if (e) { e.hidden = false; e.textContent = m; } };
+  $('#back').onclick = () => { sfx.tap(); onDone(); };
+  $('#joinGo').onclick = async () => {
+    const code = readCode($('#joinCode').value);
+    if (!code) { sfx.wrong(); return say('That is not quite a code. It has 16 letters and numbers, and never uses 0, 1, I, L, O or U.'); }
+    const go = $('#joinGo'); go.disabled = true; say('Looking...');
+    try {
+      const found = Object.values(await SYNC.readAll(code));
+      if (!$('#joinGo')) return;
+      if (!found.length) { go.disabled = false; sfx.wrong(); return say('No heroes found with that code. Check each letter against the other device.'); }
+      if (!found.some(f => f.hero)) { go.disabled = false; return say('The other device has a newer version of the game. Close this one and open it again, then try once more.'); }
+    } catch { if ($('#joinGo')) { go.disabled = false; say('Could not reach the internet. Try again in a moment.'); } return; }
+    data.sync = blankState(code); syncNote = ''; store.save(data); sfx.reward();
+    data.activeId = null; profile = null; screenProfiles();
+  };
 }
 
 /* ============================================================ keyboard === */
@@ -3349,7 +3551,7 @@ function checkForUpdate() {
 function takeUpdate() {
   if (!updateReady || reloading) return reloading;
   const typing = $('#newName') && $('#newName').value.trim();
-  if (typing || !$('#startRun, .profile-list, .report-head')) return false;
+  if (typing || $('#joinCode, #syncPanel') || !$('#startRun, .profile-list, .report-head')) return false;
   reloading = true;
   location.reload();
   return true;
@@ -3366,6 +3568,7 @@ if ('serviceWorker' in navigator) {
      event. So look for a new version every time it comes back on screen. */
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
+    syncNow();
     if (!takeUpdate()) checkForUpdate();
   });
   window.addEventListener('pageshow', e => { if (e.persisted) checkForUpdate(); });
