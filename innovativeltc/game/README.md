@@ -715,6 +715,15 @@ Deployed on GitHub Pages it installs to a phone or tablet home screen (Share →
 Add to Home Screen on iOS, the install prompt on Android) and works with no
 connection after the first load.
 
+## Back to camp
+
+The map, every fight and friend battles have a camp button. The run waits at camp
+for that hero ("Continue your run"), so a kid can change characters, hand over to
+another hero or let a newer copy sync in. Leaving a fight puts them back on the
+map with the health they had; the monster starts over. Waiting runs are kept in
+memory, so fully closing the game still ends them, and an update will not reload
+the page while one is waiting. `test/camp.test.mjs` covers it.
+
 ## Syncing between devices
 
 `SYNC_URL` in `js/sync.js` names a Firebase Realtime Database whose rules are
