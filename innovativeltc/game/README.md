@@ -717,8 +717,9 @@ connection after the first load.
 
 ## Syncing between devices
 
-Off until `SYNC_URL` in `js/sync.js` names a Firebase Realtime Database whose
-rules are `sync-rules.json`. With it empty, every sync button stays hidden.
+`SYNC_URL` in `js/sync.js` names a Firebase Realtime Database whose rules are
+`sync-rules.json`; publish that file again if it changes. The address is not a
+secret: the family code is what protects the heroes. Empty it to hide sync.
 
 - **One family code.** Made under Grown-ups, then Sync devices, and typed once on
   each other device. It is stretched (PBKDF2) into the folder name and an

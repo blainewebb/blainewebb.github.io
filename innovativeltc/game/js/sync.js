@@ -11,7 +11,7 @@
 
 /** The family database, e.g. 'https://name-default-rtdb.firebaseio.com'.
     Empty means sync is switched off and its buttons stay hidden. */
-export const SYNC_URL = '';
+export const SYNC_URL = 'https://family-games-4c3ae-default-rtdb.firebaseio.com';
 
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';   // nothing that looks like something else
 const CODE_LENGTH = 16;
