@@ -1134,3 +1134,7 @@ button.season-banner.as-button { width: 100%; color: inherit; font: inherit; tex
 .camp-ask { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(10, 8, 20, .78); }
 .camp-ask .panel { width: 100%; max-width: 420px; }
 .topbar [hidden] { display: none; }
+
+/* A choice that just opened: its buttons wake up after a moment. */
+.settling .btn { pointer-events: none; opacity: .5; }
+.find .btn, .earned .btn { transition: opacity .2s; }

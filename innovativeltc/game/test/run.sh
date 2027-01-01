@@ -54,6 +54,10 @@ echo "== back to camp =="
 PORT="$PORT" node test/camp.test.mjs || fail=1
 
 echo
+echo "== finds are never worn by accident =="
+PORT="$PORT" node test/gear.test.mjs || fail=1
+
+echo
 echo "== soak run: primary school hero =="
 PORT="$PORT" node test/soak.test.mjs || fail=1
 
