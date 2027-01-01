@@ -30,6 +30,8 @@ let data = store.load();
 let profile = null;
 let run = null;
 let battle = null;
+const paused = {};          // { heroId: run }, runs waiting at camp while the game stays open
+let syncNews = '';          // whose progress just arrived from another device
 let playClock = null;
 let manageHeroes = false;
 let syncTimer = null;
@@ -254,7 +256,8 @@ function screenHub() {
           <span class="muted tiny">Runes you can find &middot; Challenge level ${level}</span>
         </div>
         ${nextLevelHtml()}
-        <button class="btn primary big" id="startRun">Start a run</button>
+        ${paused[profile.id] ? `<button class="btn primary big" id="continueRun">Continue your run (floor ${paused[profile.id].depth})</button>
+        <button class="btn big" id="startRun">Start a new run</button>` : '<button class="btn primary big" id="startRun">Start a run</button>'}
         ${data.profiles.length > 1 ? '<button class="btn big" id="versusBtn">\u2694\uFE0F Battle a friend</button>' : ''}
         ${profile.records.wins ? `<button class="btn big" id="startEndless">Endless run</button>
         <p class="muted tiny center">Cleared the Deep ${profile.records.wins} time${profile.records.wins === 1 ? '' : 's'}. Best endless floor: ${profile.records.bestEndless || 0}.</p>` : ''}
@@ -273,9 +276,11 @@ function screenHub() {
   if (cb) cb.onclick = () => { sfx.tap(); screenChooseCopy(toChoose.find(c => c.id === profile.id)); };
   checkForUpdate();
   if (NEW_YEAR) show({ shells: 7, gap: 420 });
-  $('#startRun').onclick = ev => { sfx.tap(); afterSync(ev.currentTarget, () => beginRun(false)); };
+  const cont = $('#continueRun');
+  if (cont) cont.onclick = ev => { sfx.tap(); afterSync(ev.currentTarget, continueRun); };
+  $('#startRun').onclick = ev => { sfx.tap(); if (keepsOldRun(ev.currentTarget)) return; afterSync(ev.currentTarget, () => beginRun(false)); };
   const endlessBtn = $('#startEndless');
-  if (endlessBtn) endlessBtn.onclick = ev => { sfx.tap(); afterSync(ev.currentTarget, () => beginRun(true)); };
+  if (endlessBtn) endlessBtn.onclick = ev => { sfx.tap(); if (keepsOldRun(ev.currentTarget)) return; afterSync(ev.currentTarget, () => beginRun(true)); };
   $('#looksBtn').onclick = () => { sfx.tap(); screenLooks(screenHub); };
   $('#bookBtn').onclick = () => { sfx.tap(); screenLooks(screenHub); };
   const vb = $('#versusBtn');
@@ -338,7 +343,61 @@ function levelUpLine() {
   return `<p class="levelup-line">\u2B06\uFE0F <b>Level up! Challenge level ${now}.</b> New kinds of problems are on the way.</p>`;
 }
 
+/* ------------------------------------------------------------ back to camp --
+   A run waits at camp and carries on where it was. It lives in memory, so it is
+   gone if the game is fully closed, the same as it always was. */
+const campBtn = short => `<button class="camp-btn" data-camp aria-label="Back to camp">\u26FA ${short ? 'Camp' : 'Back to Camp'}</button>`;
+
+function backToCamp() {
+  if (run && !run.over) {
+    // Leaving a fight leaves the monster where it was. Health stays as it is now.
+    if (run.area) { run.area.active = null; run.area.calm = 2; }
+    paused[profile.id] = run;
+  }
+  stopDrillTimer(); stopWorldRepeat();
+  run = null; battle = null; vs = null;
+  persist();
+  lastSync = 0;                                        // camp is where a hero is brought up to date
+  screenHub();
+}
+
+function continueRun() {
+  run = paused[profile.id];
+  delete paused[profile.id];
+  if (!run) return screenHub();
+  syncNews = '';
+  screenWorld();
+}
+
+/** A new run replaces the waiting one, so the first tap only asks. */
+function keepsOldRun(btn) {
+  if (!paused[profile.id] || btn.dataset.sure) return false;
+  btn.dataset.sure = '1';
+  btn.textContent = 'This ends your old run. Tap again to start new.';
+  return true;
+}
+
+app.addEventListener('click', ev => {
+  if (!ev.target.closest('[data-camp]')) return;
+  ev.stopPropagation();
+  // Not in the middle of a hit landing or a monster jumping out.
+  if (app.dataset.busy || $('#world.encounter') || $('.camp-ask')) return;
+  sfx.tap();
+  if ($('#world')) return backToCamp();
+  const box = document.createElement('div');
+  box.className = 'camp-ask';
+  box.innerHTML = `<div class="panel"><h2>Go back to camp?</h2>
+    <p class="center">${vs ? 'This battle will end and nobody wins. Your answers still count.' : 'Your run will wait for you. This fight will not: you will be back on the map, with the health you have now.'}</p>
+    <button class="btn primary" id="campStay">Keep playing</button>
+    <button class="btn" id="campGo">Back to Camp</button></div>`;
+  app.append(box);
+  $('#campStay').onclick = () => { sfx.tap(); box.remove(); };
+  $('#campGo').onclick = () => { sfx.tap(); backToCamp(); };
+});
+
 function beginRun(endless = false) {
+  delete paused[profile.id];
+  syncNews = '';
   run = newRun(Date.now() % 2147483647, profile, endless);
   run.area = generateArea(run.rng, run.depth, run.floorNodes);
   placeSparkles(run.area);
@@ -406,7 +465,7 @@ function screenWorld() {
   const where = a.boss ? 'Boss floor' : `Route ${run.depth}`;
   render(`
     <div class="screen world-screen">
-      ${topBar()}
+      ${topBar({ onMap: true })}
       <div class="wtitle"><b>Floor ${run.depth}${run.endless ? '' : ` of ${FINAL_DEPTH}`}</b> <span>${where}</span>
         <span class="wwins">${a.boss ? '\u{1F3F0} The boss is at the top' : a.wins ? '⛩️ Gate open' : '\u{1F33F} Win a fight to open the gate'}</span></div>
       ${questLine()}
@@ -644,13 +703,14 @@ function talkTo(o) {
                      `\u{1F4DC} Your quest for ${esc(q.from)}: ${esc(q.text)} (${Math.min(q.have, q.need)}/${q.need}).`]);
 }
 
-function topBar({ inBattle = false } = {}) {
+function topBar({ inBattle = false, onMap = false } = {}) {
   const p = run.player;
   return `
     <div class="topbar">
+      ${inBattle || onMap ? campBtn(inBattle) : ''}
       ${inBattle ? '' : `<span class="hp-pill">\u2764\uFE0F ${Math.max(0, p.hp)}/${p.maxHp}</span>`}
       <span class="gold-pill">\u{1FA99} ${p.gold}</span>
-      <span class="depth-pill">Floor ${run.depth}${run.endless ? '' : `/${FINAL_DEPTH}`}</span>
+      <span class="depth-pill" ${onMap ? 'hidden' : ''}>Floor ${run.depth}${run.endless ? '' : `/${FINAL_DEPTH}`}</span>
       ${inBattle && battle && battle.team.length > 1 ? `<span class="team-chips">${teamChips()}</span>`
         : `<span class="runes-pill">${p.runes.map(o => RUNES[o].glyph).join(' ')}</span>`}
       ${inBattle && p.relics.length ? `<span class="relic-tray inline">${p.relics.map(id => `<span class="relic-mini" title="${esc(RELIC_BY_ID[id].text)}">${RELIC_BY_ID[id].art}</span>`).join('')}</span>` : ''}
@@ -2235,6 +2295,7 @@ function vsCover() {
         <div class="vs-score">${vs.p.map(x => `<span>${esc(x.prof.name)} <b>❤️ ${Math.max(0, x.hp)}</b></span>`).join('<i>vs</i>')}</div>
         ${vs.log.length ? `<p class="center muted vs-last">${vs.log[vs.log.length - 1]}</p>` : ''}
         <button class="btn primary big" id="vsReady">I'm ready!</button>
+        ${campBtn(false)}
       </div>
     </div>`);
   $('#vsReady').onclick = () => { sfx.tap(); vsTurn(); };
@@ -2260,7 +2321,7 @@ function renderVs() {
   const ready = known.some(m => m.cost <= me.energy);
   render(`
     <div class="screen battle drill vs-screen"><div class="b-top">
-      <div class="topbar"><span>⚔️ ${esc(me.prof.name)}'s turn</span>
+      <div class="topbar">${campBtn(true)}<span>⚔️ ${esc(me.prof.name)}'s turn</span>
         ${me.team.length > 1 ? `<span class="team-chips">${me.team.map(c => `<button class="tchip ${c.id === me.fighter.id ? 'on' : ''} ${matchup(c.type, opp.fighter.type).edge}" data-vsf="${c.id}">
           <span class="tc">${formOf(me.prof, c).char}</span><span class="tt">${TYPES[c.type].icon}</span></button>`).join('')}</span>` : ''}</div>
       <div class="field">
@@ -2334,7 +2395,7 @@ function vsUseMove(mv) {
   sfx.crit();
   if (out.dmg) { shake($('#foeSprite'), true); popNumber($('#foeSprite'), `-${out.dmg}`, 'crit'); setBar('foeHp', opp.hp, opp.maxHp); }
   if (out.heal) { popNumber($('#heroSprite'), `+${out.heal}`, 'heal'); setBar('heroHp', me.hp, me.maxHp); }
-  if (opp.hp <= 0) { stopDrillTimer(); return setTimeout(() => vsWin(me, opp), reducedMotion() ? 0 : 700); }
+  if (opp.hp <= 0) { stopDrillTimer(); const game = vs; return setTimeout(() => { if (vs === game) vsWin(me, opp); }, reducedMotion() ? 0 : 700); }
   // Redraw the move button and status without restarting the clock.
   const btn = $('#movesBtn');
   if (btn) btn.querySelector('b').textContent = me.energy;
@@ -3346,7 +3407,7 @@ const SYNC = (() => {
   return url && globalThis.crypto?.subtle ? makeSync({ url, version: VERSION, normalize: store.normalizeProfile }) : null;
 })();
 function syncOn() { return !!(SYNC && data.sync?.code); }
-function forget(id) { if (data.sync) { data.sync.removed[id] = true; delete data.sync.heroes[id]; } toChoose = toChoose.filter(c => c.id !== id); }
+function forget(id) { delete paused[id]; if (data.sync) { data.sync.removed[id] = true; delete data.sync.heroes[id]; } toChoose = toChoose.filter(c => c.id !== id); }
 const device = {
   heroes: () => data.profiles,
   canReplace: () => !!$('#startRun, .profile-list, #syncPanel') && !$('#newName')?.value.trim(),
@@ -3356,9 +3417,10 @@ const device = {
     profile = store.activeProfile(data);
   },
 };
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function syncLine() {
   if (!syncOn()) return '';
-  return ` &middot; ${{ ok: 'synced', off: 'will sync when online', update: 'update the game to sync', refused: 'sync is not working' }[syncNote] || 'syncing'}`;
+  return ` &middot; ${{ ok: `synced ${clock(data.sync.last)}${syncNews ? `<br>New progress from another device: ${esc(syncNews)}` : ''}`, off: 'will sync when online', update: 'update the game to sync', refused: 'sync is not working' }[syncNote] || 'syncing'}`;
 }
 let lastSync = 0;
 /** Full sync, both ways. One at a time, and not more than every 15 seconds unless asked. */
@@ -3373,6 +3435,7 @@ function syncNow(force = false) {
     syncNote = r.update ? 'update' : 'ok';
     const before = toChoose.map(c => c.id).join();
     toChoose = r.ask;
+    if (r.pulled.length) syncNews = r.pulled.map(id => data.profiles.find(h => h.id === id)?.name).filter(Boolean).join(', ');
     store.save(data);
     if (r.waiting) lastSync = 0;                       // finish it as soon as camp is reached
     if (r.pulled.length || before !== toChoose.map(c => c.id).join()) {
@@ -3550,6 +3613,7 @@ function checkForUpdate() {
     A run lives in memory only, so reloading in the middle of one would end it. */
 function takeUpdate() {
   if (!updateReady || reloading) return reloading;
+  if (Object.keys(paused).length) return false;        // a waiting run would be lost
   const typing = $('#newName') && $('#newName').value.trim();
   if (typing || $('#joinCode, #syncPanel') || !$('#startRun, .profile-list, .report-head')) return false;
   reloading = true;

@@ -50,6 +50,10 @@ echo "== device sync in the browser =="
 node test/sync-play.test.mjs || fail=1
 
 echo
+echo "== back to camp =="
+PORT="$PORT" node test/camp.test.mjs || fail=1
+
+echo
 echo "== soak run: primary school hero =="
 PORT="$PORT" node test/soak.test.mjs || fail=1
 
